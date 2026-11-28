@@ -220,43 +220,92 @@ button.pill{border:0;font:inherit;font-size:18px;font-weight:800;cursor:pointer;
 
 /* ===== מחשב / מסך רחב ===== */
 @media(min-width:900px){
+:root{--g:max(48px,calc((100vw - 1320px)/2))}
 body{background:#000}
 .wrap{max-width:none}
-.top{max-width:1200px!important;padding:16px 32px!important}
-.top .logo{font-size:28px}.top .pills{flex-direction:row}.pill{font-size:20px}
-.hero{height:88vh;min-height:640px;max-height:860px}
-.ph{inset:0 0 0 0;background-position:center 30%}
-.big{top:110px;left:4vw;font-size:clamp(150px,15vw,230px)}
-.slab{left:-4vw;right:-4vw;transform:rotate(-3deg);padding:44px max(8vw,calc((100vw - 1200px)/2 + 40px)) 70px}
-.slab h1{font-size:clamp(70px,6vw,96px)}.slab .sub{font-size:30px}
-.btns a{font-size:28px!important;padding:12px 26px!important}
-.marq{font-size:30px;margin:-14px -2vw 0;transform:rotate(1.5deg)}
-section{padding:90px max(40px,calc((100vw - 1200px)/2 + 40px))}
-.white{padding:110px max(40px,calc((100vw - 1200px)/2 + 40px));clip-path:polygon(0 3%,100% 0,100% 97%,0 100%)}
-h2{font-size:84px}.ghost{font-size:80px}
-p{font-size:24px}.lead{font-size:34px!important}
-section>p,.wlead,.pi,.gp{max-width:820px}
-.stats{max-width:520px}
-.wgrid{grid-template-columns:repeat(4,1fr);column-gap:28px}
-.wy{flex-direction:column;align-items:flex-start;border:1px solid #2a2a2a;border-top:4px solid #E10600;padding:18px;gap:8px}
-.wnote{max-width:820px}
-.depb{max-width:820px}
-#plans{display:grid;grid-template-columns:repeat(3,1fr);column-gap:22px;align-items:start}
+/* סרגל עליון ברוחב מלא */
+.top{max-width:none!important;left:0!important;right:0!important;transform:none!important;padding:22px var(--g)!important}
+.top.stuck{padding-top:12px!important;padding-bottom:12px!important}
+.top .logo{font-size:34px;padding:8px 16px}.top.stuck .logo{font-size:28px}
+.top .pills{flex-direction:row;gap:10px}.pill{font-size:26px!important;padding:10px 22px!important}
+/* hero */
+.hero{height:100vh;min-height:720px;max-height:980px}
+.ph{inset:0;background-position:center 25%}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 55%)}
+.big{top:120px;left:var(--g);font-size:clamp(100px,9vw,170px);-webkit-text-stroke:3px #fff;top:110px}
+.slab{left:-5vw;right:-5vw;transform:rotate(-3deg);padding:56px calc(var(--g) + 5vw) 90px}
+.slab h1{font-size:clamp(110px,9vw,170px);line-height:.92}
+.slab .sub{font-size:48px;margin:18px 0 26px}
+.btns{gap:16px}.btns a{font-size:40px!important;padding:14px 34px!important;transition:transform .15s}
+.btns a:hover{transform:translateY(-3px)}
+.marq{font-size:42px;padding:18px 0;margin:-14px -3vw 0;transform:rotate(1.5deg)}
+/* מבנה כללי */
+section{padding:130px var(--g)}
+.white{padding:160px var(--g);clip-path:polygon(0 3%,100% 0,100% 97%,0 100%)}
+h2{font-size:clamp(120px,10vw,170px);line-height:.88;margin-bottom:28px}
+.ghost{font-size:110px;-webkit-text-stroke:2px #555}
+p{font-size:32px;line-height:1.3}
+.lead{font-size:52px!important;line-height:1.05!important}
+.goal{font-size:36px!important;border-right-width:8px;padding-right:20px}
+/* מי אנחנו: שני טורים */
+section:not([class]){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:80px;align-items:center}
+section:not([class])>*{grid-column:1}
+section:not([class])>.ghost{grid-column:1/-1}
+section:not([class])>.stats{grid-column:2;grid-row:2/span 6;margin:0}
+.stat.one{border-width:8px;padding:30px 0}.stat.one b{font-size:clamp(130px,10vw,200px);white-space:nowrap}.stat.one small{font-size:44px}
+/* למה לבחור בנו */
+.wlead{font-size:40px!important;max-width:none;margin-bottom:40px}
+.wgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.wy{flex-direction:column;align-items:flex-start;gap:10px;background:#111;border:0;border-top:6px solid #E10600;padding:30px 26px;min-height:240px;transition:transform .2s,background .2s}
+.wy:hover{background:#E10600;transform:translateY(-6px)}.wy:hover .wn{-webkit-text-stroke-color:#fff}.wy:hover p{color:#fff!important}
+.wn{font-size:90px;min-width:0;text-align:right}
+.wy b{font-size:40px}.wy p{font-size:27px!important;line-height:1.2!important}
+.wnote{margin-top:30px;padding:24px 30px;font-size:34px}.wnote b{font-size:38px}.wnote span{font-size:28px}
+/* מסלולים */
+.pi{font-size:36px!important;max-width:none}
+.depb{padding:26px 30px;margin-bottom:60px}.depb span{font-size:26px;top:-20px}.depb b{font-size:42px}.depb p{font-size:28px!important}
+#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;align-items:start}
 #plans>:not(.plan){grid-column:1/-1}
-#plans>.plan{margin-bottom:22px}
-.plan h3{font-size:44px}
-.rm{margin:16px -18px -18px}
-.film{margin:0 calc(-1 * max(40px,(100vw - 1200px)/2 + 40px))}
-.roll img{width:240px;height:320px}
-.rtrack,.lreel{margin-left:calc(-1 * max(40px,(100vw - 1200px)/2 + 40px));margin-right:calc(-1 * max(40px,(100vw - 1200px)/2 + 40px))}
-.rv{width:360px}.rv blockquote{font-size:20px}
-.lroll img{height:380px}
-.plogos{grid-template-columns:repeat(3,1fr);max-width:1000px}.plogos .wide{grid-column:auto}.wide .plg{height:120px}
-.contact{padding:60px max(40px,calc((100vw - 1200px)/2 + 40px))!important;display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:40px}
-.contact h2{font-size:72px!important;grid-row:span 3}
-.contact .l{font-size:24px!important}.contact .hrs{font-size:20px!important;justify-self:start}.contact .cta{font-size:26px!important;max-width:420px}
-.mod{align-items:center}.box{max-width:560px}
-.foot{font-size:16px;padding:20px 20px 30px}
+#plans>.plan{margin-bottom:28px;padding:40px 30px 30px;transition:transform .2s,box-shadow .2s}
+#plans>.plan:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(225,6,0,.35)}
+.ptag{font-size:30px;top:-24px;padding:2px 16px}
+.plan h3{font-size:68px}.psub{font-size:30px}
+.plan>ul>li{font-size:30px;padding:8px 0}
+.pah{font-size:30px}.pat{font-size:20px}.pa li{font-size:26px}
+.gift{font-size:30px;padding:14px 18px}.gtag{font-size:24px}
+.price b{font-size:100px!important}.pm span{font-size:34px;white-space:normal}.price small{font-size:26px}
+.pbtns .pbtn{font-size:32px;padding:14px}
+.rm{margin:20px -30px -30px;padding:28px 24px}.rmh{font-size:34px}.tt{font-size:30px}.tt small{font-size:20px}.bd{font-size:24px}
+/* בוגרים */
+.gp{font-size:36px!important}
+.film{margin:0 calc(-1 * var(--g))}
+.roll img{width:300px;height:400px}
+.lbl2{font-size:32px}.mv{font-size:22px;padding:8px 16px}
+.lreel{margin-left:calc(-1 * var(--g));margin-right:calc(-1 * var(--g))}
+.lroll img{height:460px}
+/* ביקורות */
+.gscore{font-size:34px}.gscore .gstars{font-size:44px}
+.rtrack{margin-left:calc(-1 * var(--g));margin-right:calc(-1 * var(--g))}
+.rv{width:460px;padding:24px 28px}.rvh b{font-size:30px}.rvh small{font-size:20px}.av{width:56px;height:56px;font-size:24px}.g{font-size:26px}
+.rv .st{font-size:24px}.rv blockquote{font-size:28px}
+/* שותפים */
+.plogos{grid-template-columns:repeat(3,1fr);gap:24px}.plogos .wide{grid-column:auto}
+.plg,.wide .plg{height:190px}.plogos figcaption{font-size:32px}
+/* צור קשר */
+.contact{padding:110px var(--g)!important;display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:80px}
+.contact h2{font-size:clamp(130px,11vw,190px)!important;grid-row:span 3;margin:0}
+.contact .l{font-size:44px!important;line-height:1.45!important}
+.contact .hrs{font-size:32px!important;padding:6px 18px!important;justify-self:start;margin-top:16px}
+.contact .cta{font-size:44px!important;padding:20px!important;max-width:560px;margin-top:24px}
+.mod{align-items:center}.box{max-width:640px}.box h3{font-size:64px}.box li{font-size:28px}.mrow{font-size:26px}.mrow b{font-size:30px}.pay{font-size:38px}
+.foot{font-size:18px;padding:24px 20px 36px}
+.wa-float{width:72px;height:72px;bottom:24px;right:24px}.ai-fab{width:72px;height:72px;bottom:110px;right:24px}
+}
+@media(min-width:900px) and (max-width:1250px){
+.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+section:not([class]){grid-template-columns:1fr}
+section:not([class])>.stats{grid-column:1;grid-row:auto;margin-top:40px}
 }
 </style></head><body><a class="skip" href="#main">דילוג לתוכן הראשי</a><div class="wrap">
 <main id="main">
