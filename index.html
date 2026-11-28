@@ -221,9 +221,13 @@ html.a-still .ai-dot{animation:none}
 .wy p{font-size:19px!important;line-height:1.25!important;color:#aaa!important;margin:2px 0 0!important}
 .wnote{margin-top:18px;background:#E10600;padding:12px 14px;font-size:22px}.wnote b{font-size:24px}.wnote span{display:block;font-size:19px;margin-top:4px;opacity:.9}
 @media(min-width:700px){.wgrid{grid-template-columns:1fr 1fr;column-gap:24px}}
+.top{position:fixed!important;top:0;left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;max-width:440px;z-index:65!important;transition:background .25s,padding .25s,box-shadow .25s}
+.top.stuck{background:rgba(0,0,0,.92);padding-top:8px!important;padding-bottom:8px!important;box-shadow:0 2px 12px rgba(0,0,0,.6);border-bottom:2px solid #E10600}
+.top .logo{text-decoration:none;color:#fff}
+.top.stuck .pills{flex-direction:row}.top .pill{white-space:nowrap}.top .logo{white-space:nowrap}.top.stuck .logo{font-size:20px}
 .note{font-family:sans-serif;font-size:12px;color:#888;text-align:center;padding:10px}
 </style></head><body><a class="skip" href="#main">דילוג לתוכן הראשי</a><div class="wrap" id="main">
-<div class="hero"><div class="top"><div class="logo">EXPORT<b> MUSIC</b></div><span class="pills"><a class="pill" href="#" onclick="alert('האזור האישי לתלמידים יעלה בקרוב');return false;">אזור אישי</a><a class="pill shop" href="#" onclick="alert('החנות תעלה בקרוב 🛒');return false;">חנות</a></span></div>
+<div class="hero"><div class="top" id="topbar"><a class="logo" href="#main" onclick="scrollTo({top:0,behavior:'smooth'});return false;" aria-label="חזרה לראש העמוד">EXPORT<b> MUSIC</b></a><span class="pills"><a class="pill" href="#" onclick="alert('האזור האישי לתלמידים יעלה בקרוב');return false;">אזור אישי</a><a class="pill shop" href="#" onclick="alert('החנות תעלה בקרוב 🛒');return false;">חנות</a></span></div>
 <div class="ph"></div>
 <div class="big">DROP<br>THE<br>BEAT</div>
 <div class="slab"><h1>לומדים לתקלט.<br><span>עולים על העמדה.</span></h1>
@@ -458,4 +462,5 @@ if(o&&!st.started){st.started=true;say("היי, מה קורה? 😎","אני ה�
 if(o)setTimeout(()=>IN.focus({preventScroll:true}),100);else FAB.focus()};
 FAB.addEventListener("click",()=>toggle(true));document.getElementById("ai-x").addEventListener("click",()=>toggle(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!BOX.hidden)toggle(false)});}
+{const tb=document.getElementById("topbar");const f=()=>tb.classList.toggle("stuck",scrollY>60);addEventListener("scroll",f,{passive:true});f()}
 </script></body></html>
