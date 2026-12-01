@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Export Music · ניהול</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--r:#E10600;--k:#0a0a0a;--c:#151515;--c2:#1f1f1f;--l:#2a2a2a;--w:#fff;--m:#9a9a9a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--k);color:var(--w);font-family:Heebo,system-ui,sans-serif;font-size:16px;line-height:1.45;min-height:100vh;padding-bottom:90px}
+.en{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.06em;direction:ltr;unicode-bidi:isolate}
+h1,h2,h3,.kr{font-family:Karantina,Heebo,sans-serif;font-weight:700;line-height:1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:#fff;background:var(--c2);border:1px solid var(--l);border-radius:10px;padding:12px;width:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1d1d1d}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font-size:26px;color:#fff;text-decoration:none}.logo b{color:var(--r)}
+.chip{font-size:13px;background:var(--c2);border:1px solid var(--l);padding:6px 12px;border-radius:99px}
+.card{background:var(--c);border:1px solid #222;border-radius:18px;padding:18px;margin-top:14px}
+.lab{font-size:13px;color:var(--r);letter-spacing:.12em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--r);color:#fff;font-weight:700;padding:13px 18px;border-radius:12px;width:100%;font-size:17px}
+.btn.ghost{background:transparent;border:1px solid var(--l)}
+.btn.sm{width:auto;padding:9px 14px;font-size:15px}
+.muted{color:var(--m)}
+/* hero */
+.hero{margin-top:16px;border-radius:22px;padding:22px 18px;background:radial-gradient(120% 140% at 100% 0,#5a0200 0,#1a0000 45%,#0d0d0d 100%);border:1px solid #3a0a08;position:relative;overflow:hidden}
+.hero h1{font-size:46px}
+.hero .lvl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.lvl .badge{white-space:nowrap;font-size:22px;background:var(--r);padding:3px 12px;border-radius:8px}
+.xp{height:10px;background:#300;border-radius:99px;margin-top:12px;overflow:hidden}
+.xp i{display:block;height:100%;background:linear-gradient(90deg,#ff3b2f,var(--r));border-radius:99px;transition:width .8s}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.stat{background:var(--c);border:1px solid #222;border-radius:16px;padding:14px;text-align:center;margin-top:14px}
+.stat b{display:block;font-size:34px}
+.ring{width:130px;height:130px;margin:0 auto;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t b{font-size:40px}
+.next{display:flex;gap:14px;align-items:center}
+.date{background:var(--r);border-radius:14px;width:68px;padding:8px 0;text-align:center;flex:none}
+.date b{display:block;font-size:34px;line-height:.9}
+.note{border-right:4px solid var(--r);background:var(--c2);padding:12px 14px;border-radius:10px;margin-top:10px}
+.streak{display:flex;gap:6px;margin:12px 0}
+.streak span{flex:1;height:34px;border-radius:8px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--m)}
+.streak span.on{background:#3a0a08;color:#fff}
+.streak span.on:after{content:'🔥'}
+/* lessons */
+.ls{display:flex;align-items:center;gap:12px;padding:14px;background:var(--c);border:1px solid #222;border-radius:14px;margin-top:10px;width:100%;text-align:right}
+.ls .n{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:var(--c2);border:2px solid var(--l)}
+.ls.done .n{background:var(--r);border-color:var(--r)}
+.ls.cur{border-color:var(--r)}
+.ls.cur .n{border-color:var(--r);color:var(--r)}
+.ls.lock{opacity:.45}
+.ls .x{flex:1}.ls .x small{display:block;color:var(--m);font-size:13px}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .in{background:#111;border-top:3px solid var(--r);border-radius:22px 22px 0 0;width:100%;max-height:88vh;overflow:auto;padding:22px 18px 34px;max-width:560px;margin:0 auto}
+.sheet h2{font-size:38px;margin:4px 0 10px}
+.sheet ul{list-style:none;margin:10px 0}
+.sheet li{padding:8px 22px 8px 0;position:relative}
+.sheet li:before{content:'';position:absolute;right:4px;top:16px;width:8px;height:8px;background:var(--r)}
+.mission{background:linear-gradient(135deg,#2a0200,#140000);border:1px dashed var(--r);border-radius:14px;padding:14px;margin-top:12px}
+.q{margin-top:12px}.q p{font-weight:700}
+.q button{display:block;width:100%;text-align:right;padding:10px 12px;margin-top:6px;border-radius:10px;background:var(--c2);border:1px solid var(--l)}
+.q button.ok{background:#0f3d1a;border-color:#1fa64a}.q button.no{background:#3d0f0f;border-color:var(--r)}
+/* mixes */
+.wave{height:56px;display:flex;align-items:center;gap:2px;margin:12px 0 4px;position:relative}
+.wave i{flex:1;background:#3a3a3a;border-radius:2px}
+.wave .pin{position:absolute;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--r);transform:translateX(50%);font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
+.cm{display:flex;gap:10px;padding:10px 0;border-top:1px solid #222}
+.cm .ts{color:var(--r);font-size:20px;flex:none;width:52px}
+.up{border:2px dashed var(--l);border-radius:16px;padding:22px;text-align:center;display:block;cursor:pointer}
+/* badges */
+.bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.bg{background:var(--c2);border-radius:14px;padding:12px 6px;text-align:center;font-size:13px}
+.bg .e{font-size:30px;display:block}
+.bg.off{opacity:.3;filter:grayscale(1)}
+.inv{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #222}
+.msg{padding:12px 0;border-top:1px solid #222}.msg small{color:var(--m)}
+/* nav */
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,12,12,.96);backdrop-filter:blur(10px);border-top:1px solid #222;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav .wrap{display:flex;justify-content:space-between}
+.nav button{flex:1;padding:10px 0 12px;font-size:12px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button .i{font-size:22px;filter:grayscale(1);opacity:.6}
+.nav button.on{color:#fff}.nav button.on .i{filter:none;opacity:1}
+.nav button.on:after{content:'';width:22px;height:3px;background:var(--r);border-radius:3px;margin-top:2px}
+.view{display:none}.view.on{display:block;animation:f .3s}
+@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--r);padding:10px 18px;border-radius:99px;font-weight:700;z-index:99;display:none;white-space:nowrap}
+/* login */
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:30px 20px;background:radial-gradient(90% 60% at 50% 0,#4a0200,#0a0a0a 70%)}
+#login h1{font-size:64px;text-align:center}
+.tabs{display:flex;background:var(--c2);border-radius:12px;padding:4px;margin:24px 0 14px}
+.tabs button{flex:1;padding:10px;border-radius:9px;color:var(--m)}
+.tabs button.on{background:var(--r);color:#fff;font-weight:700}
+.demo{font-size:12px;text-align:center;color:var(--m);margin-top:16px}
+.t-st{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #222}
+.t-st label{flex:1;display:flex;align-items:center;gap:10px}
+.t-st input[type=checkbox]{width:22px;height:22px;accent-color:var(--r)}
+
+.drop{border-radius:20px;padding:20px;margin-top:16px;background:linear-gradient(135deg,#E10600,#5a0200 60%,#1a0000);position:relative;overflow:hidden}
+.drop h2{font-size:44px}.drop .eq{position:absolute;left:14px;bottom:14px;display:flex;gap:3px;align-items:flex-end;height:46px;opacity:.5}
+.drop .eq i{width:6px;background:#fff;border-radius:2px;animation:eq 1s infinite alternate}
+@keyframes eq{from{height:15%}to{height:100%}}
+.flt{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+.flt button{flex:none;padding:8px 14px;border-radius:99px;background:var(--c2);border:1px solid var(--l);font-size:14px}
+.flt button.on{background:#fff;color:#000;font-weight:700}
+.tr{display:flex;align-items:center;gap:12px;padding:12px;background:var(--c);border:1px solid #222;border-radius:14px;margin-top:8px}
+.tr .pl{width:46px;height:46px;border-radius:50%;background:var(--r);flex:none;font-size:18px;display:flex;align-items:center;justify-content:center}
+.tr.play{border-color:var(--r)}.tr.play .pl{background:#fff;color:#000}
+.tr .x{flex:1;min-width:0}.tr .x b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{display:inline-block;font-size:12px;background:var(--c2);border-radius:6px;padding:2px 7px;margin-top:4px;margin-left:4px;color:#ccc}
+.tg.new{background:var(--r);color:#fff}
+.tr .hv{font-size:20px;padding:6px}
+.arc{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #222;width:100%;text-align:right}
+.view.on{display:block}
+
+.drop{}
+.err{color:#ff6b62;font-size:14px;margin-top:10px;min-height:20px;text-align:center}
+.prog{height:6px;background:#300;border-radius:9px;margin-top:10px;overflow:hidden;display:none}.prog i{display:block;height:100%;width:0;background:var(--r)}
+.emp{color:var(--m);text-align:center;padding:18px 0}
+.sr{display:flex;align-items:center;gap:12px;padding:14px;background:var(--c);border:1px solid #222;border-radius:14px;margin-top:8px;width:100%;text-align:right}
+.sr .av{width:44px;height:44px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;border:2px solid var(--l)}
+.sr.off{opacity:.45}
+.sr .x{flex:1;min-width:0}.sr small{color:var(--m);display:block;font-size:13px}
+.mini{height:6px;background:#262626;border-radius:9px;margin-top:6px;overflow:hidden}.mini i{display:block;height:100%;background:var(--r)}
+.dot{background:var(--r);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-right:6px}
+.fl{font-size:14px;color:var(--m);margin:12px 0 4px;display:block}
+.del{color:#ff6b62;font-size:14px;padding:6px}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #222}
+.ck input{width:22px;height:22px;accent-color:#E10600;flex:none}
+.ck label{flex:1;display:flex;justify-content:space-between;gap:8px}
+audio.pl{width:100%;margin-top:10px;display:block}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="en" style="text-align:center;color:var(--r);font-size:18px">EXPORT MUSIC · ADMIN</div>
+  <h1>מסך ניהול</h1>
+  <form id="lf" style="margin-top:24px">
+    <input id="cd" type="password" autocomplete="current-password" placeholder="קוד מנהל">
+    <button class="btn" style="margin-top:14px" type="submit" id="go">כניסה ←</button>
+  </form>
+  <div class="err" id="lerr"></div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="top"><div class="wrap"><div class="logo en">EXPORT <b>MUSIC</b> <small style="font-size:14px;color:#999">ADMIN</small></div><button class="chip" id="out">יציאה</button></div></div>
+
+  <section class="view on" id="v-st"><div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:end;margin-top:18px"><h2 style="font-size:46px">תלמידים</h2><button class="btn sm" id="add">➕ תלמיד חדש</button></div>
+    <div id="fgt"></div>
+    <input id="q" placeholder="חיפוש לפי שם או טלפון" style="margin-top:12px">
+    <div class="flt" id="gf"></div>
+    <div id="stl"></div>
+    <div class="card"><div class="lab en">GROUPS</div><div id="grl"></div><div class="row" style="margin-top:10px"><input id="ng" placeholder="שם קבוצה חדשה, למשל קבוצת רביעי ערב"><button class="btn sm" id="ngb" style="flex:none">הוספה</button></div></div>
+    <a class="btn ghost" style="margin-top:14px" href="/api/admin/backup">💾 הורדת גיבוי של כל הנתונים</a>
+    <div style="height:10px"></div>
+  </div></section>
+
+  <section class="view" id="v-ls"><div class="wrap">
+    <h2 style="font-size:46px;margin-top:18px">אחרי שיעור</h2>
+    <div class="muted">בוחרים קבוצה ושיעור, מסמנים מי הגיע, וזהו.</div>
+    <div class="card">
+      <span class="fl">קבוצה</span><select id="lg"></select>
+      <span class="fl">איזה שיעור הסתיים?</span><select id="ln"></select>
+      <div id="lst" style="margin-top:10px"></div>
+      <span class="fl">מועד השיעור הבא (לא חובה)</span><input id="lnx" placeholder="למשל: יום ג׳ 15.12 · 18:00–21:00">
+      <button class="btn" style="margin-top:14px" id="ldo">✓ סימון השיעור כהושלם</button>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-mx"><div class="wrap">
+    <h2 style="font-size:46px;margin-top:18px">מיקסים לפידבק</h2>
+    <div class="muted">מנגנים, עוצרים ברגע הנכון, וכותבים הערה. הזמן נקלט לבד.</div>
+    <div id="mxl"></div>
+  </div></section>
+
+  <section class="view" id="v-rx"><div class="wrap">
+    <h2 style="font-size:46px;margin-top:18px">רמיקסים שבועיים</h2>
+    <div class="card">
+      <label class="up" style="padding:16px"><input type="file" accept="audio/*" multiple hidden id="rxf"><b>⬆️ בחירת קבצי רמיקס</b><div class="muted" style="font-size:13px" id="rxn">MP3 / WAV · עד 60MB לקובץ · אפשר כמה ביחד</div></label>
+      <span class="fl">אמן (לא חובה)</span><input id="rxa" placeholder="למשל Export Crew">
+      <div class="row"><div><span class="fl">BPM</span><input id="rxb" inputmode="numeric" dir="ltr" placeholder="128"></div><div><span class="fl">סגנון</span><input id="rxg" list="gl" placeholder="Afro House"><datalist id="gl"><option>Mainstream</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Mizrahi</option><option>Hip Hop</option><option>Reggaeton</option></datalist></div></div>
+      <label class="ck" style="border:0"><input type="checkbox" id="rxd" checked><span>זה דרופ חדש של השבוע (מופיע כ־NEW)</span></label>
+      <button class="btn" id="rxup">🔥 פרסום לתלמידים</button>
+      <div class="prog" id="rprog"><i></i></div><div class="muted" id="rst" style="font-size:14px;margin-top:6px"></div>
+    </div>
+    <div id="rxl"></div>
+  </div></section>
+
+  <section class="view" id="v-ms"><div class="wrap">
+    <h2 style="font-size:46px;margin-top:18px">הודעות</h2>
+    <div class="card">
+      <span class="fl">למי?</span><select id="mt"></select>
+      <textarea id="mtx" rows="3" style="margin-top:10px" placeholder="למשל: 🎉 מסיבת סיום ביום חמישי ב־21:00"></textarea>
+      <button class="btn" style="margin-top:10px" id="msb">📣 שליחה לאזור האישי</button>
+    </div>
+    <div class="card"><div class="lab en">SENT</div><div id="msl"></div></div>
+  </div></section>
+
+  <nav class="nav"><div class="wrap" id="navw"></div></nav>
+</div>
+
+<div class="sheet" id="sh"><div class="in" id="shi"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,'0');
+const dt=iso=>iso?new Date(iso).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+async function call(url,opt){const r=await fetch(url,Object.assign({credentials:'same-origin'},opt||{}));let j={};try{j=await r.json()}catch(e){}if(!r.ok){if(r.status===401&&!url.endsWith('/login'))showLogin();throw new Error(j.error||'שגיאה, נסה שוב')}return j}
+const post=(u,b,m)=>call(u,{method:m||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+const del=u=>call(u,{method:'DELETE'});
+function upload(url,file,headers,onp){return new Promise((ok,bad)=>{const x=new XMLHttpRequest();x.open('POST',url);for(const k in headers)x.setRequestHeader(k,headers[k]);
+ x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j):bad(new Error(j.error||'ההעלאה נכשלה'))};x.onerror=()=>bad(new Error('ההעלאה נכשלה'));x.send(file)})}
+let A=null,gsel='הכול';
+const stName=id=>{const s=A.students.find(x=>x.id===id);return s?s.name:'?'};
+const intl=p=>'972'+String(p).replace(/\D/g,'').replace(/^0/,'');
+
+function showLogin(){$('app').style.display='none';$('login').style.display='flex'}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{await post('/api/admin/login',{code:$('cd').value});$('cd').value='';await boot()}catch(x){$('lerr').textContent=x.message}};
+$('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
+async function load(){A=await call('/api/admin/state')}
+async function boot(){await load();$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'st')}
+function buildNav(){const it=[['st','👥','תלמידים'],['ls','✅','אחרי שיעור'],['mx','🎧','מיקסים'],['rx','🔥','רמיקסים'],['ms','📣','הודעות']];
+ $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
+ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
+function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
+function render(){renderSt();renderLs();renderMx();renderRx();renderMs()}
+
+/* ----- students ----- */
+function renderSt(){
+ const fg=A.forgot||[];$('fgt').innerHTML=fg.length?`<div class="card" style="border-color:var(--r)"><b>🔑 ביקשו קוד חדש:</b> ${fg.map(f=>`<button class="chip" style="margin:6px 0 0 6px" data-s="${f.id}">${esc(stName(f.id))}</button>`).join('')}</div>`:'';
+ document.querySelectorAll('#fgt [data-s]').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
+ const gs=['הכול',...A.groups,'פרטי / ללא קבוצה','לא פעילים'];
+ $('gf').innerHTML=gs.map(g=>`<button class="${g===gsel?'on':''}">${esc(g)}</button>`).join('');
+ document.querySelectorAll('#gf button').forEach(b=>b.onclick=()=>{gsel=b.textContent;renderSt()});
+ const q=$('q').value.trim();
+ const L=A.students.filter(s=>(gsel==='לא פעילים'?!s.active:s.active)&&(gsel==='הכול'||gsel==='לא פעילים'||(gsel==='פרטי / ללא קבוצה'?!s.group:s.group===gsel))&&(!q||s.name.includes(q)||s.phone.includes(q.replace(/\D/g,'')||'@@')));
+ $('stl').innerHTML=L.map(s=>{const tot=A.totals[s.track];return `<button class="sr ${s.active?'':'off'}" data-s="${s.id}"><span class="av">${esc(s.name[0]||'?')}</span><span class="x"><b>${esc(s.name)}</b>${(A.forgot||[]).some(f=>f.id===s.id)?'<span class="dot">קוד</span>':''}<small>${esc(A.tracks[s.track])}${s.group?' · '+esc(s.group):''} · ${s.done>=tot?'🏆 בוגר':'שיעור '+s.done+'/'+tot}</small><div class="mini"><i style="width:${s.done/tot*100}%"></i></div></span><span class="muted">‹</span></button>`}).join('')||'<div class="emp">אין תלמידים כאן עדיין</div>';
+ document.querySelectorAll('#stl .sr').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
+ $('grl').innerHTML=A.groups.map(g=>`<div class="inv"><span>${esc(g)} <small class="muted">· ${A.students.filter(s=>s.group===g&&s.active).length} תלמידים</small></span><button class="del" data-g="${esc(g)}">מחיקה</button></div>`).join('');
+ document.querySelectorAll('#grl [data-g]').forEach(b=>b.onclick=async()=>{if(A.students.some(s=>s.group===b.dataset.g&&s.active)){toast('יש תלמידים בקבוצה. העבר אותם קודם');return}A=await post('/api/admin/group',{remove:b.dataset.g});renderSt();renderLs();renderMs()});
+}
+$('q').oninput=renderSt;
+$('ngb').onclick=async()=>{const n=$('ng').value.trim();if(!n)return;try{A=await post('/api/admin/group',{name:n});$('ng').value='';render();toast('✓ הקבוצה נוספה')}catch(e){toast(e.message)}};
+const trackOpts=sel=>Object.entries(A.tracks).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(v)}</option>`).join('');
+const groupOpts=sel=>`<option value="">ללא קבוצה (פרטי)</option>`+A.groups.map(g=>`<option ${g===sel?'selected':''}>${esc(g)}</option>`).join('');
+function codeMsg(name,phone,code,isNew){const first=name.split(' ')[0];
+ return `היי ${first}! ${isNew?'ברוך הבא ל־Export Music 🎧\nנפתח לך אזור אישי עם השיעורים, הסיכומים, הרמיקסים וההתקדמות שלך.':'הנה קוד חדש לאזור האישי שלך 🎧'}\n\nכניסה: ${location.origin}/area\nהטלפון שלך: ${phone}\nהקוד האישי שלך: ${code}\n\nנתראה על העמדה!`}
+function showCode(name,phone,code,isNew){const msg=codeMsg(name,phone,code,isNew);
+ return `<div class="mission" style="white-space:pre-line;margin-top:14px">${esc(msg)}</div><a class="btn" style="margin-top:10px;background:#1fa64a" target="_blank" rel="noopener" href="https://wa.me/${intl(phone)}?text=${encodeURIComponent(msg)}">💬 שליחה בוואטסאפ</a><div class="muted" style="font-size:13px;margin-top:6px">הקוד מוצג רק עכשיו. אם הוא יאבד, מייצרים קוד חדש.</div>`}
+function sheet(html){$('shi').innerHTML=html+'<button class="btn ghost" style="margin-top:16px" id="shx">סגירה</button>';$('sh').classList.add('on');$('shx').onclick=closeSh}
+function closeSh(){$('sh').classList.remove('on');document.querySelectorAll('#shi audio').forEach(a=>a.pause())}
+$('sh').onclick=e=>{if(e.target.id==='sh')closeSh()};
+
+$('add').onclick=()=>{sheet(`<div class="lab en">NEW STUDENT</div><h2>תלמיד חדש</h2>
+ <span class="fl">שם מלא</span><input id="an"><span class="fl">טלפון</span><input id="ap" type="tel" dir="ltr" style="text-align:right" placeholder="0541234567">
+ <span class="fl">מסלול</span><select id="at">${trackOpts('group')}</select><span class="fl">קבוצה</span><select id="ag">${groupOpts(A.groups[0])}</select>
+ <span class="fl">השיעור הראשון (לא חובה)</span><input id="anx" placeholder="למשל: יום ג׳ 08.12 · 18:00–21:00">
+ <button class="btn" style="margin-top:14px" id="acr">יצירת חשבון וקוד</button><div id="ares"></div>`);
+ $('acr').onclick=async()=>{try{const r=await post('/api/admin/student',{name:$('an').value,phone:$('ap').value,track:$('at').value,group:$('ag').value,nextLesson:$('anx').value});
+  $('acr').style.display='none';$('ares').innerHTML=showCode($('an').value.trim(),r.phone,r.code,true);await load();render()}catch(e){toast(e.message)}}};
+
+function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot=A.totals[s.track];
+ const notes=A.notes.filter(n=>n.sid===id),inv=A.invoices.filter(v=>v.sid===id);
+ sheet(`<div class="lab en">STUDENT</div><h2>${esc(s.name)}</h2><div class="muted">${esc(s.phone)} · כניסה אחרונה: ${dt(s.lastLogin)}</div>
+ <div class="card"><div class="lab en">NOTE</div><textarea id="nt" rows="3" style="margin-top:8px" placeholder="למשל: מעברים מעולים, לתרגל עוד Hot Cue"></textarea>
+  <label class="ck" style="border:0"><input type="checkbox" id="ni"><span>הערה פנימית (רק אתה רואה)</span></label><button class="btn" id="nsv">שמירת הערה</button>
+  ${notes.map(n=>`<div class="note"><b>${n.internal?'🔒 ':''}${esc(n.text)}</b><div style="display:flex;justify-content:space-between" class="muted"><small>${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</small><button class="del" data-n="${n.id}">מחיקה</button></div></div>`).join('')}</div>
+ <div class="card"><div class="lab en">DETAILS</div>
+  <span class="fl">שם</span><input id="en" value="${esc(s.name)}"><span class="fl">טלפון</span><input id="ep" dir="ltr" style="text-align:right" value="${esc(s.phone)}">
+  <span class="fl">מסלול</span><select id="et">${trackOpts(s.track)}</select><span class="fl">קבוצה</span><select id="eg">${groupOpts(s.group)}</select>
+  <span class="fl">שיעורים שהושלמו (מתוך ${tot})</span><input id="ed" type="number" min="0" max="${tot}" value="${s.done}" inputmode="numeric">
+  <span class="fl">השיעור הבא</span><input id="ex" value="${esc(s.nextLesson)}" placeholder="יום ג׳ 15.12 · 18:00–21:00">
+  <button class="btn" style="margin-top:12px" id="esv">שמירת שינויים</button></div>
+ <div class="card"><div class="lab en">INVOICES</div>
+  <label class="up" style="padding:14px;margin-top:8px"><input type="file" accept="application/pdf" hidden id="ivf"><b>🧾 העלאת חשבונית PDF</b><div class="muted" style="font-size:13px">מתוכנת החשבוניות שלך</div></label><div class="prog" id="iprog"><i></i></div>
+  ${inv.map(v=>`<div class="inv"><a href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener"><b>${esc(v.name)}</b> <small class="muted">${dt(v.at)}</small></a><button class="del" data-v="${v.id}">מחיקה</button></div>`).join('')}</div>
+ <div class="card"><div class="lab en">ACCESS</div>
+  <button class="btn ghost" id="rc">🔑 קוד חדש ושליחה בוואטסאפ</button><div id="rcr"></div>
+  <button class="btn ghost" style="margin-top:10px" id="act">${s.active?'⛔ השבתת גישה':'✅ החזרת גישה'}</button></div>`);
+ $('nsv').onclick=async()=>{try{await post('/api/admin/note',{sid:id,text:$('nt').value,internal:$('ni').checked});await load();renderSt();openSt(id);toast($('ni')&&'✓ ההערה נשמרה')}catch(e){toast(e.message)}};
+ document.querySelectorAll('#shi [data-n]').forEach(b=>b.onclick=async()=>{await del('/api/admin/note/'+b.dataset.n);await load();openSt(id)});
+ document.querySelectorAll('#shi [data-v]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/invoice/'+b.dataset.v);await load();openSt(id)});
+ $('esv').onclick=async()=>{try{await post('/api/admin/student/'+id,{name:$('en').value,phone:$('ep').value,track:$('et').value,group:$('eg').value,done:+$('ed').value,nextLesson:$('ex').value},'PUT');await load();render();openSt(id);toast('✓ נשמר')}catch(e){toast(e.message)}};
+ $('ivf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('iprog').style.display='block';
+  try{await upload('/api/admin/invoice?sid='+id,f,{'X-Name':encodeURIComponent(f.name)},p=>$('iprog').firstChild.style.width=p*100+'%');await load();openSt(id);toast('✓ החשבונית מופיעה אצל התלמיד')}catch(x){toast(x.message);$('iprog').style.display='none'}};
+ $('rc').onclick=async()=>{try{const r=await post('/api/admin/student/'+id,{resetCode:true},'PUT');$('rc').style.display='none';$('rcr').innerHTML=showCode(s.name,r.phone,r.code,false);await load();renderSt()}catch(e){toast(e.message)}};
+ $('act').onclick=async()=>{if(!confirmDel($('act')))return;await post('/api/admin/student/'+id,{active:!s.active},'PUT');await load();render();openSt(id)};
+}
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;const t=b.textContent;b.textContent='לחץ שוב לאישור';setTimeout(()=>{delete b.dataset.sure;b.textContent=t},3000);return false}
+
+/* ----- after lesson ----- */
+function renderLs(){const cur=$('lg').value;
+ $('lg').innerHTML=A.groups.map(g=>`<option ${g===cur?'selected':''}>${esc(g)}</option>`).join('')+'<option value="__all">כל התלמידים</option>';
+ fillLs()}
+function fillLs(){const g=$('lg').value;const L=A.students.filter(s=>s.active&&(g==='__all'||s.group===g));
+ const tr=L[0]?L[0].track:'group';const titles=A.lessonTitles[tr];const nxt=L.length?Math.min(Math.min(...L.map(s=>s.done))+1,titles.length):1;
+ $('ln').innerHTML=titles.map((t,i)=>`<option value="${i+1}" ${i+1===nxt?'selected':''}>שיעור ${i+1} · ${esc(t)}</option>`).join('');
+ $('lst').innerHTML=L.length?'<div class="muted" style="font-size:14px">מי הגיע? (מי שלא מסומן לא יתקדם)</div>'+L.map(s=>`<div class="ck"><input type="checkbox" id="c${s.id}" value="${s.id}" checked><label for="c${s.id}"><span>${esc(s.name)}</span><small class="muted">${s.done}/${A.totals[s.track]}</small></label></div>`).join(''):'<div class="emp">אין תלמידים בקבוצה</div>'}
+$('lg').onchange=fillLs;
+$('ldo').onclick=async()=>{const ids=[...document.querySelectorAll('#lst input:checked')].map(i=>i.value);if(!ids.length){toast('לא סומנו תלמידים');return}
+ try{const r=await post('/api/admin/lesson-done',{ids,lesson:+$('ln').value,nextLesson:$('lnx').value.trim()||undefined});$('lnx').value='';await load();render();toast(`✓ שיעור ${$('ln').value||''} סומן · ${r.n} תלמידים התקדמו`)}catch(e){toast(e.message)}};
+
+/* ----- mixes ----- */
+function renderMx(){$('mxl').innerHTML=A.mixes.map(m=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">${esc(m.name)}</b><small class="muted">${dt(m.at)}</small></div><div class="muted">${esc(stName(m.sid))}${m.comments.length?'':' · <span style="color:var(--r)">ממתין לפידבק</span>'}</div>
+ <audio class="pl" controls preload="none" src="/api/file/${encodeURIComponent(m.f)}" id="a${m.id}"></audio>
+ ${m.comments.map(c=>`<div class="cm"><span class="ts en">${fmt(c.t)}</span><span>${esc(c.text)}</span></div>`).join('')}
+ <div class="row" style="margin-top:10px"><input id="t${m.id}" placeholder="הערה לרגע הזה" ><button class="btn sm" style="flex:none" data-m="${m.id}">שליחה</button></div>
+ <div style="display:flex;justify-content:space-between"><small class="muted">הזמן נלקח מהנגן (עצור ברגע הנכון)</small><button class="del" data-d="${m.id}">מחיקת מיקס</button></div></div>`).join('')||'<div class="emp">עוד לא הועלו מיקסים</div>';
+ document.querySelectorAll('#mxl [data-m]').forEach(b=>b.onclick=async()=>{const id=b.dataset.m;const t=$('a'+id).currentTime||0;try{await post('/api/admin/mix-comment',{mid:id,t,text:$('t'+id).value});await load();renderMx();toast(`✓ ההערה נשמרה על ${fmt(t)}`)}catch(e){toast(e.message)}});
+ document.querySelectorAll('#mxl [data-d]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/mix/'+b.dataset.d);await load();renderMx()})}
+
+/* ----- remixes ----- */
+function renderRx(){$('rxl').innerHTML=A.remixes.map(r=>`<div class="tr"><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted">DROP #${r.drop} · ${dt(r.at)}${r.bpm?' · '+r.bpm+' BPM':''}${r.genre?' · '+esc(r.genre):''}</small></div><button class="del" data-r="${r.id}">מחיקה</button></div>`).join('')||'<div class="emp">עוד לא הועלו רמיקסים</div>';
+ document.querySelectorAll('#rxl [data-r]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/remix/'+b.dataset.r);await load();renderRx()})}
+$('rxf').onchange=e=>{const n=e.target.files.length;$('rxn').textContent=n?`נבחרו ${n} קבצים`:'MP3 / WAV · עד 60MB לקובץ'};
+$('rxup').onclick=async()=>{const fs=[...$('rxf').files];if(!fs.length){toast('צריך לבחור קבצים');return}
+ $('rxup').disabled=true;$('rprog').style.display='block';let newDrop=$('rxd').checked,ok=0;
+ for(let i=0;i<fs.length;i++){const f=fs[i];$('rst').textContent=`מעלה ${i+1} מתוך ${fs.length}: ${f.name}`;
+  const meta={name:f.name.replace(/\.[^.]+$/,''),file:f.name,artist:$('rxa').value,bpm:$('rxb').value,genre:$('rxg').value,newDrop};
+  try{await upload('/api/admin/remix',f,{'X-Meta':encodeURIComponent(JSON.stringify(meta))},p=>$('rprog').firstChild.style.width=((i+p)/fs.length*100)+'%');ok++;newDrop=false}catch(x){toast(f.name+': '+x.message)}}
+ $('rxup').disabled=false;$('rprog').style.display='none';$('rst').textContent='';$('rxf').value='';$('rxn').textContent='MP3 / WAV · עד 60MB לקובץ';
+ await load();renderRx();toast(`🔥 ${ok} רמיקסים פורסמו לתלמידים`)};
+
+/* ----- messages ----- */
+function renderMs(){const cur=$('mt').value;$('mt').innerHTML='<option value="">כל התלמידים</option>'+A.groups.map(g=>`<option ${g===cur?'selected':''}>${esc(g)}</option>`).join('')+Object.entries(A.tracks).map(([k,v])=>`<option value="__track_${k}">כל ${esc(v)}</option>`).join('');
+ $('msl').innerHTML=A.messages.map(m=>`<div class="msg">${esc(m.text)}<div style="display:flex;justify-content:space-between"><small>${dt(m.at)} · ${m.group?esc(m.group.startsWith('__track_')?A.tracks[m.group.slice(8)]:m.group):'כולם'}</small><button class="del" data-x="${m.id}">מחיקה</button></div></div>`).join('')||'<div class="emp">אין הודעות</div>';
+ document.querySelectorAll('#msl [data-x]').forEach(b=>b.onclick=async()=>{await del('/api/admin/message/'+b.dataset.x);await load();renderMs()})}
+$('msb').onclick=async()=>{try{await post('/api/admin/message',{text:$('mtx').value,group:$('mt').value});$('mtx').value='';await load();renderMs();toast('📣 ההודעה מופיעה באזור האישי')}catch(e){toast(e.message)}};
+
+boot().catch(()=>showLogin());
+}
+</script>
+</body>
+</html>
