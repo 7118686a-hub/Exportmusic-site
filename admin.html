@@ -403,7 +403,7 @@ function renderMx(){$('mxl').innerHTML=A.mixes.map(m=>`<div class="card"><div st
  document.querySelectorAll('#mxl [data-d]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/mix/'+b.dataset.d);await load();renderMx()})}
 
 /* ----- remixes ----- */
-function renderRx(){$('rxl').innerHTML=A.remixes.map(r=>`<div class="tr"><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted">DROP #${r.drop} · ${dt(r.at)}${r.bpm?' · '+r.bpm+' BPM':''}${r.genre?' · '+esc(r.genre):''}</small></div><button class="del" data-r="${r.id}">מחיקה</button></div>`).join('')||'<div class="emp">עוד לא הועלו רמיקסים</div>';
+function renderRx(){$('rxl').innerHTML=A.remixes.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><b dir="auto" style="display:block">${esc(r.name)}</b><small class="muted">DROP #${r.drop} · ${dt(r.at)}${r.bpm?' · '+r.bpm+' BPM':''}${r.genre?' · '+esc(r.genre):''} · ${mb(r.size||0)}</small></div><button class="del" data-r="${r.id}">מחיקה</button></div><audio class="pl" controls preload="none" src="/api/file/${encodeURIComponent(r.fid)}"></audio><a class="btn ghost sm" style="margin-top:8px" href="/api/file/${encodeURIComponent(r.fid)}?dl=1">⬇ הורדה</a></div>`).join('')||'<div class="emp">עוד לא הועלו רמיקסים</div>';
  document.querySelectorAll('#rxl [data-r]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/remix/'+b.dataset.r);await load();renderRx()})}
 $('rxf').onchange=e=>{const n=e.target.files.length;$('rxn').textContent=n?`נבחרו ${n} קבצים`:'MP3 / WAV · עד 60MB לקובץ'};
 $('rxup').onclick=async()=>{const fs=[...$('rxf').files];if(!fs.length){toast('צריך לבחור קבצים');return}
