@@ -286,7 +286,7 @@ audio{display:none}
 
 <div class="sheet" id="sh"><div class="in" id="shi"></div></div>
 <div class="toast" id="toast"></div>
-<audio id="au" preload="none"></audio>
+<audio id="au" preload="none" playsinline></audio>
 
 <script>
 {
@@ -415,11 +415,13 @@ function renderMixes(){
  document.querySelectorAll('#mxl .cmt').forEach(b=>b.onclick=()=>play(b.dataset.f,+b.dataset.t));
 }
 function play(f,t,btn){const au=$('au');const src='/api/file/'+encodeURIComponent(f);
- if(playing===f&&t===0&&!au.paused){au.pause();playing=null;if(btn)btn.textContent='▶ השמעה';renderRx();return}
+ if(playing===f&&!t&&!au.paused){au.pause();if(btn)btn.textContent='▶ השמעה';renderRx();return}
  if(playing!==f){au.src=src;playing=f}
- const go=()=>{try{au.currentTime=t}catch(e){}au.play().catch(()=>toast('לחץ שוב כדי לנגן'))};
- if(au.readyState>0)go();else au.addEventListener('loadedmetadata',go,{once:true});
+ const seek=()=>{try{if(t)au.currentTime=t}catch(e){}};
+ if(au.readyState>0)seek();else au.addEventListener('loadedmetadata',seek,{once:true});
+ const pr=au.play();if(pr&&pr.catch)pr.catch(()=>toast('לא הצלחתי לנגן את הקובץ'));
  if(btn)btn.textContent='❚❚ עצירה';renderRx()}
+$('au').onplay=$('au').onpause=()=>renderRx();
 $('au').onended=()=>{playing=null;renderRx()};
 $('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>150*1024*1024){toast('הקובץ גדול מ־150MB');return}
  const x=new XMLHttpRequest();x.open('POST','/api/mix');x.setRequestHeader('X-Name',encodeURIComponent(f.name));
@@ -434,7 +436,7 @@ function renderRx(){if(!D)return;const R=D.remixes;const top=R.length?Math.max(.
  $('flt').innerHTML=gs.map(g=>`<button class="${g===flt?'on':''}">${esc(g)}</button>`).join('');
  document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{flt=b.textContent;renderRx()});
  const L=R.filter(r=>flt==='הכול'||(flt==='השבוע'?r.drop===top:flt==='❤️ שמורים'?fav[r.id]:r.genre===flt));
- $('rxl').innerHTML=L.map(r=>`<div class="tr ${playing===r.f?'play':''}"><button class="pl" data-f="${esc(r.f)}">${playing===r.f&&!$('au').paused?'❚❚':'▶'}</button><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted" dir="auto">${esc(r.artist||'')}</small><div>${r.drop===top?'<span class="tg new en">NEW</span>':''}${r.bpm?`<span class="tg en">${r.bpm} BPM</span>`:''}${r.genre?`<span class="tg en">${esc(r.genre)}</span>`:''}</div></div><button class="hv" data-v="${r.id}">${fav[r.id]?'❤️':'🤍'}</button><a class="hv" href="/api/file/${encodeURIComponent(r.f)}?dl=1">⬇</a></div>`).join('')||'<div class="emp">אין כאן טרקים עדיין</div>';
+ $('rxl').innerHTML=L.map(r=>`<div class="tr ${playing===r.f?'play':''}"><button class="pl" data-f="${esc(r.f)}">${playing===r.f&&!$('au').paused?'❚❚':'▶'}</button><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted" dir="auto">${esc(r.artist||'')}</small><div>${r.drop===top?'<span class="tg new en">NEW</span>':''}${r.bpm?`<span class="tg en">${r.bpm} BPM</span>`:''}${r.genre?`<span class="tg en">${esc(r.genre)}</span>`:''}</div></div><button class="hv" data-v="${r.id}">${fav[r.id]?'❤️':'🤍'}</button><a class="hv" href="/api/file/${encodeURIComponent(r.f)}?dl=1" target="_blank" rel="noopener" aria-label="הורדה">⬇</a></div>`).join('')||'<div class="emp">אין כאן טרקים עדיין</div>';
  document.querySelectorAll('#rxl .pl').forEach(b=>b.onclick=()=>play(b.dataset.f,0));
  document.querySelectorAll('#rxl [data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;fav[k]=!fav[k];try{localStorage.setItem('em-fav',JSON.stringify(fav))}catch(e){}renderRx()})}
 
