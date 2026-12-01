@@ -126,6 +126,45 @@ input,textarea,select{font:inherit;color:#fff;background:var(--c2);border:1px so
 .emp{color:var(--m);text-align:center;padding:18px 0}
 audio{display:none}
 .cmt{cursor:pointer}
+
+.rmap{position:relative;margin-top:16px;padding-right:4px}
+.rmap:before{content:"";position:absolute;top:14px;bottom:24px;right:25px;border-right:4px dashed #3a3a3a}
+.rmap .prog-line{position:absolute;top:14px;right:25px;border-right:4px solid #E10600;transition:height 1s}
+.rs{position:relative;margin-bottom:10px}
+.rs summary{list-style:none;display:flex;align-items:center;gap:14px;cursor:pointer}
+.rs summary::-webkit-details-marker{display:none}
+.rs .dt{position:relative;z-index:1;flex:none;width:46px;height:46px;border-radius:50%;background:#000;border:4px solid #444;display:flex;align-items:center;justify-content:center;font-family:"Bebas Neue",Impact;font-size:24px;color:#777}
+.rs.done .dt{background:#E10600;border-color:#E10600;color:#fff}
+.rs.cur .dt{border-color:#fff;color:#fff;box-shadow:0 0 0 0 rgba(225,6,0,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(225,6,0,0)}100%{box-shadow:0 0 0 0 rgba(225,6,0,0)}}
+.rs .tl{flex:1;background:#111;padding:9px 14px;font-size:19px;font-weight:700;line-height:1.15;border-right:4px solid #333;color:#888}
+.rs .tl small{display:block;font-size:12px;font-weight:500;color:#888;letter-spacing:.04em}
+.rs.done .tl{color:#fff;border-color:#fff}
+.rs.cur .tl{color:#fff;border-color:#E10600;background:#1d0504}
+.rs.cur .tl small{color:#E10600}
+.rs[open] .tl{background:#fff;color:#000;border-color:#E10600}
+.rs .pl2{font-family:"Bebas Neue";font-size:28px;width:22px;text-align:center;color:#888;transition:transform .2s}
+.rs[open] .pl2{transform:rotate(45deg);color:#E10600}
+.rs .bdy{margin:6px 60px 12px 0;background:#161616;border-right:4px solid #E10600;padding:12px 14px}
+.rs .bdy ul{list-style:none}
+.rs .bdy li{position:relative;padding:3px 18px 3px 0;font-size:16px;color:#eee}
+.rs .bdy li:before{content:"";position:absolute;right:0;top:.7em;width:7px;height:7px;background:#E10600}
+.rs .bdy .btn{margin-top:10px}
+.fin{display:flex;align-items:center;gap:14px;margin-top:16px}
+.fin .dt2{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;background:#000;border:4px solid #444;display:flex;align-items:center;justify-content:center;font-size:26px;margin-right:-7px;flex:none}
+.fin.on .dt2{background:#E10600;border-color:#fff}
+.fin div{flex:1;border:4px solid #444;padding:10px 14px;color:#888}
+.fin.on div{border-color:#E10600;color:#fff}
+.fin b{font-size:26px;display:block;line-height:1.1}
+.stamp{margin:18px auto 0;width:max-content;background:#fff;color:#000;font-size:28px;font-weight:700;padding:6px 22px;transform:rotate(-4deg);border:4px solid #E10600;opacity:.25}
+.stamp.on{opacity:1}
+.crt{text-align:center;font-size:19px;font-weight:700;margin-top:12px;color:#888}.crt.on{color:#fff}
+.youron{margin-top:18px;background:#E10600;padding:22px 18px;text-align:center;border-radius:4px;opacity:.35}
+.youron.on{opacity:1}
+.youron b{display:block;font-family:"Bebas Neue",Impact;font-size:54px;line-height:1;letter-spacing:1px}
+.youron div{font-size:22px;font-weight:700}
+.youron ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.youron li{background:#000;padding:4px 12px;font-size:16px}
 </style>
 </head>
 <body>
@@ -237,7 +276,7 @@ async function boot(){D=await call('/api/me');$('login').style.display='none';$(
 function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard()}
+function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60)}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -255,8 +294,16 @@ function render(){
  $('sk').innerHTML=D.week.map((s,i)=>`<span class="${s?'on':''}">${s?'':days[(td-6+i+7)%7]}</span>`).join('');
  $('stk').textContent=D.streak;$('prac').textContent=D.practicedToday?'✓ נרשם להיום, כל הכבוד':'🎚️ התאמנתי היום';$('prac').style.opacity=D.practicedToday?.6:1;
  $('trk').textContent=D.trackName+(D.group?' · '+D.group:'');
- $('lsl').innerHTML=D.lessons.map((l,i)=>{const st=i<D.done?'done':i===D.done?'cur':'lock';return `<button class="ls ${st}" data-i="${i}"><span class="n en">${i<D.done?'✓':i+1}</span><span class="x"><small>שיעור ${i+1}${st==='cur'?' · הבא בתור':''}</small><b>${esc(l.t)}</b></span><span>${st==='lock'?'🔒':'‹'}</span></button>`}).join('');
- document.querySelectorAll('#lsl .ls').forEach(b=>b.onclick=()=>openLesson(+b.dataset.i));
+ const g=D.graduated;
+ $('lsl').innerHTML=`<div class="rmap"><i class="prog-line" id="pline" style="height:0"></i>`+D.lessons.map((l,i)=>{const st=i<D.done?'done':i===D.done?'cur':'lock';
+  return `<details class="rs ${st}" ${st==='cur'?'open':''}><summary><span class="dt">${i<D.done?'✓':i+1}</span><span class="tl"><small class="en">LESSON ${i+1}${st==='cur'?' · NEXT':st==='done'?' · DONE':''}</small>${esc(l.t)}</span><span class="pl2">${st==='lock'?'🔒':'+'}</span></summary>
+  <div class="bdy"><ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${st==='done'?`<button class="btn sm" data-i="${i}">${l.q?'משימה ובוחן ←':'המשימה לתרגול ←'}</button>`:st==='cur'?'<div class="muted" style="margin-top:8px;font-size:14px">⏭️ זה השיעור הבא שלך</div>':''}</div></details>`}).join('')+
+  (/מבחן/.test(D.lessons[D.lessons.length-1].t)?'':`<div class="fin ${g?'on':''}"><span class="dt2">🏆</span><div><b>מבחן מעשי והסמכה</b>${g?'עברת! ברוך הבא למשפחת הבוגרים':'בסוף המסלול, 1 על 1 מול המדריך'}</div></div>`)+`</div>
+  <div class="stamp ${g?'on':''}">עבר בהצלחה!</div><div class="crt ${g?'on':''}">תעודת דיג'יי + מסיבת סיום</div>
+  <div class="youron ${g?'on':''}"><b dir="ltr">YOU'RE ON.</b><div>השתלבות בשוק העבודה</div><ul><li>מועדונים</li><li>ברים</li><li>אירועים</li><li>מסיבות פרטיות</li></ul></div>`;
+ document.querySelectorAll('#lsl .rs').forEach(d=>d.addEventListener('toggle',()=>setTimeout(drawLine,10)));
+ document.querySelectorAll('#lsl .bdy .btn').forEach(b=>b.onclick=e=>{e.preventDefault();openLesson(+b.dataset.i)});
+ setTimeout(drawLine,120);
  renderMixes();renderRx();
  const B=[["🎚️","מעבר ראשון",D.done>=1],["🔁","מלך הלופים",D.done>=3],["⚡","Sync מאסטר",D.done>=4],["🔥","רצף של 3 ימים",D.streak>=3],["🎧","מיקס ראשון",D.mixes.length>0],["🎛️","סט של 20 דקות",D.done>=6],["✨","אמן אפקטים",D.done>=8],["🎤","מוכן לבמה",D.done>=D.total-1],["🏆","DJ מוסמך",D.graduated]];
  $('bgs').innerHTML=B.map(b=>`<div class="bg ${b[2]?'':'off'}"><span class="e">${b[0]}</span>${b[1]}</div>`).join('');
@@ -264,6 +311,7 @@ function render(){
  $('inv').innerHTML=D.invoices.map(v=>`<div class="inv"><div><b>${esc(v.name)}</b><div class="muted" style="font-size:13px">${dt(v.at)}</div></div><a class="btn sm ghost" href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener">PDF ⬇</a></div>`).join('')||'<div class="emp">אין חשבוניות עדיין</div>';
  $('msgs').innerHTML=D.messages.map(m=>`<div class="msg">${esc(m.text)}<br><small>${dt(m.at)}</small></div>`).join('')||'<div class="emp">אין הודעות</div>';
 }
+function drawLine(){const rs=document.querySelectorAll('#lsl .rs'),pl=$('pline');if(!pl||!rs.length||!D)return;const k=Math.min(D.done,rs.length-1);pl.style.height=Math.max(0,rs[k].offsetTop-rs[0].offsetTop+(D.graduated?80:0))+'px'}
 function openLesson(i){const l=D.lessons[i];if(i>D.done){toast('🔒 נפתח אחרי שיעור '+i);return}
  const done=i<D.done;let qz='';
  if(l.q){const a=l.ans;qz=`<div class="q"><div class="lab en" style="margin-top:14px">QUICK QUIZ · +20 XP</div><p>${esc(l.q[0])}</p>${l.q[1].map((o,k)=>`<button data-k="${k}" class="${a!==undefined?(k===l.correct?'ok':k===a?'no':''):''}">${esc(o)}</button>`).join('')}</div>`}
