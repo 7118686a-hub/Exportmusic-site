@@ -18,8 +18,19 @@ fs.mkdirSync(FILES, { recursive: true });
 const SYL = require('./syllabus.js');
 
 /* ---------- db ---------- */
-let db = { students: [], groups: ['קבוצת ראשון בוקר', 'קבוצת שלישי ערב'], notes: [], mixes: [], invoices: [], remixes: [], drops: [], messages: [], sessions: {}, seq: 1 };
+let db = { students: [], groups: ['קבוצת ראשון בוקר', 'קבוצת שלישי ערב'], notes: [], mixes: [], invoices: [], remixes: [], drops: [], lessonFiles: [], homework: [], chat: [], messages: [], sessions: {}, seq: 1 };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) { }
+db.lessonFiles = db.lessonFiles || [];
+db.homework = db.homework || [];
+db.chat = db.chat || [];
+const lastChat = {};
+function chatView(group, meId, after) {
+  const msgs = db.chat.filter(c => c.group === group && (!after || +c.id > after)).slice(-200);
+  return msgs.map(c => ({ id: c.id, sid: c.sid, name: c.sid ? ((findSt(c.sid) || {}).name || 'תלמיד') : 'Export Music', me: !!meId && c.sid === meId, staff: !c.sid, text: c.text, at: c.at }));
+}
+const HW_EXT = ['.mp4', '.mov', '.m4v', '.webm', '.mp3', '.m4a', '.wav'];
+const sylKey = t => (t === 'private' ? 'private' : 'group');
+const LF_EXT = ['.pdf', '.mp3', '.wav', '.m4a', '.aac', '.mp4', '.mov', '.m4v', '.jpg', '.jpeg', '.png', '.zip'];
 let saveT = null;
 function save() {
   clearTimeout(saveT);
@@ -106,12 +117,16 @@ function studentView(st) {
   const quiz = st.quiz || {};
   const quizOk = Object.keys(quiz).filter(k => syl[k] && syl[k].q && quiz[k] === syl[k].q[2]).length;
   const mixes = db.mixes.filter(m => m.sid === st.id);
-  const xp = done * 50 + prac.length * 10 + quizOk * 20 + mixes.length * 30;
+  const hws = db.homework.filter(h => h.sid === st.id);
+  const hwLast = i => hws.filter(h => h.lesson === i).sort((a, b) => b.at.localeCompare(a.at))[0];
+  const hwLessons = new Set(hws.map(h => h.lesson));
+  const hwBonus = hws.filter(h => h.grade != null).reduce((a, h) => a + (h.grade >= 90 ? 30 : h.grade >= 75 ? 15 : 0), 0);
+  const xp = done * 50 + prac.length * 10 + quizOk * 20 + mixes.length * 30 + hwLessons.size * 40 + hwBonus;
   return {
     id: st.id, name: st.name, phone: st.phone, track: st.track, trackName: SYL.names[st.track], group: st.group,
     nextLesson: st.nextLesson || '', done, total: syl.length, xp, streak, week, practicedToday: prac.includes(today),
     graduated: done >= syl.length,
-    lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
+    lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
     mixes: mixes.map(m => ({ id: m.id, f: m.fid, name: m.name, at: m.at, comments: m.comments || [] })).sort((a, b) => b.at.localeCompare(a.at)),
     invoices: db.invoices.filter(v => v.sid === st.id).map(v => ({ id: v.id, f: v.fid, name: v.name, at: v.at })).sort((a, b) => b.at.localeCompare(a.at)),
@@ -132,6 +147,9 @@ function adminView() {
     remixes: db.remixes.slice().sort((a, b) => b.at.localeCompare(a.at)),
     messages: db.messages.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50),
     drop: db.drops.length,
+    homework: db.homework.slice().sort((a, b) => b.at.localeCompare(a.at)).map(h => ({ id: h.id, sid: h.sid, lesson: h.lesson, f: h.fid, size: h.size, at: h.at, grade: h.grade, feedback: h.feedback || '', gradedAt: h.gradedAt || '' })),
+    lessonFiles: db.lessonFiles.map(f => ({ id: f.id, syl: f.syl, lesson: f.lesson, name: f.name, f: f.fid, size: f.size, at: f.at })),
+    lessonTitlesBySyl: { group: SYL.group.map(l => l.t), private: SYL.private.map(l => l.t) },
     forgot: db.students.filter(s => s.forgot).map(s => ({ id: s.id, at: s.forgot })),
   };
 }
@@ -140,7 +158,7 @@ const clean = (v, n = 500) => String(v == null ? '' : v).trim().slice(0, n);
 
 /* ---------- static ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
-const FTYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pdf': 'application/pdf' };
+const FTYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.zip': 'application/zip', '.webm': 'video/webm' };
 function serveStatic(req, res, p) {
   if (p === '/' || p === '') p = '/index.html';
   const name = path.basename(decodeURIComponent(p));
@@ -221,11 +239,16 @@ async function api(req, res, p, q) {
     if (r) return serveFile(req, res, fid, dl ? r.name + path.extname(fid) : null);
     const m = db.mixes.find(x => x.fid === fid);
     if (m && (S.role === 'admin' || m.sid === S.st.id)) return serveFile(req, res, fid, dl ? m.name + path.extname(fid) : null);
+    const hw = db.homework.find(x => x.fid === fid);
+    if (hw && (S.role === 'admin' || hw.sid === S.st.id)) return serveFile(req, res, fid, dl ? 'homework' + path.extname(fid) : null);
+    const lf = db.lessonFiles.find(x => x.fid === fid);
+    if (lf && (S.role === 'admin' || (sylKey(S.st.track) === lf.syl && lf.lesson < (S.st.done || 0)))) return serveFile(req, res, fid, dl ? lf.name + path.extname(fid) : null);
     const v = db.invoices.find(x => x.fid === fid);
     if (v && (S.role === 'admin' || v.sid === S.st.id)) return serveFile(req, res, fid, v.name + '.pdf');
     return notFound(res);
   }
 
+  let m;
   /* --- תלמיד --- */
   if (S.role === 'st') {
     const st = S.st;
@@ -243,6 +266,35 @@ async function api(req, res, p, q) {
       st.quiz = st.quiz || {};
       if (st.quiz[i] === undefined) st.quiz[i] = +b.answer;
       save(); return send(res, 200, studentView(st));
+    }
+    if (p === '/api/chat' && M === 'GET') {
+      if (!st.group) return send(res, 200, { group: '', mates: [], msgs: [] });
+      const mates = db.students.filter(x => x.group === st.group && x.active !== false).map(x => ({ id: x.id, name: x.name, me: x.id === st.id }));
+      return send(res, 200, { group: st.group, mates, msgs: chatView(st.group, st.id, +q.get('after') || 0) });
+    }
+    if (p === '/api/chat' && M === 'POST') {
+      if (!st.group) return send(res, 400, { error: 'אין לך כיתה' });
+      if (Date.now() - (lastChat[st.id] || 0) < 1500) return send(res, 429, { error: 'לאט לאט 🙂' });
+      const b = await readJSON(req); const t = clean(b.text, 600); if (!t) return send(res, 400, { error: 'הודעה ריקה' });
+      lastChat[st.id] = Date.now();
+      db.chat.push({ id: id(), group: st.group, sid: st.id, text: t, at: now() });
+      if (db.chat.length > 20000) db.chat = db.chat.slice(-15000);
+      save(); return send(res, 200, { ok: true });
+    }
+    if ((m = p.match(/^\/api\/chat\/(\d+)$/)) && M === 'DELETE') {
+      db.chat = db.chat.filter(c => !(c.id === m[1] && c.sid === st.id)); save(); return send(res, 200, { ok: true });
+    }
+    if (p === '/api/homework' && M === 'POST') {
+      const i = +q.get('lesson');
+      if (!(i >= 0 && i < (st.done || 0))) return send(res, 400, { error: 'אפשר להגיש רק לשיעור שהושלם' });
+      if (db.homework.filter(h => h.sid === st.id && h.lesson === i).length >= 5) return send(res, 400, { error: 'הגעת למקסימום 5 הגשות לשיעור הזה' });
+      const name = clean(decodeURIComponent(req.headers['x-name'] || 'video.mp4'), 90);
+      const ext = HW_EXT.includes(path.extname(name).toLowerCase()) ? path.extname(name).toLowerCase() : '.mp4';
+      try {
+        const { fid, size } = await saveUpload(req, 300, ext);
+        db.homework.push({ id: id(), sid: st.id, lesson: i, fid, size, at: now(), grade: null, feedback: '' });
+        save(); return send(res, 200, studentView(st));
+      } catch (e) { return send(res, 413, { error: 'הסרטון גדול מדי (עד 300MB). אפשר לצלם קצר יותר' }); }
     }
     if (p === '/api/mix' && M === 'POST') {
       if (db.mixes.filter(m => m.sid === st.id).length >= 30) return send(res, 400, { error: 'הגעת למקסימום 30 מיקסים' });
@@ -271,7 +323,6 @@ async function api(req, res, p, q) {
     db.students.push(st); save();
     return send(res, 200, { ok: true, id: st.id, code, phone });
   }
-  let m;
   if ((m = p.match(/^\/api\/admin\/student\/(\d+)$/)) && M === 'PUT') {
     const st = findSt(m[1]); if (!st) return send(res, 404, { error: 'לא נמצא' });
     const b = await readJSON(req);
@@ -345,6 +396,47 @@ async function api(req, res, p, q) {
   }
   if ((m = p.match(/^\/api\/admin\/mix\/(\d+)$/)) && M === 'DELETE') {
     const r = db.mixes.find(x => x.id === m[1]); if (r) { fs.unlink(path.join(FILES, r.fid), () => { }); db.mixes = db.mixes.filter(x => x !== r); save(); }
+    return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/chat' && M === 'GET') {
+    const g = clean(q.get('group'), 60);
+    return send(res, 200, { group: g, mates: db.students.filter(x => x.group === g && x.active !== false).map(x => ({ id: x.id, name: x.name })), msgs: chatView(g, null, +q.get('after') || 0) });
+  }
+  if (p === '/api/admin/chat' && M === 'POST') {
+    const b = await readJSON(req); const t = clean(b.text, 600), g = clean(b.group, 60);
+    if (!t || !g) return send(res, 400, { error: 'חסר טקסט' });
+    db.chat.push({ id: id(), group: g, sid: null, text: t, at: now() }); save(); return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/chat\/(\d+)$/)) && M === 'DELETE') {
+    db.chat = db.chat.filter(c => c.id !== m[1]); save(); return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/hw-grade' && M === 'POST') {
+    const b = await readJSON(req); const h = db.homework.find(x => x.id === String(b.id));
+    if (!h) return send(res, 404, { error: 'לא נמצא' });
+    const g = b.grade === '' || b.grade == null ? null : Math.max(0, Math.min(100, Math.round(+b.grade)));
+    if (g !== null && isNaN(g)) return send(res, 400, { error: 'ציון בין 0 ל־100' });
+    h.grade = g; h.feedback = clean(b.feedback, 1000); h.gradedAt = now();
+    save(); return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/hw\/(\d+)$/)) && M === 'DELETE') {
+    const r = db.homework.find(x => x.id === m[1]); if (r) { fs.unlink(path.join(FILES, r.fid), () => { }); db.homework = db.homework.filter(x => x !== r); save(); }
+    return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/lesson-file' && M === 'POST') {
+    const syl = q.get('syl') === 'private' ? 'private' : 'group';
+    const lesson = +q.get('lesson');
+    if (!(lesson >= 0 && lesson < SYL[syl].length)) return send(res, 400, { error: 'שיעור לא תקין' });
+    const name = clean(decodeURIComponent(req.headers['x-name'] || 'קובץ'), 90);
+    const ext = path.extname(name).toLowerCase();
+    if (!LF_EXT.includes(ext)) return send(res, 400, { error: 'סוג קובץ לא נתמך. אפשר: PDF, תמונה, אודיו, וידאו, ZIP' });
+    try {
+      const { fid, size } = await saveUpload(req, 300, ext);
+      db.lessonFiles.push({ id: id(), syl, lesson, name: name.replace(/\.[^.]+$/, ''), fid, size, at: now() });
+      save(); return send(res, 200, { ok: true });
+    } catch (e) { return send(res, 413, { error: 'הקובץ גדול מדי (עד 300MB)' }); }
+  }
+  if ((m = p.match(/^\/api\/admin\/lesson-file\/(\d+)$/)) && M === 'DELETE') {
+    const r = db.lessonFiles.find(x => x.id === m[1]); if (r) { fs.unlink(path.join(FILES, r.fid), () => { }); db.lessonFiles = db.lessonFiles.filter(x => x !== r); save(); }
     return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/message' && M === 'POST') {

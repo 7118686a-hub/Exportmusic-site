@@ -137,6 +137,12 @@ input,textarea,select{font:inherit;color:#fff;background:var(--c2);border:1px so
 .ck input{width:22px;height:22px;accent-color:#E10600;flex:none}
 .ck label{flex:1;display:flex;justify-content:space-between;gap:8px}
 audio.pl{width:100%;margin-top:10px;display:block}
+.inv a{color:#fff;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hwv{width:100%;border-radius:10px;margin-top:10px;background:#000;max-height:320px}
+.gin{font-family:'Bebas Neue',Impact;font-size:34px;text-align:center;flex:none;width:96px!important}
+.gb{display:inline-block;background:var(--r);border-radius:8px;padding:0 10px;font-family:'Bebas Neue',Impact;font-size:26px}
+.nav button{position:relative}.nb{position:absolute;top:4px;left:50%;margin-left:6px;background:var(--r);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+.cm2{padding:8px 0;border-top:1px solid #222}.cm2 b{color:var(--r);font-size:13px}.cm2.st b{color:#fff}.cm2 small{color:#888;font-size:12px}
 </style>
 </head>
 <body>
@@ -177,8 +183,25 @@ audio.pl{width:100%;margin-top:10px;display:block}
     </div>
   </div></section>
 
+
+  <section class="view" id="v-lf"><div class="wrap">
+    <h2 style="font-size:46px;margin-top:18px">קבצי שיעורים</h2>
+    <div class="muted">מעלים פעם אחת לכל שיעור. התלמיד רואה את הקבצים ברגע שהשיעור מסומן אצלו כהושלם.</div>
+    <div class="card">
+      <span class="fl">מסלול</span><select id="fs"><option value="group">כיתתי + כיתתי לנשים</option><option value="private">פרטי פרימיום</option></select>
+      <span class="fl">שיעור</span><select id="fl"></select>
+      <label class="up" style="padding:16px;margin-top:12px"><input type="file" multiple hidden id="ff" accept=".pdf,.mp3,.wav,.m4a,.aac,.mp4,.mov,.m4v,.jpg,.jpeg,.png,.zip,application/pdf,audio/*,video/*,image/*"><b>📁 בחירת קבצים</b><div class="muted" style="font-size:13px" id="ffn">PDF, תמונות, אודיו, וידאו, ZIP · עד 300MB לקובץ</div></label>
+      <button class="btn" style="margin-top:10px" id="fup">⬆️ העלאה לשיעור</button>
+      <div class="prog" id="fprog"><i></i></div><div class="muted" id="fst" style="font-size:14px;margin-top:6px"></div>
+    </div>
+    <div id="flist"></div>
+  </div></section>
   <section class="view" id="v-mx"><div class="wrap">
-    <h2 style="font-size:46px;margin-top:18px">מיקסים לפידבק</h2>
+    <h2 style="font-size:46px;margin-top:18px">שיעורי בית</h2>
+    <div class="muted">צופים בסרטון, נותנים ציון וכותבים הערות לשיפור. התלמיד רואה הכול באזור האישי.</div>
+    <div class="flt" id="hwf"></div>
+    <div id="hwl"></div>
+    <h2 style="font-size:38px;margin-top:28px">מיקסים לפידבק</h2>
     <div class="muted">מנגנים, עוצרים ברגע הנכון, וכותבים הערה. הזמן נקלט לבד.</div>
     <div id="mxl"></div>
   </div></section>
@@ -204,6 +227,12 @@ audio.pl{width:100%;margin-top:10px;display:block}
       <button class="btn" style="margin-top:10px" id="msb">📣 שליחה לאזור האישי</button>
     </div>
     <div class="card"><div class="lab en">SENT</div><div id="msl"></div></div>
+    <h2 style="font-size:38px;margin-top:28px">צ׳אט כיתתי</h2>
+    <div class="muted">רואים את השיחה של כל כיתה, כותבים בשם Export Music, ומוחקים הודעות לא מתאימות.</div>
+    <div class="card"><span class="fl">כיתה</span><select id="cg"></select>
+      <div class="muted" id="cgm" style="font-size:14px;margin-top:8px"></div>
+      <div id="cgl" style="max-height:420px;overflow:auto;margin-top:10px"></div>
+      <div class="row" style="margin-top:10px"><input id="cgt" placeholder="הודעה לכיתה בשם Export Music"><button class="btn sm" style="flex:none" id="cgs">שליחה</button></div></div>
   </div></section>
 
   <nav class="nav"><div class="wrap" id="navw"></div></nav>
@@ -233,11 +262,11 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{await
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 async function load(){A=await call('/api/admin/state')}
 async function boot(){await load();$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'st')}
-function buildNav(){const it=[['st','👥','תלמידים'],['ls','✅','אחרי שיעור'],['mx','🎧','מיקסים'],['rx','🔥','רמיקסים'],['ms','📣','הודעות']];
+function buildNav(){const it=[['st','👥','תלמידים'],['ls','✅','אחרי שיעור'],['lf','📁','קבצים'],['mx','📝','בדיקה'],['rx','🔥','רמיקסים'],['ms','📣','הודעות']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
-function render(){renderSt();renderLs();renderMx();renderRx();renderMs()}
+function render(){renderSt();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderCg()}
 
 /* ----- students ----- */
 function renderSt(){
@@ -313,6 +342,56 @@ function fillLs(){const g=$('lg').value;const L=A.students.filter(s=>s.active&&(
 $('lg').onchange=fillLs;
 $('ldo').onclick=async()=>{const ids=[...document.querySelectorAll('#lst input:checked')].map(i=>i.value);if(!ids.length){toast('לא סומנו תלמידים');return}
  try{const r=await post('/api/admin/lesson-done',{ids,lesson:+$('ln').value,nextLesson:$('lnx').value.trim()||undefined});$('lnx').value='';await load();render();toast(`✓ שיעור ${$('ln').value||''} סומן · ${r.n} תלמידים התקדמו`)}catch(e){toast(e.message)}};
+
+
+/* ----- lesson files ----- */
+const ICON={pdf:'📄',mp3:'🎵',wav:'🎵',m4a:'🎵',aac:'🎵',mp4:'🎬',mov:'🎬',m4v:'🎬',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',zip:'🗜️'};
+const mb=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.ceil(b/1024)+'KB';
+function renderLf(){const syl=$('fs').value,cur=$('fl').value,T=A.lessonTitlesBySyl[syl];
+ $('fl').innerHTML=T.map((t,i)=>{const n=A.lessonFiles.filter(f=>f.syl===syl&&f.lesson===i).length;return `<option value="${i}" ${String(i)===cur?'selected':''}>שיעור ${i+1} · ${esc(t)}${n?' ('+n+' קבצים)':''}</option>`}).join('');
+ if(cur==='')$('fl').value='0';
+ $('flist').innerHTML=T.map((t,i)=>{const F=A.lessonFiles.filter(f=>f.syl===syl&&f.lesson===i);if(!F.length)return '';
+  return `<div class="card"><div class="lab en">LESSON ${i+1}</div><b>${esc(t)}</b>${F.map(f=>{const ext=(f.f.split('.').pop()||'').toLowerCase();return `<div class="inv"><a href="/api/file/${encodeURIComponent(f.f)}" target="_blank" rel="noopener" dir="auto">${ICON[ext]||'📎'} ${esc(f.name)} <small class="muted">${mb(f.size)}</small></a><button class="del" data-lf="${f.id}">מחיקה</button></div>`}).join('')}</div>`}).join('')||'<div class="emp">עוד לא הועלו קבצים למסלול הזה</div>';
+ document.querySelectorAll('#flist [data-lf]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/lesson-file/'+b.dataset.lf);await load();renderLf()})}
+$('fs').onchange=()=>{$('fl').innerHTML='';renderLf()};
+$('ff').onchange=e=>{const n=e.target.files.length;$('ffn').textContent=n?`נבחרו ${n} קבצים`:'PDF, תמונות, אודיו, וידאו, ZIP · עד 300MB לקובץ'};
+$('fup').onclick=async()=>{const fs=[...$('ff').files];if(!fs.length){toast('צריך לבחור קבצים');return}
+ const syl=$('fs').value,lesson=$('fl').value;$('fup').disabled=true;$('fprog').style.display='block';let ok=0;
+ for(let i=0;i<fs.length;i++){const f=fs[i];$('fst').textContent=`מעלה ${i+1} מתוך ${fs.length}: ${f.name}`;
+  try{await upload(`/api/admin/lesson-file?syl=${syl}&lesson=${lesson}`,f,{'X-Name':encodeURIComponent(f.name)},p=>$('fprog').firstChild.style.width=((i+p)/fs.length*100)+'%');ok++}catch(x){toast(f.name+': '+x.message)}}
+ $('fup').disabled=false;$('fprog').style.display='none';$('fst').textContent='';$('ff').value='';$('ffn').textContent='PDF, תמונות, אודיו, וידאו, ZIP · עד 300MB לקובץ';
+ await load();renderLf();if(ok)toast(`✓ ${ok} קבצים נוספו לשיעור ${+lesson+1}`)};
+
+
+/* ----- homework ----- */
+let hwflt='לבדיקה';
+function renderHw(){const H=A.homework;const pend=H.filter(h=>h.grade==null).length;
+ const nb=document.querySelector('.nav button[data-v=mx]');if(nb){let e=nb.querySelector('.nb');if(pend){if(!e){e=document.createElement('span');e.className='nb';nb.appendChild(e)}e.textContent=pend}else if(e)e.remove()}
+ $('hwf').innerHTML=['לבדיקה','נבדקו','הכול'].map(g=>`<button class="${g===hwflt?'on':''}">${g}${g==='לבדיקה'&&pend?' ('+pend+')':''}</button>`).join('');
+ document.querySelectorAll('#hwf button').forEach(b=>b.onclick=()=>{hwflt=b.textContent.replace(/ \(.*/,'');renderHw()});
+ const L=H.filter(h=>hwflt==='הכול'||(hwflt==='לבדיקה'?h.grade==null:h.grade!=null));
+ $('hwl').innerHTML=L.map(h=>{const st=A.students.find(x=>x.id===h.sid);const T=st?A.lessonTitles[st.track][h.lesson]:'';
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(stName(h.sid))}</b><small class="muted">${dt(h.at)}</small></div>
+  <div class="muted">שיעור ${h.lesson+1} · ${esc(T||'')}</div>
+  <video class="hwv" src="/api/file/${encodeURIComponent(h.f)}" controls playsinline preload="metadata"></video>
+  <div class="row" style="margin-top:10px;align-items:center"><input class="gin" id="g${h.id}" inputmode="numeric" placeholder="ציון" value="${h.grade==null?'':h.grade}"><small class="muted" style="flex:1">ציון מ־0 עד 100${h.grade!=null?' · נבדק '+dt(h.gradedAt):''}</small></div>
+  <textarea id="f${h.id}" rows="3" style="margin-top:8px" placeholder="הערות לשיפור, למשל: מעבר נקי! לעבוד על EQ בבסים ולהיכנס על תחילת התיבה">${esc(h.feedback)}</textarea>
+  <button class="btn" style="margin-top:8px" data-g="${h.id}">${h.grade==null?'✓ שמירת ציון והערות':'עדכון'}</button>
+  <div style="text-align:left"><button class="del" data-hd="${h.id}">מחיקת הגשה</button></div></div>`}).join('')||`<div class="emp">${hwflt==='לבדיקה'?'אין שיעורי בית שממתינים לבדיקה 🎉':'אין הגשות'}</div>`;
+ document.querySelectorAll('#hwl [data-g]').forEach(b=>b.onclick=async()=>{const id=b.dataset.g,g=$('g'+id).value.trim();
+  if(g===''||isNaN(+g)||+g<0||+g>100){toast('צריך ציון בין 0 ל־100');return}
+  try{await post('/api/admin/hw-grade',{id,grade:+g,feedback:$('f'+id).value});await load();renderHw();toast('✓ הציון וההערות נשלחו לתלמיד')}catch(e){toast(e.message)}});
+ document.querySelectorAll('#hwl [data-hd]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/hw/'+b.dataset.hd);await load();renderHw()})}
+
+
+/* ----- class chat ----- */
+async function renderCg(){const cur=$('cg').value;$('cg').innerHTML=A.groups.map(g=>`<option ${g===cur?'selected':''}>${esc(g)}</option>`).join('');if(!A.groups.length)return;
+ try{const r=await call('/api/admin/chat?group='+encodeURIComponent($('cg').value));
+  $('cgm').textContent='בכיתה: '+(r.mates.map(m=>m.name).join(', ')||'אין תלמידים');
+  $('cgl').innerHTML=r.msgs.slice().reverse().map(m=>`<div class="cm2 ${m.staff?'st':''}"><b>${m.staff?'🎧 Export Music':esc(m.name)}</b> <small>${dt(m.at)} ${new Date(m.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</small><div style="display:flex;justify-content:space-between;gap:8px"><span style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.text)}</span><button class="del" data-c="${m.id}">מחיקה</button></div></div>`).join('')||'<div class="emp">אין הודעות עדיין</div>';
+  document.querySelectorAll('#cgl [data-c]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/chat/'+b.dataset.c);renderCg()})}catch(e){}}
+$('cg').onchange=renderCg;
+$('cgs').onclick=async()=>{const t=$('cgt').value.trim();if(!t)return;try{await post('/api/admin/chat',{group:$('cg').value,text:t});$('cgt').value='';renderCg();toast('✓ נשלח לכיתה')}catch(e){toast(e.message)}};
 
 /* ----- mixes ----- */
 function renderMx(){$('mxl').innerHTML=A.mixes.map(m=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">${esc(m.name)}</b><small class="muted">${dt(m.at)}</small></div><div class="muted">${esc(stName(m.sid))}${m.comments.length?'':' · <span style="color:var(--r)">ממתין לפידבק</span>'}</div>

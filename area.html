@@ -165,6 +165,33 @@ audio{display:none}
 .youron div{font-size:22px;font-weight:700}
 .youron ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .youron li{background:#000;padding:4px 12px;font-size:16px}
+.lfi{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:10px;margin-top:8px;color:#fff;text-decoration:none}.lfi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lfi small{color:#888}
+.hw{margin-top:12px;border:2px dashed #E10600;border-radius:12px;padding:12px;background:#140303}
+.hw .st{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:#2a2a2a;margin-top:6px}
+.hw .st.wait{background:#3a2a00;color:#ffd27a}.hw .st.ok{background:#0f3d1a;color:#7dffa8}
+.grade{display:flex;align-items:center;gap:12px;margin-top:10px}
+.grade b{font-family:"Bebas Neue",Impact;font-size:46px;line-height:1;color:#fff;background:#E10600;border-radius:12px;padding:4px 12px;min-width:70px;text-align:center}
+.fb{margin-top:10px;background:#0d0d0d;border-right:4px solid #fff;padding:10px 12px;border-radius:6px}
+.hw video{width:100%;border-radius:10px;margin-top:10px;background:#000;max-height:260px}
+.mates{display:flex;gap:10px;overflow-x:auto;padding:12px 0 6px}
+.mate{flex:none;text-align:center;width:64px;font-size:12px;color:#ccc}
+.mate i{display:flex;width:50px;height:50px;margin:0 auto 4px;border-radius:50%;background:#1f1f1f;border:2px solid #333;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:20px;color:#fff}
+.mate.me i{border-color:#E10600}.mate.t i{background:#E10600;border-color:#E10600;font-family:"Bebas Neue";font-size:18px}
+.mate span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat{display:flex;flex-direction:column;gap:6px;padding:10px 0 150px}
+.bb{max-width:80%;padding:8px 12px;border-radius:16px;background:#1d1d1d;align-self:flex-start;border-top-right-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bb.me{align-self:flex-end;background:#E10600;border-radius:16px;border-top-left-radius:4px}
+.bb.st{background:#fff;color:#000}
+.bb small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.bb .who{display:block;font-size:12px;font-weight:700;color:#E10600;margin-bottom:2px}
+.bb.st .who{color:#E10600}
+.dday{align-self:center;font-size:12px;color:#888;background:#151515;padding:2px 10px;border-radius:99px;margin:6px 0}
+.cbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));background:rgba(10,10,10,.97);border-top:1px solid #222;padding:8px 0;z-index:25;display:none}
+.cbar.on{display:block}
+.cbar .wrap{display:flex;gap:8px}
+.cbar textarea{resize:none;height:46px;border-radius:23px;padding:11px 16px}
+.cbar button{flex:none;width:46px;height:46px;border-radius:50%;background:#E10600;font-size:20px}
+.nav button{position:relative}.nb{position:absolute;top:4px;left:50%;margin-left:6px;background:#E10600;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
 </style>
 </head>
 <body>
@@ -209,7 +236,8 @@ audio{display:none}
       <div class="streak" id="sk"></div>
       <button class="btn" id="prac">🎚️ התאמנתי היום</button>
     </div>
-    <div class="card" id="misc"><div class="lab en">MISSION OF THE WEEK</div><div class="mission"><b id="mis"></b><div class="muted" style="margin-top:4px">אפשר להעלות הקלטה בלשונית המיקסים, והמורה יגיב.</div></div></div>
+    <div class="card" id="hwc"><div class="lab en">HOMEWORK</div><div id="hwh"></div></div>
+    <div class="card" id="misc" style="display:none"><div class="lab en">MISSION OF THE WEEK</div><div class="mission"><b id="mis"></b><div class="muted" style="margin-top:4px">אפשר להעלות הקלטה בלשונית המיקסים, והמורה יגיב.</div></div></div>
     <div class="card"><div class="lab en">FROM YOUR TEACHER</div><div id="lastnote"></div></div>
     <div style="height:10px"></div>
   </div></section>
@@ -228,6 +256,13 @@ audio{display:none}
     <div style="height:10px"></div>
   </div></section>
 
+
+  <section class="view" id="v-ch"><div class="wrap">
+    <h2 style="font-size:42px;margin-top:18px">הכיתה שלי</h2>
+    <div class="muted" id="chg"></div>
+    <div class="mates" id="mates"></div>
+    <div class="chat" id="chat"></div>
+  </div></section>
   <section class="view" id="v-mx"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">המיקסים שלי</h2>
     <div class="muted">מעלים הקלטה, והמורה מגיב על הרגע המדויק.</div>
@@ -245,6 +280,7 @@ audio{display:none}
     <div style="height:10px"></div>
   </div></section>
 
+  <div class="cbar" id="cbar"><div class="wrap"><textarea id="ctx" placeholder="הודעה לכיתה…" maxlength="600"></textarea><button id="csend" aria-label="שליחה">➤</button></div></div>
   <nav class="nav"><div class="wrap" id="navw"></div></nav>
 </div>
 
@@ -261,6 +297,9 @@ const dt=iso=>{const d=new Date(iso);return d.toLocaleDateString('he-IL',{day:'2
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2400)}
 async function call(url,opt){const r=await fetch(url,Object.assign({credentials:'same-origin'},opt||{}));let j={};try{j=await r.json()}catch(e){}if(!r.ok){if(r.status===401&&url!=='/api/login'){showLogin();}throw new Error(j.error||'שגיאה, נסה שוב')}return j}
 const post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+const ICON={pdf:'📄',mp3:'🎵',wav:'🎵',m4a:'🎵',aac:'🎵',mp4:'🎬',mov:'🎬',m4v:'🎬',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',zip:'🗜️'};
+const mb=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.ceil(b/1024)+'KB';
+const files=l=>(l.files||[]).length?`<div class="lab en" style="margin-top:12px">LESSON FILES</div>`+l.files.map(f=>`<a class="lfi" href="/api/file/${encodeURIComponent(f.f)}" target="_blank" rel="noopener">${ICON[f.ext]||'📎'}<span dir="auto">${esc(f.name)}</span><small>${mb(f.size)}</small></a>`).join(''):'';
 const LV=[[0,"BEDROOM DJ"],[150,"WARM-UP"],[350,"CLUB DJ"],[600,"HEADLINER"],[900,"LEGEND"]];
 let D=null,flt='הכול',playing=null,fav={};
 try{fav=JSON.parse(localStorage.getItem('em-fav'))||{}}catch(e){}
@@ -272,11 +311,11 @@ $('forgot').onclick=async()=>{if(!$('ph').value.trim()){$('lerr').textContent='�
  try{await post('/api/forgot',{phone:$('ph').value})}catch(e){}$('lerr').textContent='קיבלנו! נשלח לך קוד חדש בוואטסאפ בהקדם.'};
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 
-async function boot(){D=await call('/api/me');$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'home')}
-function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
+async function boot(){D=await call('/api/me');$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'home');loadChat(true);chatLoop()}
+function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60)}
+function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}chatLoop()}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -297,25 +336,70 @@ function render(){
  const g=D.graduated;
  $('lsl').innerHTML=`<div class="rmap"><i class="prog-line" id="pline" style="height:0"></i>`+D.lessons.map((l,i)=>{const st=i<D.done?'done':i===D.done?'cur':'lock';
   return `<details class="rs ${st}" ${st==='cur'?'open':''}><summary><span class="dt">${i<D.done?'✓':i+1}</span><span class="tl"><small class="en">LESSON ${i+1}${st==='cur'?' · NEXT':st==='done'?' · DONE':''}</small>${esc(l.t)}</span><span class="pl2">${st==='lock'?'🔒':'+'}</span></summary>
-  <div class="bdy"><ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${st==='done'?`<button class="btn sm" data-i="${i}">${l.q?'משימה ובוחן ←':'המשימה לתרגול ←'}</button>`:st==='cur'?'<div class="muted" style="margin-top:8px;font-size:14px">⏭️ זה השיעור הבא שלך</div>':''}</div></details>`}).join('')+
+  <div class="bdy"><ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${files(l)}${st==='done'?hwBlock(l,i)+(l.q?`<button class="btn sm ghost" data-i="${i}">בוחן קצר ←</button>`:''):st==='cur'?'<div class="muted" style="margin-top:8px;font-size:14px">⏭️ זה השיעור הבא שלך</div>':''}</div></details>`}).join('')+
   (/מבחן/.test(D.lessons[D.lessons.length-1].t)?'':`<div class="fin ${g?'on':''}"><span class="dt2">🏆</span><div><b>מבחן מעשי והסמכה</b>${g?'עברת! ברוך הבא למשפחת הבוגרים':'בסוף המסלול, 1 על 1 מול המדריך'}</div></div>`)+`</div>
   <div class="stamp ${g?'on':''}">עבר בהצלחה!</div><div class="crt ${g?'on':''}">תעודת דיג'יי + מסיבת סיום</div>
   <div class="youron ${g?'on':''}"><b dir="ltr">YOU'RE ON.</b><div>השתלבות בשוק העבודה</div><ul><li>מועדונים</li><li>ברים</li><li>אירועים</li><li>מסיבות פרטיות</li></ul></div>`;
  document.querySelectorAll('#lsl .rs').forEach(d=>d.addEventListener('toggle',()=>setTimeout(drawLine,10)));
- document.querySelectorAll('#lsl .bdy .btn').forEach(b=>b.onclick=e=>{e.preventDefault();openLesson(+b.dataset.i)});
+ document.querySelectorAll('#lsl .bdy button.btn').forEach(b=>b.onclick=e=>{e.preventDefault();openLesson(+b.dataset.i)});
  setTimeout(drawLine,120);
- renderMixes();renderRx();
+ renderMixes();renderRx();renderHwHome();bindHw($('lsl'));
  const B=[["🎚️","מעבר ראשון",D.done>=1],["🔁","מלך הלופים",D.done>=3],["⚡","Sync מאסטר",D.done>=4],["🔥","רצף של 3 ימים",D.streak>=3],["🎧","מיקס ראשון",D.mixes.length>0],["🎛️","סט של 20 דקות",D.done>=6],["✨","אמן אפקטים",D.done>=8],["🎤","מוכן לבמה",D.done>=D.total-1],["🏆","DJ מוסמך",D.graduated]];
  $('bgs').innerHTML=B.map(b=>`<div class="bg ${b[2]?'':'off'}"><span class="e">${b[0]}</span>${b[1]}</div>`).join('');
  $('nts').innerHTML=D.notes.map(n=>`<div class="note"><b>${esc(n.text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</div></div>`).join('')||'<div class="emp">אין הערות עדיין</div>';
  $('inv').innerHTML=D.invoices.map(v=>`<div class="inv"><div><b>${esc(v.name)}</b><div class="muted" style="font-size:13px">${dt(v.at)}</div></div><a class="btn sm ghost" href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener">PDF ⬇</a></div>`).join('')||'<div class="emp">אין חשבוניות עדיין</div>';
  $('msgs').innerHTML=D.messages.map(m=>`<div class="msg">${esc(m.text)}<br><small>${dt(m.at)}</small></div>`).join('')||'<div class="emp">אין הודעות</div>';
 }
+
+function hwBlock(l,i){const h=l.hw;let st;
+ if(!h)st='<span class="st">📹 עוד לא הוגש</span>';else if(h.grade==null)st='<span class="st wait">⏳ הוגש, ממתין לציון</span>';else st='<span class="st ok">✓ נבדק</span>';
+ return `<div class="hw"><div class="lab en">HOMEWORK · LESSON ${i+1}</div><b>${esc(l.mission||'לצלם סרטון קצר של תרגול החומר מהשיעור')}</b><div>${st}</div>
+  ${h&&h.grade!=null?`<div class="grade"><b>${h.grade}</b><div><div style="font-weight:700">הציון שלך</div><small class="muted">${dt(h.at)}</small></div></div>`:''}
+  ${h&&h.feedback?`<div class="fb"><div class="lab en">FEEDBACK · הערות לשיפור</div>${esc(h.feedback)}</div>`:''}
+  ${h?`<video src="/api/file/${encodeURIComponent(h.f)}" controls playsinline preload="metadata"></video>`:''}
+  <label class="btn ${h?'ghost':''}" style="margin-top:10px">${h?'🔁 הגשה מחדש':'📹 צילום / העלאת סרטון'}<input type="file" accept="video/*" hidden data-hw="${i}"></label>
+  <div class="prog"><i></i></div></div>`}
+function bindHw(root){root.querySelectorAll('input[data-hw]').forEach(inp=>inp.onchange=e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>300*1024*1024){toast('הסרטון גדול מ־300MB. אפשר לצלם קצר יותר');return}
+ const pr=inp.closest('.hw').querySelector('.prog');pr.style.display='block';const x=new XMLHttpRequest();
+ x.open('POST','/api/homework?lesson='+inp.dataset.hw);x.setRequestHeader('X-Name',encodeURIComponent(f.name||'video.mov'));
+ x.upload.onprogress=ev=>{if(ev.lengthComputable)pr.firstChild.style.width=(ev.loaded/ev.total*100)+'%'};
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200){D=j;closeSh();render();toast('📹 הסרטון הוגש! +40 XP')}else{pr.style.display='none';toast(j.error||'ההעלאה נכשלה')}};
+ x.onerror=()=>{pr.style.display='none';toast('ההעלאה נכשלה, בדוק את החיבור')};x.send(f)})}
+function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';return}$('hwc').style.display='';
+ const pend=D.lessons.slice(0,D.done).map((l,k)=>[l,k]).filter(([l])=>!l.hw).length;
+ $('hwh').innerHTML=hwBlock(D.lessons[i],i)+(pend>1?`<div class="muted" style="margin-top:8px;font-size:14px">יש לך עוד ${pend-1} שיעורי בית פתוחים בלשונית השיעורים</div>`:'');bindHw($('hwh'))}
+
+/* ----- class chat ----- */
+let CH={group:'',mates:[],msgs:[]},chT=null;
+const ini=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('');
+const tm=iso=>new Date(iso).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+function lastSeen(){try{return +localStorage.getItem('em-chat-seen')||0}catch(e){return 0}}
+function seen(){const l=CH.msgs.length?+CH.msgs[CH.msgs.length-1].id:0;try{localStorage.setItem('em-chat-seen',l)}catch(e){}badge()}
+function badge(){const b=document.querySelector('.nav button[data-v=ch]');if(!b)return;const n=CH.msgs.filter(m=>+m.id>lastSeen()&&!m.me).length;let e=b.querySelector('.nb');
+ if(n&&!$('v-ch').classList.contains('on')){if(!e){e=document.createElement('span');e.className='nb';b.appendChild(e)}e.textContent=n>9?'9+':n}else if(e)e.remove()}
+async function loadChat(full){try{const after=full||!CH.msgs.length?0:CH.msgs[CH.msgs.length-1].id;const r=await call('/api/chat'+(after?'?after='+after:''));
+ CH.group=r.group;CH.mates=r.mates;const before=CH.msgs.length;CH.msgs=after?CH.msgs.concat(r.msgs):r.msgs;
+ if(full||CH.msgs.length!==before)renderChat();if($('v-ch').classList.contains('on'))seen();else badge()}catch(e){}}
+function renderChat(){const on=$('v-ch').classList.contains('on');$('cbar').classList.toggle('on',on&&!!CH.group);
+ if(!CH.group){$('chg').textContent='';$('mates').innerHTML='';$('chat').innerHTML='<div class="emp">הצ׳אט הכיתתי פתוח לתלמידים במסלולים הקבוצתיים. במסלול הפרטי אפשר לכתוב למורה בוואטסאפ.</div>';return}
+ $('chg').textContent=CH.group+' · '+CH.mates.length+' תלמידים';
+ $('mates').innerHTML='<div class="mate t"><i>EM</i><span>המורה</span></div>'+CH.mates.map(m=>`<div class="mate ${m.me?'me':''}"><i>${esc(ini(m.name))}</i><span>${m.me?'אני':esc(m.name.split(' ')[0])}</span></div>`).join('');
+ let day='';const atBottom=innerHeight+scrollY>=document.body.scrollHeight-200;
+ $('chat').innerHTML=CH.msgs.map(m=>{const d=new Date(m.at).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit'});const sep=d!==day?`<div class="dday">${d}</div>`:'';day=d;
+  return sep+`<div class="bb ${m.me?'me':''} ${m.staff?'st':''}" data-id="${m.id}">${m.me?'':`<span class="who">${m.staff?'🎧 Export Music':esc(m.name)}</span>`}${esc(m.text)}<small>${tm(m.at)}</small></div>`}).join('')||'<div class="emp">עוד אין הודעות. תגיד שלום לכיתה 👋</div>';
+ $('chat').querySelectorAll('.bb.me').forEach(b=>{let t;b.addEventListener('touchstart',()=>{t=setTimeout(()=>delMsg(b.dataset.id),700)},{passive:true});b.addEventListener('touchend',()=>clearTimeout(t));b.oncontextmenu=e=>{e.preventDefault();delMsg(b.dataset.id)}});
+ if(on&&(atBottom||CH.msgs.length<30))setTimeout(()=>scrollTo(0,document.body.scrollHeight),30)}
+async function delMsg(id){const b=$('chat').querySelector(`[data-id="${id}"]`);if(!b||b.dataset.sure){try{await call('/api/chat/'+id,{method:'DELETE'});CH.msgs=CH.msgs.filter(m=>m.id!==id);renderChat()}catch(e){toast(e.message)}return}
+ b.dataset.sure=1;toast('לחיצה ארוכה נוספת תמחק את ההודעה');setTimeout(()=>{if(b)delete b.dataset.sure},3000)}
+$('csend').onclick=async()=>{const t=$('ctx').value.trim();if(!t)return;$('csend').disabled=true;try{await post('/api/chat',{text:t});$('ctx').value='';await loadChat(false);scrollTo(0,document.body.scrollHeight)}catch(e){toast(e.message)}$('csend').disabled=false};
+$('ctx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('csend').click()}});
+function chatLoop(){clearTimeout(chT);const on=$('v-ch').classList.contains('on');chT=setTimeout(async()=>{if(!document.hidden&&$('app').style.display!=='none')await loadChat(false);chatLoop()},on?4000:25000)}
 function drawLine(){const rs=document.querySelectorAll('#lsl .rs'),pl=$('pline');if(!pl||!rs.length||!D)return;const k=Math.min(D.done,rs.length-1);pl.style.height=Math.max(0,rs[k].offsetTop-rs[0].offsetTop+(D.graduated?80:0))+'px'}
 function openLesson(i){const l=D.lessons[i];if(i>D.done){toast('🔒 נפתח אחרי שיעור '+i);return}
  const done=i<D.done;let qz='';
  if(l.q){const a=l.ans;qz=`<div class="q"><div class="lab en" style="margin-top:14px">QUICK QUIZ · +20 XP</div><p>${esc(l.q[0])}</p>${l.q[1].map((o,k)=>`<button data-k="${k}" class="${a!==undefined?(k===l.correct?'ok':k===a?'no':''):''}">${esc(o)}</button>`).join('')}</div>`}
- $('shi').innerHTML=`<div class="lab en">LESSON ${i+1} ${done?'· COMPLETED ✓':'· NEXT'}</div><h2>${esc(l.t)}</h2>${done?'':'<div class="muted">זה מה שמחכה לך בשיעור:</div>'}<ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${done&&l.mission?`<div class="mission"><div class="lab en">PRACTICE MISSION</div><b>${esc(l.mission)}</b></div>`:''}${qz}<button class="btn ghost" style="margin-top:16px" id="shx">סגירה</button>`;
+ $('shi').innerHTML=`<div class="lab en">LESSON ${i+1} ${done?'· COMPLETED ✓':'· NEXT'}</div><h2>${esc(l.t)}</h2>${done?'':'<div class="muted">זה מה שמחכה לך בשיעור:</div>'}<ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${files(l)}${done&&l.mission?`<div class="mission"><div class="lab en">PRACTICE MISSION</div><b>${esc(l.mission)}</b></div>`:''}${qz}<button class="btn ghost" style="margin-top:16px" id="shx">סגירה</button>`;
  $('sh').classList.add('on');$('shx').onclick=closeSh;
  document.querySelectorAll('#shi .q button').forEach(b=>b.onclick=async()=>{if(l.ans!==undefined)return;try{D=await post('/api/quiz',{lesson:i,answer:+b.dataset.k});const L2=D.lessons[i];toast(L2.ans===L2.correct?'✓ נכון! +20 XP':'כמעט… התשובה הנכונה מסומנת');render();openLesson(i)}catch(e){toast(e.message)}})}
 function closeSh(){$('sh').classList.remove('on')}
