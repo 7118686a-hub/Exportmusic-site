@@ -156,9 +156,26 @@ function adminView() {
 function findSt(sid) { return db.students.find(s => s.id === String(sid)); }
 const clean = (v, n = 500) => String(v == null ? '' : v).trim().slice(0, n);
 
+
+// מזהה סוג קובץ אודיו לפי התוכן (לקבצים בלי סיומת או עם סיומת שגויה)
+function fixAudioExt(fid) {
+  try {
+    const fp = path.join(FILES, fid), fd = fs.openSync(fp, 'r'), b = Buffer.alloc(12);
+    fs.readSync(fd, b, 0, 12, 0); fs.closeSync(fd);
+    let ext = null;
+    if (b.toString('ascii', 0, 4) === 'RIFF') ext = '.wav';
+    else if (b.toString('ascii', 0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) ext = '.mp3';
+    else if (b.toString('ascii', 4, 8) === 'ftyp') ext = '.m4a';
+    else if (b.toString('ascii', 0, 4) === 'FORM') ext = '.aif';
+    else if (b.toString('ascii', 0, 4) === 'fLaC') ext = '.flac';
+    if (!ext || path.extname(fid) === ext) return fid;
+    const nf = fid.replace(/\.[^.]+$/, '') + ext;
+    fs.renameSync(fp, path.join(FILES, nf)); return nf;
+  } catch (e) { return fid; }
+}
 /* ---------- static ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
-const FTYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.zip': 'application/zip', '.webm': 'video/webm' };
+const FTYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.zip': 'application/zip', '.webm': 'video/webm', '.aif': 'audio/aiff', '.aiff': 'audio/aiff', '.flac': 'audio/flac' };
 function serveStatic(req, res, p) {
   if (p === '/' || p === '') p = '/index.html';
   const name = path.basename(decodeURIComponent(p));
@@ -300,7 +317,8 @@ async function api(req, res, p, q) {
       if (db.mixes.filter(m => m.sid === st.id).length >= 30) return send(res, 400, { error: 'הגעת למקסימום 30 מיקסים' });
       const name = clean(decodeURIComponent(req.headers['x-name'] || 'מיקס'), 60);
       try {
-        const { fid, size } = await saveUpload(req, 150, extOf(name, ['.mp3', '.wav', '.m4a', '.aac'], '.mp3'));
+        const up = await saveUpload(req, 150, extOf(name, ['.mp3', '.wav', '.m4a', '.aac', '.aif', '.aiff', '.flac'], '.mp3'));
+        const fid = fixAudioExt(up.fid), size = up.size;
         db.mixes.push({ id: id(), sid: st.id, name: name.replace(/\.[^.]+$/, ''), fid, size, at: now(), comments: [] });
         save(); return send(res, 200, studentView(st));
       } catch (e) { return send(res, 413, { error: 'הקובץ גדול מדי (עד 150MB)' }); }
@@ -383,7 +401,8 @@ async function api(req, res, p, q) {
     let meta = {}; try { meta = JSON.parse(decodeURIComponent(req.headers['x-meta'] || '{}')); } catch (e) { }
     const name = clean(meta.name || 'Remix', 80);
     try {
-      const { fid, size } = await saveUpload(req, 60, extOf(meta.file, ['.mp3', '.wav', '.m4a', '.aac'], '.mp3'));
+      const up = await saveUpload(req, 60, extOf(meta.file, ['.mp3', '.wav', '.m4a', '.aac', '.aif', '.aiff', '.flac'], '.mp3'));
+      const fid = fixAudioExt(up.fid), size = up.size;
       if (meta.newDrop || !db.drops.length) db.drops.push({ n: db.drops.length + 1, at: now() });
       const drop = db.drops.length;
       db.remixes.push({ id: id(), name: name.replace(/\.[^.]+$/, ''), artist: clean(meta.artist, 60), bpm: Math.round(+meta.bpm || 0) || null, genre: clean(meta.genre, 30), fid, size, drop, at: now() });
