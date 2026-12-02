@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Export Music · האזור האישי</title>
 <link rel="icon" href="favicon.svg">
+<link rel="manifest" href="/area.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Export Music">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -192,6 +198,28 @@ audio{display:none}
 .cbar textarea{resize:none;height:46px;border-radius:23px;padding:11px 16px}
 .cbar button{flex:none;width:46px;height:46px;border-radius:50%;background:#E10600;font-size:20px}
 .nav button{position:relative}.nb{position:absolute;top:4px;left:50%;margin-left:6px;background:#E10600;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+.tch{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tch button{padding:10px 18px;border-radius:99px;background:#1f1f1f;border:1px solid #333;font-weight:700;font-size:17px}
+.tch button.on{background:#E10600;border-color:#E10600}
+.days{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scroll-snap-type:x mandatory}
+.days button{flex:none;width:62px;padding:8px 0;border-radius:14px;background:#151515;border:1px solid #2a2a2a;text-align:center;scroll-snap-align:start}
+.days button b{display:block;font-family:"Bebas Neue",Impact;font-size:28px;line-height:1}
+.days button small{display:block;font-size:12px;color:#999}
+.days button i{display:block;font-style:normal;font-size:11px;color:#7dffa8;margin-top:2px}
+.days button.none{opacity:.35}.days button.none i{color:#888}
+.days button.on{background:#fff;color:#000;border-color:#fff}.days button.on small,.days button.on i{color:#000}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.times button{padding:12px 0;border-radius:12px;background:#1d1d1d;border:1px solid #333;font-family:"Bebas Neue",Impact;font-size:24px;letter-spacing:1px}
+.times button:active{background:#E10600}
+.bk{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #222}
+.bk .d{flex:none;width:58px;text-align:center;background:#E10600;border-radius:12px;padding:6px 0}
+.bk .d b{display:block;font-family:"Bebas Neue",Impact;font-size:28px;line-height:.9}
+.bk.pend .d{background:#3a2a00}.bk.dec .d{background:#333}
+.bk .x{flex:1;min-width:0}
+.pill2{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;margin-top:4px}
+.pill2.ok{background:#0f3d1a;color:#7dffa8}.pill2.wait{background:#3a2a00;color:#ffd27a}.pill2.no{background:#3d0f0f;color:#ff8a84}
+.ntf{display:flex;gap:12px;align-items:center}
+.ntf .e{font-size:34px}
 </style>
 </head>
 <body>
@@ -220,6 +248,7 @@ audio{display:none}
       <div class="lvl"><span class="badge en" id="lvl"></span><span class="muted" id="lvlnext"></span></div>
       <div class="xp"><i id="xpb" style="width:0"></i></div>
     </div>
+    <div class="card" id="ntfc" style="display:none"></div>
     <div class="row">
       <div class="stat"><div class="ring"><svg width="130" height="130"><circle cx="65" cy="65" r="56" stroke="#262626" stroke-width="12" fill="none"/><circle id="rg" cx="65" cy="65" r="56" stroke="#E10600" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" style="transition:stroke-dashoffset 1s"/></svg><div class="t"><b class="en" id="pg"></b><small class="muted">שיעורים</small></div></div></div>
       <div class="stat" style="display:flex;flex-direction:column;justify-content:center"><div class="en muted" id="cdl">LESSONS LEFT</div><b class="en" style="font-size:58px;color:var(--r)" id="cdn"></b><small class="muted" id="cdt">שיעורים עד המבחן המעשי</small></div>
@@ -262,6 +291,15 @@ audio{display:none}
     <div class="muted" id="chg"></div>
     <div class="mates" id="mates"></div>
     <div class="chat" id="chat"></div>
+  </div></section>
+
+  <section class="view" id="v-bk"><div class="wrap">
+    <h2 style="font-size:42px;margin-top:18px">קביעת שיעור</h2>
+    <div class="muted">בוחרים יום ושעה ושולחים בקשה. כשנאשר את השיעור, תקבל התראה.</div>
+    <div class="card" id="mybk"></div>
+    <div class="card" id="blk" style="display:none"></div>
+    <div class="card" id="dcard" style="display:none"><div class="lab en">1 · DAY</div><div class="days" id="days"></div><div class="lab en" style="margin-top:10px">2 · TIME</div><div class="times" id="times"></div><div class="muted" id="tnote" style="font-size:13px;margin-top:8px"></div></div>
+    <div style="height:10px"></div>
   </div></section>
   <section class="view" id="v-mx"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">המיקסים שלי</h2>
@@ -311,11 +349,11 @@ $('forgot').onclick=async()=>{if(!$('ph').value.trim()){$('lerr').textContent='�
  try{await post('/api/forgot',{phone:$('ph').value})}catch(e){}$('lerr').textContent='קיבלנו! נשלח לך קוד חדש בוואטסאפ בהקדם.'};
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 
-async function boot(){D=await call('/api/me');$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'home');loadChat(true);chatLoop()}
-function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
+async function boot(){D=await call('/api/me');$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'home');loadChat(true);chatLoop();renderNtf()}
+function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}chatLoop()}
+function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -325,7 +363,7 @@ function render(){
  $('pg').textContent=D.done+"/"+D.total;setTimeout(()=>$('rg').style.strokeDashoffset=352-352*D.done/D.total,80);
  if(D.graduated){$('wb').textContent='CERTIFIED DJ 🏆';$('cdl').textContent='GRADUATE';$('cdn').textContent='✓';$('cdt').textContent='סיימת את הקורס! האזור נשאר שלך'}
  else{$('cdn').textContent=D.total-D.done;}
- if(D.graduated){$('nextc').style.display='none'}else{$('nextc').style.display='';$('nxt').textContent=`שיעור ${D.done+1} · ${D.lessons[D.done].t}`;$('nxtw').textContent=D.nextLesson||'המועד יעודכן בקרוב · בן יהודה 34, מגדל העיר';
+ if(D.graduated){$('nextc').style.display='none'}else{$('nextc').style.display='';$('nxt').textContent=`שיעור ${D.done+1} · ${D.lessons[D.done].t}`;$('nxtw').textContent=D.nextLesson||(D.isPrivate?'עוד לא נקבע מועד. קובעים בלשונית 📅 קביעה':'המועד יעודכן בקרוב · בן יהודה 34, מגדל העיר');
   $('wach').href='https://wa.me/972555645448?text='+encodeURIComponent(`היי, זה ${D.name}. אני צריך לשנות את מועד השיעור הבא`)}
  const m=D.done>0?D.lessons[D.done-1].mission:'';$('misc').style.display=m&&!D.graduated?'':'none';$('mis').textContent=m;
  $('lastnote').innerHTML=D.notes[0]?`<div class="note"><b>${esc(D.notes[0].text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${D.notes[0].lesson?'אחרי שיעור '+D.notes[0].lesson+' · ':''}${dt(D.notes[0].at)}</div></div>`:'<div class="emp">ההערות מהמורה יופיעו כאן</div>';
@@ -369,6 +407,57 @@ function bindHw(root){root.querySelectorAll('input[data-hw]').forEach(inp=>inp.o
 function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';return}$('hwc').style.display='';
  const pend=D.lessons.slice(0,D.done).map((l,k)=>[l,k]).filter(([l])=>!l.hw).length;
  $('hwh').innerHTML=hwBlock(D.lessons[i],i)+(pend>1?`<div class="muted" style="margin-top:8px;font-size:14px">יש לך עוד ${pend-1} שיעורי בית פתוחים בלשונית השיעורים</div>`:'');bindHw($('hwh'))}
+
+
+/* ----- notifications ----- */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+async function pushState(){if(!('serviceWorker' in navigator))return 'nosw';if(!('PushManager' in window)||!('Notification' in window))return isIOS&&!standalone?'install':'nopush';
+ if(Notification.permission==='denied')return 'denied';try{const r=await navigator.serviceWorker.getRegistration('/');const sub=r&&await r.pushManager.getSubscription();return sub&&Notification.permission==='granted'?'on':'off'}catch(e){return 'off'}}
+async function enablePush(){try{const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('לא אישרת התראות');renderNtf();return}
+ let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(D.vapid)});
+ await post('/api/push/subscribe',{sub:sub.toJSON()});toast('🔔 ההתראות הופעלו');renderNtf()}catch(e){toast('לא הצלחתי להפעיל התראות');console.error(e)}}
+async function renderNtf(){const st=await pushState(),c=$('ntfc');
+ if(st==='on'){c.style.display='none';if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});return}
+ c.style.display='';
+ if(st==='install'){c.innerHTML=`<div class="ntf"><span class="e">🔔</span><div><b>רוצה התראות על שיעורים?</b><div class="muted" style="font-size:14px;margin-top:4px">באייפון: לוחצים על <b>שיתוף</b> ⬆️ בספארי ← <b>הוספה למסך הבית</b>, פותחים את Export Music ממסך הבית, ומפעילים כאן.</div></div></div>`;return}
+ if(st==='denied'){c.innerHTML=`<div class="ntf"><span class="e">🔕</span><div><b>ההתראות חסומות</b><div class="muted" style="font-size:14px">הגדרות ← התראות ← Export Music ← אפשר התראות</div></div></div>`;return}
+ if(st==='nosw'||st==='nopush'){c.style.display='none';return}
+ c.innerHTML=`<div class="ntf"><span class="e">🔔</span><div style="flex:1"><b>הפעלת התראות</b><div class="muted" style="font-size:14px">אישורי שיעורים, תזכורות, ציונים והודעות</div></div></div><button class="btn" style="margin-top:10px" id="ntfb">הפעלה</button>`;$('ntfb').onclick=enablePush}
+
+/* ----- private booking ----- */
+let BK={days:[],day:-1};
+const HD=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const hm=iso=>new Date(iso).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'});
+function renderMyBk(){const L=D.bookings||[];
+ $('mybk').innerHTML='<div class="lab en">MY LESSONS</div>'+(L.map(b=>{const d=new Date(b.start);const dd=d.toLocaleDateString('he-IL',{day:'2-digit',timeZone:'Asia/Jerusalem'}),mm=d.toLocaleDateString('he-IL',{month:'2-digit',timeZone:'Asia/Jerusalem'});
+  const cls=b.status==='approved'?'':b.status==='pending'?'pend':'dec';
+  const pill=b.status==='approved'?(Date.parse(b.end)<Date.now()?'<span class="pill2 ok">✓ התקיים</span>':'<span class="pill2 ok">✓ מאושר</span>'):b.status==='pending'?'<span class="pill2 wait">⏳ ממתין לאישור</span>':'<span class="pill2 no">לא אושר</span>';
+  return `<div class="bk ${cls}"><div class="d"><b>${dd}</b><small>${mm}</small></div><div class="x"><b>${esc(b.when).replace(/\u2066(.*?)\u2069/,'<span style="white-space:nowrap;direction:ltr;unicode-bidi:isolate">$1</span>')}</b><div class="muted" style="font-size:14px">בן יהודה 34, מגדל העיר</div>${pill}${b.reason?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(b.reason)}</div>`:''}</div>${b.status==='pending'?`<button class="del" data-cb="${b.id}" style="color:#ff6b62;font-size:14px">ביטול</button>`:''}</div>`}).join('')||'<div class="emp">עוד אין שיעורים שנקבעו</div>');
+ $('mybk').querySelectorAll('[data-cb]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח?';setTimeout(()=>{delete b.dataset.sure;b.textContent='ביטול'},3000);return}
+  try{D=await post('/api/book/'+b.dataset.cb+'/cancel');renderBk();toast('הבקשה בוטלה')}catch(e){toast(e.message)}})}
+function renderBk(){if(!D.isPrivate)return;renderMyBk();
+ if(D.canBook){$('dcard').style.display='none';$('blk').style.display='';
+  $('blk').innerHTML=D.canBook==='pending'?'<div class="ntf"><span class="e">⏳</span><div><b>הבקשה שלך ממתינה לאישור</b><div class="muted" style="font-size:14px">נעדכן אותך ברגע שנאשר.</div></div></div>':'<div class="ntf"><span class="e">🎧</span><div><b>השיעור הבא כבר קבוע</b><div class="muted" style="font-size:14px">אפשר יהיה לקבוע את השיעור שאחריו מיד כשהוא יסתיים.</div></div></div>';return}
+ $('blk').style.display='none';loadSlots()}
+async function loadSlots(){$('dcard').style.display='';$('days').innerHTML='<div class="muted">טוען זמנים פנויים…</div>';$('times').innerHTML='';
+ try{const r=await call('/api/book/slots');if(r.blocked){D=await call('/api/me');renderBk();return}BK.days=r.days;
+  if(BK.day<0||!BK.days[BK.day]||!BK.days[BK.day].slots.length)BK.day=Math.max(0,BK.days.findIndex(d=>d.slots.length));
+  $('tnote').textContent=r.gcalOk?'שיעור פרטי נמשך שעתיים ורבע.':'⚠️ לא הצלחנו לבדוק את היומן כרגע, נאשר את המועד ידנית.';renderDays()}catch(e){$('days').innerHTML=`<div class="muted">${esc(e.message)}</div>`}}
+function renderDays(){$('days').innerHTML=BK.days.map((d,i)=>{const [y,m,dd]=d.date.split('-');return `<button class="${i===BK.day?'on':''} ${d.slots.length?'':'none'}" data-d="${i}"><small>${HD[d.wd]}</small><b>${dd}</b><small>${m}</small><i>${d.slots.length?d.slots.length+' פנויים':'מלא'}</i></button>`}).join('');
+ $('days').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{BK.day=+b.dataset.d;renderDays()});
+ const on=$('days').querySelector('.on');on&&on.scrollIntoView({inline:'center',block:'nearest'});
+ const d=BK.days[BK.day];$('times').innerHTML=d&&d.slots.length?d.slots.map(s=>`<button data-s="${s}">${hm(s)}</button>`).join(''):'<div class="muted" style="grid-column:1/-1">אין זמנים פנויים ביום הזה. נסה יום אחר</div>';
+ $('times').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>askBook(b.dataset.s))}
+function askBook(start){const d=BK.days[BK.day];const [y,m,dd]=d.date.split('-');const end=new Date(Date.parse(start)+135*60e3).toISOString();
+ $('shi').innerHTML=`<div class="lab en">CONFIRM</div><h2>שליחת בקשה לשיעור</h2>
+  <div class="card" style="margin-top:6px"><div style="font-size:22px;font-weight:700">יום ${['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][d.wd]} ${dd}.${m}</div><div class="en" style="font-size:34px;color:var(--r)">${hm(start)} – ${hm(end)}</div><div>בן יהודה 34, מגדל העיר</div></div>
+  <textarea id="bkn" rows="2" style="margin-top:12px" placeholder="הערה (לא חובה), למשל: רוצה להתמקד במעברים"></textarea>
+  <button class="btn" style="margin-top:12px" id="bkgo">📅 שליחת בקשה לאישור</button><button class="btn ghost" style="margin-top:8px" id="shx">ביטול</button>`;
+ $('sh').classList.add('on');$('shx').onclick=closeSh;
+ $('bkgo').onclick=async()=>{$('bkgo').disabled=true;try{D=await post('/api/book',{start,note:$('bkn').value});closeSh();renderBk();toast('📅 הבקשה נשלחה! נעדכן אותך כשנאשר');scrollTo(0,0)}catch(e){toast(e.message);$('bkgo').disabled=false;if(/פנוי/.test(e.message)){closeSh();loadSlots()}}}}
 
 /* ----- class chat ----- */
 let CH={group:'',mates:[],msgs:[]},chT=null;

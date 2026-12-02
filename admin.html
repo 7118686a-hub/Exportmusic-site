@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Export Music · ניהול</title>
 <link rel="icon" href="favicon.svg">
+<link rel="manifest" href="/admin.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="EM ניהול">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -143,6 +149,14 @@ audio.pl{width:100%;margin-top:10px;display:block}
 .gb{display:inline-block;background:var(--r);border-radius:8px;padding:0 10px;font-family:'Bebas Neue',Impact;font-size:26px}
 .nav button{position:relative}.nb{position:absolute;top:4px;left:50%;margin-left:6px;background:var(--r);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
 .cm2{padding:8px 0;border-top:1px solid #222}.cm2 b{color:var(--r);font-size:13px}.cm2.st b{color:#fff}.cm2 small{color:#888;font-size:12px}
+.bq{padding:12px 0;border-top:1px solid #222}.bq:first-of-type{border-top:0}
+.bq .w{font-size:19px;font-weight:700}.bq .acts{display:flex;gap:8px;margin-top:8px}.bq .acts .btn{flex:1}
+.ok2{color:#7dffa8}.bad2{color:#ff8a84}
+.th{background:var(--c);border:1px solid #222;border-radius:16px;padding:14px;margin-top:10px}
+.th .hd{display:flex;gap:8px;align-items:center}.th .hd input[type=text]{font-weight:700}
+.dr{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center;margin-top:6px}
+.dr input{padding:8px;text-align:center;direction:ltr}.dr b{text-align:center}
+.dr .x{color:#ff6b62;font-size:18px}
 </style>
 </head>
 <body>
@@ -172,7 +186,11 @@ audio.pl{width:100%;margin-top:10px;display:block}
   </div></section>
 
   <section class="view" id="v-ls"><div class="wrap">
-    <h2 style="font-size:46px;margin-top:18px">אחרי שיעור</h2>
+    <h2 style="font-size:46px;margin-top:18px">יומן ושיעורים</h2>
+    <div class="card" id="sysc"></div>
+    <div class="card"><div class="lab en">REQUESTS · בקשות לשיעור פרטי</div><div id="reql"></div></div>
+    <div class="card"><div class="lab en">UPCOMING · שיעורים פרטיים קרובים</div><div id="upl"></div></div>
+    <h2 style="font-size:38px;margin-top:24px">אחרי שיעור</h2>
     <div class="muted">בוחרים קבוצה ושיעור, מסמנים מי הגיע, וזהו.</div>
     <div class="card">
       <span class="fl">קבוצה</span><select id="lg"></select>
@@ -181,6 +199,12 @@ audio.pl{width:100%;margin-top:10px;display:block}
       <span class="fl">מועד השיעור הבא (לא חובה)</span><input id="lnx" placeholder="למשל: יום ג׳ 15.12 · 18:00–21:00">
       <button class="btn" style="margin-top:14px" id="ldo">✓ סימון השיעור כהושלם</button>
     </div>
+    <h2 style="font-size:38px;margin-top:24px">מורים ושעות עבודה</h2>
+    <div class="muted">התלמידים לא רואים מורים. הם רואים זמן כפנוי אם לפחות מורה אחד פנוי בו, לפי השעות האלה פחות מה שתפוס ביומן גוגל. את המורה אתה בוחר באישור. אירוע ביומן חוסם מורה אם השם שלו מופיע בכותרת, או אם כתוב בכותרת "סגור".</div>
+    <div id="tchl"></div>
+    <div class="row" style="margin-top:10px"><input id="ntn" placeholder="שם מורה חדש"><button class="btn sm" style="flex:none" id="ntb">הוספה</button></div>
+    <button class="btn" style="margin-top:12px" id="tsv">💾 שמירת שעות ומורים</button>
+    <div style="height:10px"></div>
   </div></section>
 
 
@@ -262,11 +286,11 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{await
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 async function load(){A=await call('/api/admin/state')}
 async function boot(){await load();$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'st')}
-function buildNav(){const it=[['st','👥','תלמידים'],['ls','✅','אחרי שיעור'],['lf','📁','קבצים'],['mx','📝','בדיקה'],['rx','🔥','רמיקסים'],['ms','📣','הודעות']];
+function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יומן'],['lf','📁','קבצים'],['mx','📝','בדיקה'],['rx','🔥','רמיקסים'],['ms','📣','הודעות']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
-function render(){renderSt();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderCg()}
+function render(){renderSt();renderCal();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderCg()}
 
 /* ----- students ----- */
 function renderSt(){
@@ -393,6 +417,52 @@ async function renderCg(){const cur=$('cg').value;$('cg').innerHTML=A.groups.map
 $('cg').onchange=renderCg;
 $('cgs').onclick=async()=>{const t=$('cgt').value.trim();if(!t)return;try{await post('/api/admin/chat',{group:$('cg').value,text:t});$('cgt').value='';renderCg();toast('✓ נשלח לכיתה')}catch(e){toast(e.message)}};
 
+
+/* ----- calendar & bookings ----- */
+const DN=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+async function admPush(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast('באייפון: קודם להוסיף את מסך הניהול למסך הבית (שיתוף ← הוספה למסך הבית), ולפתוח משם');return}
+ const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;
+ if(await Notification.requestPermission()!=='granted'){toast('לא אושרו התראות');return}
+ let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(A.vapid)});
+ await post('/api/push/subscribe',{sub:sub.toJSON()});await load();renderCal();toast('🔔 ההתראות הופעלו במכשיר הזה')}catch(e){toast('לא הצלחתי להפעיל התראות')}}
+let TT=null;
+function renderCal(){const g=A.gcal||{};
+ $('sysc').innerHTML=`<div class="lab en">SYSTEM</div>
+  <div style="margin-top:6px">יומן גוגל: ${g.ok?`<b class="ok2">✓ מחובר</b> · ${esc(g.name)}`:`<b class="bad2">✗ לא מחובר</b> <small class="muted">(${esc(g.error||'')})</small>`}</div>
+  <div style="margin-top:4px">התראות לניהול: ${A.pushCount?`<b class="ok2">✓ ${A.pushCount} מכשירים</b>`:'<b class="bad2">לא הופעלו</b>'}</div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="gck">🔄 בדיקת יומן</button><button class="btn ghost sm" id="pon">🔔 הפעלת התראות</button>${A.pushCount?'<button class="btn ghost sm" id="pts">שליחת בדיקה</button>':''}</div>`;
+ $('gck').onclick=async()=>{try{A.gcal=await post('/api/admin/gcal-check');renderCal();toast(A.gcal.ok?'✓ היומן מחובר':'היומן לא מחובר')}catch(e){toast(e.message)}};
+ $('pon').onclick=admPush;if($('pts'))$('pts').onclick=async()=>{await post('/api/admin/push-test');toast('נשלחה התראת בדיקה')};
+ const B=A.bookings||[],pend=B.filter(b=>b.status==='pending'),up=B.filter(b=>b.status==='approved'&&Date.parse(b.end)>Date.now());
+ const nb=document.querySelector('.nav button[data-v=ls]');if(nb){let e=nb.querySelector('.nb');if(pend.length){if(!e){e=document.createElement('span');e.className='nb';nb.appendChild(e)}e.textContent=pend.length}else if(e)e.remove()}
+ $('reql').innerHTML=pend.map(b=>`<div class="bq"><div class="w">${esc(b.when)}</div><div><b>${esc(stName(b.sid))}</b></div>${b.note?`<div class="muted" style="font-size:14px">💬 ${esc(b.note)}</div>`:''}
+  <div class="acts"><button class="btn sm" data-ap="${b.id}">✓ אישור ושיבוץ מורה</button><button class="btn ghost sm" data-dc="${b.id}">✗ דחייה</button></div></div>`).join('')||'<div class="emp">אין בקשות שממתינות</div>';
+ $('upl').innerHTML=up.map(b=>`<div class="bq"><div class="w">${esc(b.when)}</div><div><b>${esc(stName(b.sid))}</b> · עם ${esc(b.teacher)}</div><div style="text-align:left"><button class="del" data-cn="${b.id}">ביטול שיעור</button></div></div>`).join('')||'<div class="emp">אין שיעורים פרטיים קרובים</div>';
+ const act=async(id,action,reason)=>{try{await post('/api/admin/book/'+id,{action,reason});await load();renderCal();toast(action==='approve'?'✓ אושר, נכנס ליומן ונשלחה התראה':'עודכן ונשלחה התראה לתלמיד')}catch(e){toast(e.message)}};
+ document.querySelectorAll('#reql [data-ap]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ap,bk=B.find(x=>x.id===id);
+  sheet(`<div class="lab en">ASSIGN TEACHER</div><h2>שיבוץ מורה</h2><div class="w" style="font-size:19px;font-weight:700">${esc(bk.when)}</div><div class="muted">${esc(stName(bk.sid))}${bk.note?' · 💬 '+esc(bk.note):''}</div><div id="tfree" style="margin-top:12px"><div class="muted">בודק מי פנוי…</div></div>`);
+  try{const r=await call('/api/admin/book/'+id+'/free');
+   $('tfree').innerHTML=(r.gcalOk?'':'<div class="muted" style="color:#ffd27a">⚠️ היומן לא נבדק, אז הזמינות לפי שעות העבודה בלבד</div>')+r.teachers.map(t=>`<button class="btn ${t.free?'':'ghost'}" style="margin-top:8px" data-tt="${t.id}">${esc(t.name)} ${t.free?'· פנוי ✓':'· תפוס ⚠️'}</button>`).join('');
+   document.querySelectorAll('#tfree [data-tt]').forEach(x=>x.onclick=async()=>{const t=r.teachers.find(y=>y.id===x.dataset.tt);if(!t.free&&!x.dataset.sure){x.dataset.sure=1;x.textContent=t.name+' תפוס בזמן הזה. ללחוץ שוב כדי לשבץ בכל זאת';return}
+    x.disabled=true;try{await post('/api/admin/book/'+id,{action:'approve',tid:t.id});closeSh();await load();renderCal();toast(`✓ אושר ושובץ ל${t.name}. התלמיד קיבל התראה`)}catch(e){toast(e.message);x.disabled=false}})}catch(e){$('tfree').innerHTML=`<div class="muted">${esc(e.message)}</div>`}});
+ document.querySelectorAll('#reql [data-dc],#upl [data-cn]').forEach(b=>b.onclick=()=>{const id=b.dataset.dc||b.dataset.cn,isC=!!b.dataset.cn;
+  sheet(`<div class="lab en">${isC?'CANCEL':'DECLINE'}</div><h2>${isC?'ביטול שיעור':'דחיית בקשה'}</h2><span class="fl">סיבה (התלמיד יראה אותה, לא חובה)</span><textarea id="rsn" rows="2" placeholder="למשל: המורה לא זמין, אפשר לבחור שעה אחרת"></textarea><button class="btn" style="margin-top:12px" id="rgo">${isC?'ביטול השיעור':'דחיית הבקשה'}</button>`);
+  $('rgo').onclick=async()=>{closeSh();await act(id,isC?'cancel':'decline',$('rsn').value)}});
+ if(!TT)TT=JSON.parse(JSON.stringify(A.teachers||[]));renderTeachers()}
+function renderTeachers(){$('tchl').innerHTML=TT.map((t,i)=>`<div class="th"><div class="hd"><input type="text" value="${esc(t.name)}" data-tn="${i}"><label style="display:flex;gap:6px;align-items:center;flex:none" class="muted"><input type="checkbox" ${t.active?'checked':''} data-ta="${i}" style="width:20px;height:20px;accent-color:#E10600">פעיל</label></div>
+ ${[0,1,2,3,4,5,6].map(d=>{const R=(t.hours||{})[d]||[];return R.map((r,k)=>`<div class="dr"><b>${k?'':DN[d]}</b><input type="time" value="${r[0]}" data-h="${i},${d},${k},0"><input type="time" value="${r[1]}" data-h="${i},${d},${k},1"><button class="x" data-hx="${i},${d},${k}">✕</button></div>`).join('')||`<div class="dr"><b>${DN[d]}</b><span class="muted" style="grid-column:span 2;font-size:14px">לא עובד</span><button data-ha="${i},${d}" style="font-size:20px">＋</button></div>`}).join('')}
+ <div style="display:flex;justify-content:space-between;margin-top:8px"><small class="muted">＋ מוסיף טווח ליום ריק · ✕ מוחק טווח</small><button class="del" data-tr="${i}">מחיקת מורה</button></div></div>`).join('');
+ const q=sel=>document.querySelectorAll('#tchl '+sel);
+ q('[data-tn]').forEach(e=>e.oninput=()=>TT[+e.dataset.tn].name=e.value);
+ q('[data-ta]').forEach(e=>e.onchange=()=>TT[+e.dataset.ta].active=e.checked);
+ q('[data-h]').forEach(e=>e.onchange=()=>{const [i,d,k,j]=e.dataset.h.split(',').map(Number);TT[i].hours[d][k][j]=e.value});
+ q('[data-hx]').forEach(e=>e.onclick=()=>{const [i,d,k]=e.dataset.hx.split(',').map(Number);TT[i].hours[d].splice(k,1);renderTeachers()});
+ q('[data-ha]').forEach(e=>e.onclick=()=>{const [i,d]=e.dataset.ha.split(',').map(Number);TT[i].hours=TT[i].hours||{};TT[i].hours[d]=[['09:00','21:00']];renderTeachers()});
+ q('[data-tr]').forEach(e=>e.onclick=()=>{if(!confirmDel(e))return;TT.splice(+e.dataset.tr,1);renderTeachers()})}
+$('ntb').onclick=()=>{const n=$('ntn').value.trim();if(!n)return;TT.push({id:'',name:n,active:true,hours:{0:[['09:00','21:00']],1:[['09:00','21:00']],2:[['09:00','21:00']],3:[['09:00','21:00']],4:[['09:00','21:00']]}});$('ntn').value='';renderTeachers()};
+$('tsv').onclick=async()=>{try{await post('/api/admin/teachers',{teachers:TT},'PUT');await load();TT=null;renderCal();toast('✓ השעות נשמרו')}catch(e){toast(e.message)}};
+
 /* ----- mixes ----- */
 function renderMx(){$('mxl').innerHTML=A.mixes.map(m=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">${esc(m.name)}</b><small class="muted">${dt(m.at)}</small></div><div class="muted">${esc(stName(m.sid))}${m.comments.length?'':' · <span style="color:var(--r)">ממתין לפידבק</span>'}</div>
  <audio class="pl" controls preload="none" src="/api/file/${encodeURIComponent(m.f)}" id="a${m.id}"></audio>
@@ -421,6 +491,7 @@ function renderMs(){const cur=$('mt').value;$('mt').innerHTML='<option value="">
 $('msb').onclick=async()=>{try{await post('/api/admin/message',{text:$('mtx').value,group:$('mt').value});$('mtx').value='';await load();renderMs();toast('📣 ההודעה מופיעה באזור האישי')}catch(e){toast(e.message)}};
 
 boot().catch(()=>showLogin());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
 }
 </script>
 </body>
