@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>החנות · Export Music</title>
+<meta name="description" content="ציוד DJ מהאקדמיה: קונטרולרים, אוזניות וכבלים. איסוף מבן יהודה 34, ירושלים.">
+<link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--r:#E10600;--k:#0a0a0a;--c:#151515;--c2:#1f1f1f;--l:#2a2a2a;--m:#9a9a9a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--k);color:#fff;font-family:Heebo,system-ui,sans-serif;font-size:16px;line-height:1.5;overflow-x:hidden;padding-bottom:100px}
+.en{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.05em;direction:ltr;unicode-bidi:isolate}
+h1,h2,h3{font-family:Karantina,Heebo,sans-serif;font-weight:700;line-height:1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;font-size:16px;color:#fff;background:var(--c2);border:1px solid var(--l);border-radius:12px;padding:13px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--r);outline-offset:1px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:30;background:rgba(10,10,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1d1d1d}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-size:26px;color:#fff;text-decoration:none}.logo b{color:var(--r)}
+.back{font-size:14px;color:#ccc;text-decoration:none;border:1px solid #333;border-radius:99px;padding:6px 14px}
+.hero{padding:34px 0 18px;position:relative}
+.hero .k{color:var(--r);font-size:18px}
+.hero h1{font-size:clamp(56px,13vw,110px);margin-top:4px}
+.hero p{color:#bbb;max-width:560px;margin-top:6px}
+.perks{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.perks span{background:var(--c);border:1px solid #262626;border-radius:99px;padding:6px 14px;font-size:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px}
+.cats button{flex:none;padding:9px 16px;border-radius:99px;background:var(--c2);border:1px solid var(--l);font-size:15px;font-weight:500}
+.cats button.on{background:#fff;color:#000;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+.pc{background:var(--c);border:1px solid #232323;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;text-align:right}
+.pc .im{aspect-ratio:1;background:#111 center/cover no-repeat;position:relative}
+.pc .im .so{position:absolute;inset:auto 10px 10px auto;background:#000;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.pc .bd{padding:12px 12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pc .ct{font-size:12px;color:var(--r);font-weight:700}
+.pc .nm{font-weight:700;font-size:17px;line-height:1.25}
+.pc .pr{font-family:'Bebas Neue',Impact;font-size:32px;line-height:1;margin-top:auto;padding-top:6px}
+.pc .add{margin-top:8px;background:var(--r);border-radius:12px;padding:10px;font-weight:700;font-size:15px;width:100%}
+.pc .add.in{background:#fff;color:#000}
+.pc .add:disabled{background:#333;color:#888}
+.fab{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;display:none;align-items:center;justify-content:space-between;background:var(--r);border-radius:18px;padding:14px 18px;font-weight:700;font-size:17px;box-shadow:0 12px 30px rgba(225,6,0,.35)}
+.fab.on{display:flex}
+.fab .n{background:#000;border-radius:99px;padding:1px 10px;margin-left:8px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .in{background:#111;border-top:3px solid var(--r);border-radius:22px 22px 0 0;width:100%;max-width:620px;max-height:92vh;overflow:auto;padding:22px 18px calc(28px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:40px}
+.pimg{width:100%;aspect-ratio:1;border-radius:16px;background:#111 center/cover no-repeat;margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--r);color:#fff;font-weight:700;padding:14px 18px;border-radius:14px;width:100%;font-size:17px;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid #333}
+.btn.wa{background:#1fa64a}
+.ci{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #222}
+.ci .th{width:64px;height:64px;border-radius:12px;background:#111 center/cover;flex:none}
+.ci .x{flex:1}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty button{width:34px;height:34px;border-radius:10px;background:var(--c2);border:1px solid #333;font-size:18px}
+.qty b{min-width:22px;text-align:center}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid #333;margin-top:4px}
+.tot b{font-family:'Bebas Neue',Impact;font-size:40px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.seg button{padding:12px;border-radius:12px;background:var(--c2);border:1px solid #333;font-weight:700;text-align:center}
+.seg button small{display:block;font-weight:400;font-size:12px;color:#aaa}
+.seg button.on{border-color:var(--r);background:#2a0402}
+.fl{display:block;font-size:14px;color:#aaa;margin:12px 0 4px}
+.note{background:#1a0303;border:1px dashed var(--r);border-radius:12px;padding:12px;font-size:14px;color:#ddd;margin-top:12px}
+.err{color:#ff6b62;font-size:14px;margin-top:8px;min-height:18px}
+.emp{color:var(--m);text-align:center;padding:30px 0}
+.ok{text-align:center}.ok .big{font-size:64px}
+footer{color:#777;font-size:13px;text-align:center;margin-top:40px}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:99px;font-weight:700;z-index:99;display:none;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.pc{transition:transform .2s}.pc:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo en" href="/">EXPORT <b>MUSIC</b></a><a class="back" href="/">חזרה לאתר</a></div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="k en">EXPORT MUSIC · STORE</div>
+    <h1>החנות</h1>
+    <p>הציוד שעליו לומדים באקדמיה, במחירים לתלמידים ולכל מי שמתחיל לתקלט. מזמינים כאן, משלמים אחרי שאנחנו מאשרים.</p>
+    <div class="perks"><span>📍 איסוף מבן יהודה 34, ירושלים</span><span>🎧 ייעוץ אישי לפני קנייה</span><span>💬 אישור בוואטסאפ</span></div>
+  </section>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"><div class="emp" style="grid-column:1/-1">טוען מוצרים…</div></div>
+  <footer>Export Music · בן יהודה 34, מגדל העיר, ירושלים · 055-5645448</footer>
+</main>
+
+<button class="fab" id="fab"><span>🛒 לסל <span class="n" id="fabn">0</span></span><span class="en" id="fabt">₪0</span></button>
+<div class="sheet" id="sh"><div class="in" id="shi"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nis=n=>'₪'+Number(n).toLocaleString('he-IL');
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2000)}
+let P=[],cat='הכול',cart={},ship='pickup';
+try{cart=JSON.parse(localStorage.getItem('em-cart'))||{}}catch(e){}
+const saveCart=()=>{try{localStorage.setItem('em-cart',JSON.stringify(cart))}catch(e){}};
+const bg=u=>u?`background-image:url('${encodeURI(u)}')`:'';
+
+async function load(){try{const r=await fetch('/api/store');const j=await r.json();P=j.products||[];
+ Object.keys(cart).forEach(k=>{if(!P.some(p=>p.id===k&&p.stock))delete cart[k]});render()}catch(e){$('grid').innerHTML='<div class="emp" style="grid-column:1/-1">לא הצלחנו לטעון את החנות. נסו לרענן.</div>'}}
+function render(){const cats=['הכול',...new Set(P.map(p=>p.cat).filter(Boolean))];
+ $('cats').innerHTML=cats.map(c=>`<button class="${c===cat?'on':''}">${esc(c)}</button>`).join('');
+ $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.textContent;render()});
+ const L=P.filter(p=>cat==='הכול'||p.cat===cat);
+ $('grid').innerHTML=L.map(p=>`<div class="pc"><button class="im" style="${bg(p.img)}" data-o="${p.id}" aria-label="${esc(p.name)}">${p.stock?'':'<span class="so">אזל מהמלאי</span>'}</button>
+  <div class="bd"><span class="ct">${esc(p.cat)}</span><button class="nm" style="text-align:right" data-o="${p.id}">${esc(p.name)}</button><span class="pr en">${nis(p.price)}</span>
+  <button class="add ${cart[p.id]?'in':''}" data-a="${p.id}" ${p.stock?'':'disabled'}>${!p.stock?'אזל מהמלאי':cart[p.id]?'✓ בסל ('+cart[p.id]+')':'הוספה לסל'}</button></div></div>`).join('')||'<div class="emp" style="grid-column:1/-1">אין מוצרים בקטגוריה הזו</div>';
+ $('grid').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{add(b.dataset.a)});
+ $('grid').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openP(b.dataset.o));
+ const n=Object.values(cart).reduce((a,b)=>a+b,0);$('fab').classList.toggle('on',n>0);$('fabn').textContent=n;$('fabt').textContent=nis(total())}
+const total=()=>Object.entries(cart).reduce((a,[k,q])=>{const p=P.find(x=>x.id===k);return a+(p?p.price*q:0)},0);
+function add(id){cart[id]=(cart[id]||0)+1;saveCart();render();toast('נוסף לסל 🛒')}
+function sheet(h){$('shi').innerHTML=h;$('sh').classList.add('on')}
+function close(){$('sh').classList.remove('on')}
+$('sh').onclick=e=>{if(e.target.id==='sh')close()};
+function openP(id){const p=P.find(x=>x.id===id);if(!p)return;
+ sheet(`<div class="pimg" style="${bg(p.img)}"></div><div style="color:var(--r);font-weight:700;font-size:13px">${esc(p.cat)}</div><h2>${esc(p.name)}</h2><div class="en" style="font-size:44px;margin:6px 0">${nis(p.price)}</div>
+  <p style="color:#ccc;white-space:pre-wrap">${esc(p.desc)}</p>
+  <button class="btn" style="margin-top:16px" id="pa" ${p.stock?'':'disabled'}>${p.stock?'🛒 הוספה לסל':'אזל מהמלאי'}</button>
+  <a class="btn ghost" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/972555645448?text=${encodeURIComponent('היי, יש לי שאלה על '+p.name)}">💬 שאלה על המוצר</a>
+  <button class="btn ghost" style="margin-top:8px" id="px">סגירה</button>`);
+ $('px').onclick=close;if(p.stock)$('pa').onclick=()=>{add(id);close()}}
+$('fab').onclick=openCart;
+function openCart(){const items=Object.entries(cart).map(([k,q])=>[P.find(x=>x.id===k),q]).filter(([p])=>p);
+ if(!items.length){close();return}
+ sheet(`<h2>הסל שלי</h2>${items.map(([p,q])=>`<div class="ci"><div class="th" style="${bg(p.img)}"></div><div class="x"><b>${esc(p.name)}</b><div class="qty"><button data-m="${p.id}" aria-label="הפחתה">−</button><b>${q}</b><button data-p="${p.id}" aria-label="הוספה">+</button></div></div><div class="en" style="font-size:24px">${nis(p.price*q)}</div></div>`).join('')}
+  <div class="tot"><span>סה״כ</span><b class="en">${nis(total())}</b></div>
+  <div class="seg"><button data-s="pickup" class="${ship==='pickup'?'on':''}">📍 איסוף<small>בן יהודה 34, ירושלים</small></button><button data-s="delivery" class="${ship==='delivery'?'on':''}">🚚 משלוח<small>נתאם איתכם מחיר וזמן</small></button></div>
+  <span class="fl">שם מלא</span><input id="on" autocomplete="name">
+  <span class="fl">טלפון</span><input id="op" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right">
+  <div id="aw" style="display:${ship==='delivery'?'block':'none'}"><span class="fl">כתובת למשלוח</span><input id="oa" autocomplete="street-address"></div>
+  <span class="fl">הערה (לא חובה)</span><textarea id="ono" rows="2" placeholder="למשל: איזה כבל צריך, שעה נוחה לאיסוף"></textarea>
+  <div class="note">💳 לא משלמים עכשיו. אחרי שליחת ההזמנה נחזור אליכם בוואטסאפ לאישור, ונשלח קישור לתשלום מאובטח או נתאם תשלום באקדמיה.</div>
+  <div class="err" id="oe"></div>
+  <button class="btn" id="ogo">שליחת הזמנה</button><button class="btn ghost" style="margin-top:8px" id="ox">המשך קנייה</button>`);
+ $('ox').onclick=close;
+ $('shi').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];saveCart();render();openCart()});
+ $('shi').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;cart[k]=Math.min(20,cart[k]+1);saveCart();render();openCart()});
+ $('shi').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ship=b.dataset.s;$('shi').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));$('aw').style.display=ship==='delivery'?'block':'none'});
+ $('ogo').onclick=submit}
+async function submit(){$('oe').textContent='';const body={name:$('on').value,phone:$('op').value,ship,addr:$('oa')?$('oa').value:'',note:$('ono').value,items:Object.entries(cart).map(([id,qty])=>({id,qty}))};
+ if(!body.name.trim()||body.phone.replace(/\D/g,'').length<9){$('oe').textContent='צריך שם וטלפון';return}
+ if(ship==='delivery'&&!body.addr.trim()){$('oe').textContent='צריך כתובת למשלוח';return}
+ $('ogo').disabled=true;
+ try{const r=await fetch('/api/store/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||'שגיאה');
+  const lines=Object.entries(cart).map(([k,q])=>{const p=P.find(x=>x.id===k);return `• ${p.name}${q>1?' ×'+q:''} · ${nis(p.price*q)}`}).join('\n');
+  const msg=`היי! שלחתי הזמנה מהחנות באתר 🛒\nהזמנה #${j.num}\n${lines}\nסה״כ: ${nis(j.total)}\n${ship==='pickup'?'איסוף מהאקדמיה':'משלוח ל: '+body.addr}\nשם: ${body.name}`;
+  cart={};saveCart();render();
+  sheet(`<div class="ok"><div class="big">🎧</div><h2>ההזמנה התקבלה!</h2><p class="en" style="font-size:28px;color:var(--r)">ORDER #${j.num}</p><p style="color:#ccc;margin:8px 0 16px">נחזור אליכם בהקדם לאישור ולתשלום. רוצים לזרז? שלחו לנו את ההזמנה בוואטסאפ.</p>
+   <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/972555645448?text=${encodeURIComponent(msg)}">💬 שליחת ההזמנה בוואטסאפ</a><button class="btn ghost" style="margin-top:8px" id="ox2">סגירה</button></div>`);$('ox2').onclick=close}
+ catch(e){$('oe').textContent=e.message;$('ogo').disabled=false}}
+load();
+}
+</script>
+</body>
+</html>

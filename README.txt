@@ -4,6 +4,9 @@ Export Music — האתר והאזור האישי
   index.html      האתר הראשי
   area.html       האזור האישי לתלמידים (כתובת: /area)
   admin.html      מסך הניהול (כתובת: /admin)
+  teacher.html    יומן המורים (כתובת: /teacher)
+  store.html      החנות (כתובת: /store)
+  store-controller.png, store-headphones.png, store-cables.png   תמונות ברירת מחדל למוצרים
   server.js       השרת
   syllabus.js     השיעורים, המשימות והבחנים לכל מסלול
   push.js         התראות לטלפון

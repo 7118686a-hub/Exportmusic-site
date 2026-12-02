@@ -20,7 +20,7 @@ const PUSH = require('./push.js');
 const GCAL = require('./gcal.js');
 
 /* ---------- db ---------- */
-let db = { students: [], groups: ['קבוצת ראשון בוקר', 'קבוצת שלישי ערב'], notes: [], mixes: [], invoices: [], remixes: [], drops: [], lessonFiles: [], homework: [], chat: [], teachers: null, bookings: [], pushSubs: [], vapid: null, messages: [], sessions: {}, seq: 1 };
+let db = { students: [], groups: ['קבוצת ראשון בוקר', 'קבוצת שלישי ערב'], notes: [], mixes: [], invoices: [], remixes: [], drops: [], lessonFiles: [], homework: [], chat: [], teachers: null, products: null, orders: [], bookings: [], pushSubs: [], vapid: null, messages: [], sessions: {}, seq: 1 };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) { }
 db.lessonFiles = db.lessonFiles || [];
 db.homework = db.homework || [];
@@ -47,7 +47,7 @@ const now = () => new Date().toISOString();
 
 
 /* ---------- מורים, קביעת שיעורים והתראות ---------- */
-const LESSON_MIN = 135, STEP_MIN = 30, LEAD_H = 12, AHEAD_D = 21;
+const LESSON_MIN = 120, STEP_MIN = 30, LEAD_H = 12, AHEAD_D = 21;
 if (!db.teachers) db.teachers = ['יהושוע', 'צדקה', 'דניאל', 'מתן'].map((n, i) => ({ id: 't' + (i + 1), name: n, active: true, hours: { 0: [['09:00', '21:00']], 1: [['09:00', '21:00']], 2: [['09:00', '21:00']], 3: [['09:00', '21:00']], 4: [['09:00', '21:00']] } }));
 db.bookings = db.bookings || [];
 db.pushSubs = db.pushSubs || [];
@@ -61,6 +61,7 @@ async function notify(match, data) {
 }
 const toStudent = (sid, data) => notify(s => s.role === 'st' && s.sid === sid, data);
 const toAdmins = data => notify(s => s.role === 'admin', data);
+const toTeacher = (tid, data) => tid && notify(s => s.role === 'teacher' && s.sid === tid, data);
 const HEB_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 function whenText(startMs, endMs) {
   const a = GCAL.local(startMs), b = GCAL.local(endMs);
@@ -69,11 +70,12 @@ function whenText(startMs, endMs) {
 }
 const tName = tid => (db.teachers.find(t => t.id === tid) || {}).name || '';
 // זמינות: שעון ישראל, שעות עבודה, יומן גוגל ושיעורים שכבר שובצו
-async function busyMap(fromMs, toMs) {
+async function busyMap(fromMs, toMs, skipIds) {
   const map = {}; db.teachers.forEach(t => map[t.id] = db.bookings.filter(b => b.tid === t.id && b.status === 'approved').map(b => [Date.parse(b.start), Date.parse(b.end)]));
   let gcalOk = true;
   try {
     (await GCAL.events(fromMs, toMs)).forEach(e => {
+      if (skipIds && skipIds.includes(e.id)) return;
       const all = /סגור|חופשה לכולם|כל המורים/.test(e.title);
       db.teachers.forEach(t => { if (all || e.title.includes(t.name)) map[t.id].push([e.start, e.end]); });
     });
@@ -120,6 +122,14 @@ async function slotsAll() {
   }
   return { days, gcalOk };
 }
+// שבוע = ראשון עד שבת (שעון ישראל)
+function weekKey(ms) { const L = GCAL.local(ms); const [y, m, d] = L.date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - L.wd)).toISOString().slice(0, 10); }
+async function studentSlots(st, exceptId) {
+  const r = await slotsAll();
+  const taken = new Set(db.bookings.filter(b => b.sid === st.id && b.id !== exceptId && (b.status === 'approved' || b.status === 'pending')).map(b => weekKey(Date.parse(b.start))));
+  r.days.forEach(d => { if (d.slots.length && taken.has(weekKey(Date.parse(d.slots[0])))) { d.slots = []; d.weekFull = true; } });
+  return r;
+}
 // האם התלמיד יכול לבקש שיעור חדש: רק אחרי שהשיעור האחרון שלו הסתיים
 function bookBlock(st) {
   const open = db.bookings.filter(b => b.sid === st.id && (b.status === 'pending' || (b.status === 'approved' && Date.parse(b.end) > Date.now())));
@@ -146,6 +156,17 @@ setInterval(async () => {
   }
   if (ch) save();
 }, 5 * 60e3);
+
+
+/* ---------- חנות ---------- */
+if (!db.products) db.products = [
+  { id: 'p1', name: 'Pioneer DDJ-FLX4', cat: 'קונטרולרים', price: 1500, desc: 'קונטרולר דו־ערוצי למתחילים ולמתקדמים. עובד עם rekordbox ו־Serato, מתחבר במחשב ובטלפון. בדיוק הציוד שעליו לומדים באקדמיה.', img: '/store-controller.png', active: true, stock: true },
+  { id: 'p2', name: 'אוזניות Pioneer HDJ-CUE1', cat: 'אוזניות', price: 460, desc: 'אוזניות DJ סגורות עם בידוד טוב, כבל מתנתק ואוזנייה מסתובבת לניטור. מושלמות לתרגול ולהופעות ראשונות.', img: '/store-headphones.png', active: true, stock: true },
+  { id: 'p3', name: 'כבלים (כל הסוגים)', cat: 'כבלים ואביזרים', price: 30, desc: 'RCA, ‏3.5 מ״מ, USB, XLR ו־Jack. כתבו בהערה איזה כבל צריך, ונכין לכם אותו.', img: '/store-cables.png', active: true, stock: true },
+];
+db.orders = db.orders || [];
+const productView = p => ({ id: p.id, name: p.name, cat: p.cat || '', price: p.price, desc: p.desc || '', img: p.img ? (p.img.startsWith('/') ? p.img : '/api/img/' + p.img) : '', active: p.active !== false, stock: p.stock !== false });
+const orderTries = {};
 
 /* ---------- helpers ---------- */
 const hash = (code, salt) => crypto.scryptSync(String(code), salt, 32).toString('hex');
@@ -190,6 +211,11 @@ function session(req) {
     const st = db.students.find(x => x.id === s.sid && x.active !== false);
     if (!st) return null;
     return { role: 'st', st, token: t };
+  }
+  if (s.role === 'teacher') {
+    const tc = db.teachers.find(x => x.id === s.sid && x.active && x.codeHash);
+    if (!tc) return null;
+    return { role: 'teacher', t: tc, token: t };
   }
   return { role: 'admin', token: t };
 }
@@ -262,8 +288,10 @@ function adminView() {
     messages: db.messages.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50),
     drop: db.drops.length,
     groupSched: db.groupSched,
+    products: db.products.map(productView),
+    orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
-    teachers: db.teachers,
+    teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
     bookings: db.bookings.filter(b => b.status !== 'cancelled' && Date.parse(b.end) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(bookingView),
     gcal: gcalStatus,
     vapid: db.vapid.pub,
@@ -296,7 +324,7 @@ function fixAudioExt(fid) {
 }
 /* ---------- static ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
-const FTYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.zip': 'application/zip', '.webm': 'video/webm', '.aif': 'audio/aiff', '.aiff': 'audio/aiff', '.flac': 'audio/flac' };
+const FTYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.zip': 'application/zip', '.webm': 'video/webm', '.webp': 'image/webp', '.aif': 'audio/aiff', '.aiff': 'audio/aiff', '.flac': 'audio/flac' };
 function serveStatic(req, res, p) {
   if (p === '/' || p === '') p = '/index.html';
   const name = path.basename(decodeURIComponent(p));
@@ -345,6 +373,14 @@ async function api(req, res, p, q) {
     st.lastLogin = now(); save();
     return send(res, 200, { ok: true, role: 'st' }, startSession(res, 'st', st.id));
   }
+  if (p === '/api/teacher/login' && M === 'POST') {
+    if (limited(ip)) return send(res, 429, { error: 'יותר מדי ניסיונות. נסה שוב בעוד 15 דקות.' });
+    const b = await readJSON(req);
+    const tc = db.teachers.find(t => t.active && t.phone && t.phone === normPhone(b.phone) && t.codeHash);
+    if (!tc || hash(clean(b.code, 10), tc.salt) !== tc.codeHash) { addTry(ip); return send(res, 401, { error: 'הטלפון או הקוד לא נכונים' }); }
+    tc.lastLogin = now(); save();
+    return send(res, 200, { ok: true }, startSession(res, 'teacher', tc.id));
+  }
   if (p === '/api/admin/login' && M === 'POST') {
     if (limited(ip)) return send(res, 429, { error: 'יותר מדי ניסיונות. נסה שוב בעוד 15 דקות.' });
     const b = await readJSON(req);
@@ -362,6 +398,29 @@ async function api(req, res, p, q) {
     return send(res, 200, { ok: true });
   }
 
+  if (p === '/api/store' && M === 'GET') return send(res, 200, { products: db.products.filter(x => x.active !== false).map(productView) });
+  if (p.startsWith('/api/img/') && M === 'GET') {
+    const fid = path.basename(p.slice(9));
+    if (!db.products.some(x => x.img === fid)) return notFound(res);
+    return serveFile(req, res, fid, null);
+  }
+  if (p === '/api/store/order' && M === 'POST') {
+    const t = orderTries[ip] = (orderTries[ip] || []).filter(x => Date.now() - x < 3600e3);
+    if (t.length >= 6) return send(res, 429, { error: 'יותר מדי הזמנות. נסו שוב מאוחר יותר או כתבו לנו בוואטסאפ' });
+    const b = await readJSON(req);
+    const name = clean(b.name, 60), phone = normPhone(b.phone);
+    if (!name || phone.length < 9) return send(res, 400, { error: 'צריך שם וטלפון תקין' });
+    const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map(it => { const pr = db.products.find(x => x.id === String(it.id) && x.active !== false && x.stock !== false); const qty = Math.max(1, Math.min(20, Math.round(+it.qty || 1))); return pr ? { pid: pr.id, name: pr.name, price: pr.price, qty } : null; }).filter(Boolean);
+    if (!items.length) return send(res, 400, { error: 'הסל ריק' });
+    const ship = b.ship === 'delivery' ? 'delivery' : 'pickup';
+    const addr = clean(b.addr, 200);
+    if (ship === 'delivery' && !addr) return send(res, 400, { error: 'צריך כתובת למשלוח' });
+    const total = items.reduce((a, x) => a + x.price * x.qty, 0);
+    const o = { id: id(), num: 1000 + db.orders.length + 1, items, total, name, phone, ship, addr, note: clean(b.note, 300), status: 'new', at: now() };
+    db.orders.push(o); t.push(Date.now()); save();
+    toAdmins({ title: `הזמנה חדשה #${o.num} 🛒`, body: `${name} · ₪${total.toLocaleString('he-IL')} · ${items.map(x => x.name + (x.qty > 1 ? ' ×' + x.qty : '')).join(', ')}`, url: '/admin#sh' });
+    return send(res, 200, { ok: true, num: o.num, total });
+  }
   const S = session(req);
   if (p === '/api/logout' && M === 'POST') {
     if (S) { delete db.sessions[S.token]; save(); }
@@ -391,12 +450,35 @@ async function api(req, res, p, q) {
     const sub = b.sub;
     if (!sub || !sub.endpoint || !/^https:\/\//.test(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return send(res, 400, { error: 'מנוי לא תקין' });
     db.pushSubs = db.pushSubs.filter(x => x.sub.endpoint !== sub.endpoint);
-    db.pushSubs.push({ role: S.role, sid: S.role === 'st' ? S.st.id : null, sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, at: now() });
+    db.pushSubs.push({ role: S.role, sid: S.role === 'st' ? S.st.id : S.role === 'teacher' ? S.t.id : null, sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, at: now() });
     save();
-    PUSH.sendPush(db.pushSubs[db.pushSubs.length - 1].sub, { title: 'ההתראות פעילות ✓', body: 'מעכשיו תקבל כאן עדכונים מ־Export Music', url: S.role === 'st' ? '/area' : '/admin' }, db.vapid, PUSH_SUBJECT);
+    PUSH.sendPush(db.pushSubs[db.pushSubs.length - 1].sub, { title: 'ההתראות פעילות ✓', body: 'מעכשיו תקבל כאן עדכונים מ־Export Music', url: S.role === 'st' ? '/area' : S.role === 'teacher' ? '/teacher' : '/admin' }, db.vapid, PUSH_SUBJECT);
     return send(res, 200, { ok: true });
   }
   let m;
+  /* --- מורה --- */
+  if (S.role === 'teacher') {
+    if (p === '/api/teacher/me' && M === 'GET') {
+      const tid = S.t.id, from = Date.now() - 864e5, to = Date.now() + 21 * 864e5, out = [];
+      db.bookings.filter(b => b.tid === tid && b.status === 'approved' && Date.parse(b.end) > from && Date.parse(b.start) < to).forEach(b => {
+        const st = findSt(b.sid);
+        out.push({ kind: 'private', start: b.start, end: b.end, title: st ? st.name : 'תלמיד', sub: st ? `שיעור ${Math.min((st.done || 0) + 1, (SYL[st.track] || []).length)} · ${(SYL[st.track] || [])[Math.min(st.done || 0, (SYL[st.track] || []).length - 1)]?.t || ''}` : '', phone: st ? st.phone : '', note: b.note || '' });
+      });
+      Object.entries(db.groupSched).forEach(([g, list]) => list.filter(x => x.tid === tid).forEach(x => {
+        for (let k = -1; k <= 21; k++) {
+          const L = GCAL.local(Date.now() + k * 864e5); if (L.wd !== x.wd) continue;
+          const a = GCAL.zoned(L.date, x.start), e = GCAL.zoned(L.date, x.end);
+          if (e < from || a > to) continue;
+          const sts = db.students.filter(s => s.group === g && s.active !== false);
+          const lessonN = sts.length ? Math.min(...sts.map(s => s.done || 0)) : 0, syl = sts[0] ? (SYL[sts[0].track] || []) : [];
+          out.push({ kind: 'group', start: new Date(a).toISOString(), end: new Date(e).toISOString(), title: g, sub: syl.length ? `שיעור ${Math.min(lessonN + 1, syl.length)} · ${syl[Math.min(lessonN, syl.length - 1)].t}` : '', students: sts.map(s => s.name) });
+        }
+      }));
+      out.sort((a, b) => a.start.localeCompare(b.start));
+      return send(res, 200, { name: S.t.name, lessons: out, vapid: db.vapid.pub });
+    }
+    return send(res, 404, { error: 'לא נמצא' });
+  }
   /* --- תלמיד --- */
   if (S.role === 'st') {
     const st = S.st;
@@ -421,10 +503,10 @@ async function api(req, res, p, q) {
       if (chId) {
         const bk = db.bookings.find(x => x.id === chId && x.sid === st.id && x.status === 'approved' && Date.parse(x.end) > Date.now());
         if (!bk) return send(res, 400, { error: 'השיעור לא נמצא' });
-        const r = await slotsAll(); r.days.forEach(d => d.slots = d.slots.filter(x => x !== bk.start)); return send(res, 200, r);
+        const r = await studentSlots(st, bk.id); r.days.forEach(d => d.slots = d.slots.filter(x => x !== bk.start)); return send(res, 200, r);
       }
       if (bookBlock(st)) return send(res, 200, { days: [], gcalOk: true, blocked: bookBlock(st) });
-      return send(res, 200, await slotsAll());
+      return send(res, 200, await studentSlots(st));
     }
     if (p === '/api/book' && M === 'POST') {
       if (st.track !== 'private') return send(res, 403, { error: 'קביעת שיעורים פתוחה למסלול הפרטי' });
@@ -433,8 +515,8 @@ async function api(req, res, p, q) {
       const b = await readJSON(req);
       const start = Date.parse(b.start);
       if (!start) return send(res, 400, { error: 'מועד לא תקין' });
-      const { days } = await slotsAll();
-      if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה כבר לא פנוי. בחר מועד אחר' });
+      const { days } = await studentSlots(st);
+      if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה לא פנוי, או שכבר יש לך שיעור באותו שבוע' });
       const bk = { id: id(), sid: st.id, tid: '', start: new Date(start).toISOString(), end: new Date(start + LESSON_MIN * 60e3).toISOString(), status: 'pending', note: clean(b.note, 300), at: now() };
       db.bookings.push(bk); save();
       toAdmins({ title: 'בקשה חדשה לשיעור פרטי 📅', body: `${st.name} · ${whenText(start, start + LESSON_MIN * 60e3)}`, url: '/admin#ls' });
@@ -462,8 +544,8 @@ async function api(req, res, p, q) {
       if (b.cancel) { if (bk.change) { bk.change = null; save(); } return send(res, 200, studentView(st)); }
       if (Date.parse(bk.start) - Date.now() < LEAD_H * 3600e3) return send(res, 400, { error: 'פחות מ־12 שעות לפני השיעור אפשר לשנות רק בוואטסאפ' });
       const start = Date.parse(b.start); if (!start) return send(res, 400, { error: 'מועד לא תקין' });
-      const { days } = await slotsAll();
-      if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה כבר לא פנוי. בחר מועד אחר' });
+      const { days } = await studentSlots(st, bk.id);
+      if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה לא פנוי, או שכבר יש לך שיעור באותו שבוע' });
       bk.change = { start: new Date(start).toISOString(), end: new Date(start + LESSON_MIN * 60e3).toISOString(), at: now() }; save();
       toAdmins({ title: 'בקשה לשינוי מועד 🔁', body: `${st.name}: ${whenText(Date.parse(bk.start), Date.parse(bk.end))} ← ${whenText(start, start + LESSON_MIN * 60e3)}`, url: '/admin#ls' });
       return send(res, 200, studentView(st));
@@ -552,7 +634,7 @@ async function api(req, res, p, q) {
     if (b.remove) { db.groups = db.groups.filter(x => x !== clean(b.remove, 60)); delete db.groupSched[clean(b.remove, 60)]; }
     if (b.sched && b.group && db.groups.includes(clean(b.group, 60))) {
       const okT = /^([01]\d|2[0-3]):[0-5]\d$/;
-      db.groupSched[clean(b.group, 60)] = (Array.isArray(b.sched) ? b.sched : []).filter(x => x.wd >= 0 && x.wd <= 6 && okT.test(x.start) && okT.test(x.end) && x.start < x.end).slice(0, 4).map(x => ({ wd: +x.wd, start: x.start, end: x.end }));
+      db.groupSched[clean(b.group, 60)] = (Array.isArray(b.sched) ? b.sched : []).filter(x => x.wd >= 0 && x.wd <= 6 && okT.test(x.start) && okT.test(x.end) && x.start < x.end).slice(0, 4).map(x => ({ wd: +x.wd, start: x.start, end: x.end, tid: db.teachers.some(t => t.id === x.tid) ? x.tid : '' }));
     }
     save(); return send(res, 200, adminView());
   }
@@ -616,8 +698,8 @@ async function api(req, res, p, q) {
     const bk = db.bookings.find(x => x.id === m[1]); if (!bk) return send(res, 404, { error: 'לא נמצא' });
     const useCh = q.get('change') === '1' && bk.change;
     const s0 = Date.parse(useCh ? bk.change.start : bk.start), e0 = Date.parse(useCh ? bk.change.end : bk.end);
-    const { map, gcalOk } = await busyMap(s0 - 864e5, e0 + 864e5);
-    if (useCh && bk.tid && map[bk.tid]) map[bk.tid] = map[bk.tid].filter(([x, y]) => !(x === Date.parse(bk.start) && y === Date.parse(bk.end)));
+    const { map, gcalOk } = await busyMap(s0 - 864e5, e0 + 864e5, bk.gEventId ? [bk.gEventId] : null);
+    if (bk.tid && map[bk.tid]) map[bk.tid] = map[bk.tid].filter(([x, y]) => !(x === Date.parse(bk.start) && y === Date.parse(bk.end)));
     const free = freeTeachers(map, s0, e0).map(t => t.id);
     return send(res, 200, { gcalOk, current: bk.tid || '', teachers: db.teachers.filter(t => t.active).map(t => ({ id: t.id, name: t.name, free: free.includes(t.id) })) });
   }
@@ -639,6 +721,23 @@ async function api(req, res, p, q) {
       if (st) st.nextLesson = when;
       save();
       toStudent(bk.sid, { title: 'השיעור אושר! ✅', body: `${when} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+      toTeacher(bk.tid, { title: 'שיעור חדש ביומן שלך 🎧', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
+      return send(res, 200, { ok: true });
+    }
+    if (b.action === 'reassign') {
+      if (bk.status !== 'approved') return send(res, 400, { error: 'אפשר להחליף מורה רק בשיעור מאושר' });
+      if (!db.teachers.some(t => t.id === b.tid)) return send(res, 400, { error: 'צריך לבחור מורה' });
+      const old = bk.tid; if (old === b.tid) return send(res, 200, { ok: true });
+      if (GCAL.enabled()) {
+        try {
+          const ev = await GCAL.insert({ summary: `שיעור פרטי · ${st ? st.name : ''} · ${tName(b.tid)}`, description: `תלמיד: ${st ? st.name + ' ' + st.phone : ''}\nמורה: ${tName(b.tid)}${bk.note ? '\nהערה: ' + bk.note : ''}\nנקבע דרך האזור האישי של Export Music`, location: 'בן יהודה 34, מגדל העיר, ירושלים', start: { dateTime: bk.start, timeZone: GCAL.TZ }, end: { dateTime: bk.end, timeZone: GCAL.TZ } });
+          if (bk.gEventId) { try { await GCAL.remove(bk.gEventId); } catch (e) { console.error(e.message); } }
+          bk.gEventId = ev.id;
+        } catch (e) { return send(res, 502, { error: 'לא הצלחתי לעדכן את יומן גוגל: ' + e.message }); }
+      }
+      bk.tid = b.tid; save();
+      toTeacher(old, { title: 'שיעור הוסר מהיומן שלך', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
+      toTeacher(b.tid, { title: 'שיעור חדש ביומן שלך 🎧', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
       return send(res, 200, { ok: true });
     }
     if (b.action === 'approve-change' || b.action === 'decline-change') {
@@ -657,10 +756,13 @@ async function api(req, res, p, q) {
           bk.gEventId = ev.id;
         } catch (e) { return send(res, 502, { error: 'לא הצלחתי לעדכן את יומן גוגל: ' + e.message }); }
       }
+      const oldT = bk.tid;
       bk.start = bk.change.start; bk.end = bk.change.end; bk.tid = b.tid; bk.change = null; bk.rem24 = false; bk.rem2 = false; bk.decidedAt = now();
       if (st) st.nextLesson = nwhen;
       save();
       toStudent(bk.sid, { title: 'המועד החדש אושר! 🔁', body: `${nwhen} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+      if (oldT && oldT !== b.tid) toTeacher(oldT, { title: 'שיעור הוסר מהיומן שלך', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
+      toTeacher(b.tid, { title: oldT === b.tid ? 'שיעור הועבר למועד חדש 🔁' : 'שיעור חדש ביומן שלך 🎧', body: `${nwhen} · ${st ? st.name : ''}`, url: '/teacher' });
       return send(res, 200, { ok: true });
     }
     if (b.action === 'decline' || b.action === 'cancel') {
@@ -669,6 +771,7 @@ async function api(req, res, p, q) {
       bk.status = b.action === 'decline' && was === 'pending' ? 'declined' : 'cancelled';
       bk.reason = clean(b.reason, 300); bk.decidedAt = now();
       if (was === 'approved' && st && st.nextLesson === when) st.nextLesson = '';
+      if (was === 'approved') toTeacher(bk.tid, { title: 'שיעור בוטל', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
       save();
       toStudent(bk.sid, was === 'pending'
         ? { title: 'הבקשה לשיעור לא אושרה', body: `${when}${bk.reason ? ' · ' + bk.reason : ''}. אפשר לבחור מועד אחר`, url: '/area#bk' }
@@ -681,8 +784,10 @@ async function api(req, res, p, q) {
     const b = await readJSON(req);
     if (!Array.isArray(b.teachers)) return send(res, 400, { error: 'נתונים לא תקינים' });
     const okT = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const prev = Object.fromEntries(db.teachers.map(t => [t.id, t]));
     db.teachers = b.teachers.slice(0, 20).map((t, i) => ({
-      id: clean(t.id, 10) || 't' + Date.now() + i, name: clean(t.name, 40) || 'מורה', active: t.active !== false,
+      ...(prev[clean(t.id, 20)] ? { phone: prev[clean(t.id, 20)].phone, salt: prev[clean(t.id, 20)].salt, codeHash: prev[clean(t.id, 20)].codeHash, lastLogin: prev[clean(t.id, 20)].lastLogin } : {}),
+      id: clean(t.id, 20) || 't' + Date.now() + i, name: clean(t.name, 40) || 'מורה', active: t.active !== false,
       hours: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, ((t.hours || {})[d] || []).filter(r => okT.test(r[0]) && okT.test(r[1]) && r[0] < r[1]).slice(0, 4).map(r => [r[0], r[1]])])),
     }));
     save(); return send(res, 200, { ok: true });
@@ -712,6 +817,45 @@ async function api(req, res, p, q) {
       ? { title: 'אתה בפנים! 🎧🔥', body: `אושרת לאירוע ${ev.title} · ${whenText(Date.parse(ev.start), Date.parse(ev.end))}`, url: '/area#home' }
       : { title: 'עדכון לגבי האירוע', body: `הפעם לא נמצא מקום ב${ev.title}. יהיו עוד!`, url: '/area#home' });
     return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/teacher\/([\w]+)\/code$/)) && M === 'POST') {
+    const tc = db.teachers.find(t => t.id === m[1]); if (!tc) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req); const ph = normPhone(b.phone);
+    if (ph.length < 9) return send(res, 400, { error: 'צריך מספר טלפון תקין' });
+    if (db.teachers.some(t => t.id !== tc.id && t.phone === ph)) return send(res, 400, { error: 'הטלפון כבר משויך למורה אחר' });
+    const code = newCode(); tc.phone = ph; tc.salt = crypto.randomBytes(8).toString('hex'); tc.codeHash = hash(code, tc.salt);
+    for (const k in db.sessions) if (db.sessions[k].role === 'teacher' && db.sessions[k].sid === tc.id) delete db.sessions[k];
+    save(); return send(res, 200, { ok: true, code, phone: ph });
+  }
+  if (p === '/api/admin/product' && M === 'POST') {
+    const b = await readJSON(req);
+    const pr = b.id ? db.products.find(x => x.id === String(b.id)) : null;
+    const data = { name: clean(b.name, 80), cat: clean(b.cat, 40), price: Math.max(0, Math.round(+b.price || 0)), desc: clean(b.desc, 1000), active: b.active !== false, stock: b.stock !== false };
+    if (!data.name) return send(res, 400, { error: 'צריך שם מוצר' });
+    let nid = ''; if (!pr) { do { nid = 'pr' + id(); } while (db.products.some(x => x.id === nid)); }
+    if (pr) Object.assign(pr, data); else db.products.push(Object.assign({ id: nid, img: '' }, data));
+    save(); return send(res, 200, { ok: true, id: pr ? pr.id : nid });
+  }
+  if ((m = p.match(/^\/api\/admin\/product\/(\w+)\/img$/)) && M === 'POST') {
+    const pr = db.products.find(x => x.id === m[1]); if (!pr) return send(res, 404, { error: 'לא נמצא' });
+    const name = clean(decodeURIComponent(req.headers['x-name'] || 'img.jpg'), 80);
+    const ext = ['.jpg', '.jpeg', '.png', '.webp'].includes(path.extname(name).toLowerCase()) ? path.extname(name).toLowerCase() : '.jpg';
+    try {
+      const { fid } = await saveUpload(req, 8, ext);
+      if (pr.img && !pr.img.startsWith('/')) fs.unlink(path.join(FILES, pr.img), () => { });
+      pr.img = fid; save(); return send(res, 200, { ok: true });
+    } catch (e) { return send(res, 413, { error: 'התמונה גדולה מדי (עד 8MB)' }); }
+  }
+  if ((m = p.match(/^\/api\/admin\/product\/(\w+)$/)) && M === 'DELETE') {
+    const pr = db.products.find(x => x.id === m[1]);
+    if (pr) { if (pr.img && !pr.img.startsWith('/')) fs.unlink(path.join(FILES, pr.img), () => { }); db.products = db.products.filter(x => x !== pr); save(); }
+    return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/order\/(\d+)$/)) && M === 'POST') {
+    const o = db.orders.find(x => x.id === m[1]); if (!o) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req);
+    if (['new', 'paid', 'ready', 'done', 'cancelled'].includes(b.status)) o.status = b.status;
+    save(); return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/gcal-check' && M === 'POST') { await refreshGcal(); return send(res, 200, gcalStatus); }
   if (p === '/api/admin/push-test' && M === 'POST') { await toAdmins({ title: 'בדיקת התראה 🔔', body: 'אם אתה רואה את זה, ההתראות עובדות', url: '/admin' }); return send(res, 200, { ok: true }); }
@@ -789,12 +933,12 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname.startsWith('/api/')) return await api(req, res, u.pathname, u.searchParams);
     if (req.method !== 'GET' && req.method !== 'HEAD') return notFound(res);
-    if (u.pathname === '/area' || u.pathname === '/admin') return serveStatic(req, res, u.pathname + '.html');
+    if (u.pathname === '/area' || u.pathname === '/admin' || u.pathname === '/teacher' || u.pathname === '/store') return serveStatic(req, res, u.pathname + '.html');
     if (u.pathname === '/sw.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return fs.createReadStream(path.join(ROOT, 'sw.js')).pipe(res); }
-    if (u.pathname === '/area.webmanifest' || u.pathname === '/admin.webmanifest') {
-      const adm = u.pathname.startsWith('/admin');
+    if (u.pathname === '/area.webmanifest' || u.pathname === '/admin.webmanifest' || u.pathname === '/teacher.webmanifest') {
+      const adm = u.pathname.startsWith('/admin'), tch = u.pathname.startsWith('/teacher');
       res.writeHead(200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' });
-      return res.end(JSON.stringify({ name: adm ? 'Export Music ניהול' : 'Export Music', short_name: adm ? 'EM ניהול' : 'Export Music', start_url: adm ? '/admin' : '/area', scope: '/', display: 'standalone', background_color: '#0a0a0a', theme_color: '#0a0a0a', dir: 'rtl', lang: 'he', icons: [{ src: '/em-192.png', sizes: '192x192', type: 'image/png' }, { src: '/em-512.png', sizes: '512x512', type: 'image/png' }] }));
+      return res.end(JSON.stringify({ name: adm ? 'Export Music ניהול' : tch ? 'Export Music מורים' : 'Export Music', short_name: adm ? 'EM ניהול' : tch ? 'EM מורים' : 'Export Music', start_url: adm ? '/admin' : tch ? '/teacher' : '/area', scope: '/', display: 'standalone', background_color: '#0a0a0a', theme_color: '#0a0a0a', dir: 'rtl', lang: 'he', icons: [{ src: '/em-192.png', sizes: '192x192', type: 'image/png' }, { src: '/em-512.png', sizes: '512x512', type: 'image/png' }] }));
     }
     return serveStatic(req, res, u.pathname);
   } catch (e) {
