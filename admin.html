@@ -157,6 +157,8 @@ audio.pl{width:100%;margin-top:10px;display:block}
 .dr{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center;margin-top:6px}
 .dr input{padding:8px;text-align:center;direction:ltr}.dr b{text-align:center}
 .dr .x{color:#ff6b62;font-size:18px}
+.gsr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;width:100%;margin-top:6px}.gsr input,.gsr select{padding:8px 6px;font-size:15px}
+input,select,textarea{min-width:0}body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -180,7 +182,7 @@ audio.pl{width:100%;margin-top:10px;display:block}
     <input id="q" placeholder="חיפוש לפי שם או טלפון" style="margin-top:12px">
     <div class="flt" id="gf"></div>
     <div id="stl"></div>
-    <div class="card"><div class="lab en">GROUPS</div><div id="grl"></div><div class="row" style="margin-top:10px"><input id="ng" placeholder="שם קבוצה חדשה, למשל קבוצת רביעי ערב"><button class="btn sm" id="ngb" style="flex:none">הוספה</button></div></div>
+    <div class="card"><div class="lab en">GROUPS · מועד קבוע לכל קבוצה</div><div class="muted" style="font-size:13px">התלמידים רואים במסך הבית את התאריך והשעה של המפגש הבא לפי המועד הקבוע.</div><div id="grl"></div><div class="row" style="margin-top:10px"><input id="ng" placeholder="שם קבוצה חדשה, למשל קבוצת רביעי ערב"><button class="btn sm" id="ngb" style="flex:none">הוספה</button></div></div>
     <a class="btn ghost" style="margin-top:14px" href="/api/admin/backup">💾 הורדת גיבוי של כל הנתונים</a>
     <div style="height:10px"></div>
   </div></section>
@@ -251,6 +253,19 @@ audio.pl{width:100%;margin-top:10px;display:block}
       <button class="btn" style="margin-top:10px" id="msb">📣 שליחה לאזור האישי</button>
     </div>
     <div class="card"><div class="lab en">SENT</div><div id="msl"></div></div>
+    <h2 style="font-size:38px;margin-top:28px">אירועים</h2>
+    <div class="muted">כל התלמידים רואים את האירועים במסך הבית. לאירוע של הצוות רק בוגרים שסיימו בהצלחה יכולים לבקש להצטרף.</div>
+    <div class="card">
+      <span class="fl">סוג</span><select id="ek"><option value="gig">🎧 אירוע של הצוות (בוגרים יכולים לבקש להצטרף)</option><option value="info">📣 אירוע לתלמידים (הודעה בלבד)</option></select>
+      <span class="fl">שם האירוע</span><input id="et2" placeholder="למשל: חתונה באולמי הגן / מסיבת סיום מחזור">
+      <div class="row"><div><span class="fl">תאריך</span><input id="ed2" type="date"></div><div><span class="fl">משעה</span><input id="es2" type="time" value="20:00"></div><div><span class="fl">עד</span><input id="ee2" type="time" value="23:59"></div></div>
+      <span class="fl">מקום</span><input id="ep2" placeholder="למשל: ירושלים, אולם ...">
+      <div id="enw"><span class="fl">כמה דיג'ייז צריך</span><input id="en2" type="number" min="0" value="1" inputmode="numeric"></div>
+      <span class="fl">פרטים</span><textarea id="ex2" rows="3" placeholder="מה צריך להביא, קוד לבוש, תשלום וכו׳"></textarea>
+      <label class="ck" style="border:0"><input type="checkbox" id="eno" checked><span>לשלוח התראה לכל התלמידים</span></label>
+      <button class="btn" id="esv2">🎉 פרסום האירוע</button>
+    </div>
+    <div id="evl2"></div>
     <h2 style="font-size:38px;margin-top:28px">צ׳אט כיתתי</h2>
     <div class="muted">רואים את השיחה של כל כיתה, כותבים בשם Export Music, ומוחקים הודעות לא מתאימות.</div>
     <div class="card"><span class="fl">כיתה</span><select id="cg"></select>
@@ -290,7 +305,7 @@ function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יו�
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
-function render(){renderSt();renderCal();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderCg()}
+function render(){renderSt();renderCal();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderEv();renderCg()}
 
 /* ----- students ----- */
 function renderSt(){
@@ -303,7 +318,11 @@ function renderSt(){
  const L=A.students.filter(s=>(gsel==='לא פעילים'?!s.active:s.active)&&(gsel==='הכול'||gsel==='לא פעילים'||(gsel==='פרטי / ללא קבוצה'?!s.group:s.group===gsel))&&(!q||s.name.includes(q)||s.phone.includes(q.replace(/\D/g,'')||'@@')));
  $('stl').innerHTML=L.map(s=>{const tot=A.totals[s.track];return `<button class="sr ${s.active?'':'off'}" data-s="${s.id}"><span class="av">${esc(s.name[0]||'?')}</span><span class="x"><b>${esc(s.name)}</b>${(A.forgot||[]).some(f=>f.id===s.id)?'<span class="dot">קוד</span>':''}<small>${esc(A.tracks[s.track])}${s.group?' · '+esc(s.group):''} · ${s.done>=tot?'🏆 בוגר':'שיעור '+s.done+'/'+tot}</small><div class="mini"><i style="width:${s.done/tot*100}%"></i></div></span><span class="muted">‹</span></button>`}).join('')||'<div class="emp">אין תלמידים כאן עדיין</div>';
  document.querySelectorAll('#stl .sr').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
- $('grl').innerHTML=A.groups.map(g=>`<div class="inv"><span>${esc(g)} <small class="muted">· ${A.students.filter(s=>s.group===g&&s.active).length} תלמידים</small></span><button class="del" data-g="${esc(g)}">מחיקה</button></div>`).join('');
+ const WDN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+ $('grl').innerHTML=A.groups.map((g,gi)=>{const sc=(A.groupSched||{})[g]||[];const x=sc[0]||{wd:2,start:'18:00',end:'21:00'};
+  return `<div class="inv" style="flex-wrap:wrap"><span>${esc(g)} <small class="muted">· ${A.students.filter(s=>s.group===g&&s.active).length} תלמידים${sc.length?' · יום '+WDN[x.wd]+' \u2066'+x.start+'–'+x.end+'\u2069':' · <b style=\'color:#ffd27a\'>אין מועד קבוע</b>'}</small></span><button class="del" data-g="${esc(g)}">מחיקה</button>
+  <div class="gsr"><select data-gw="${gi}" style="flex:1.3">${WDN.map((n,i)=>`<option value="${i}" ${i===x.wd?'selected':''}>יום ${n}</option>`).join('')}</select><input type="time" data-gs="${gi}" value="${x.start}"><input type="time" data-ge="${gi}" value="${x.end}"><button class="btn sm" style="flex:none" data-gv="${gi}">שמירה</button></div></div>`}).join('');
+ document.querySelectorAll('#grl [data-gv]').forEach(b=>b.onclick=async()=>{const i=b.dataset.gv,g=A.groups[+i];try{A=await post('/api/admin/group',{group:g,sched:[{wd:+document.querySelector(`[data-gw="${i}"]`).value,start:document.querySelector(`[data-gs="${i}"]`).value,end:document.querySelector(`[data-ge="${i}"]`).value}]});render();toast('✓ המועד הקבוע של '+g+' נשמר')}catch(e){toast(e.message)}});
  document.querySelectorAll('#grl [data-g]').forEach(b=>b.onclick=async()=>{if(A.students.some(s=>s.group===b.dataset.g&&s.active)){toast('יש תלמידים בקבוצה. העבר אותם קודם');return}A=await post('/api/admin/group',{remove:b.dataset.g});renderSt();renderLs();renderMs()});
 }
 $('q').oninput=renderSt;
@@ -408,6 +427,22 @@ function renderHw(){const H=A.homework;const pend=H.filter(h=>h.grade==null).len
  document.querySelectorAll('#hwl [data-hd]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/hw/'+b.dataset.hd);await load();renderHw()})}
 
 
+
+/* ----- events ----- */
+function renderEv(){const E=A.events||[];const pendN=E.reduce((a,e)=>a+e.requests.filter(r=>r.status==='pending').length,0);
+ const nb=document.querySelector('.nav button[data-v=ms]');if(nb){let x=nb.querySelector('.nb');if(pendN){if(!x){x=document.createElement('span');x.className='nb';nb.appendChild(x)}x.textContent=pendN}else if(x)x.remove()}
+ $('evl2').innerHTML=E.map(e=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="lab">${e.kind==='gig'?'🎧 אירוע של הצוות':'📣 אירוע לתלמידים'}</div><b style="font-size:19px">${esc(e.title)}</b></div><button class="del" data-ed="${e.id}">מחיקה</button></div>
+  <div class="muted">${new Date(e.start).toLocaleDateString('he-IL',{weekday:'long',day:'2-digit',month:'2-digit',timeZone:'Asia/Jerusalem'})} · ${new Date(e.start).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})}${e.place?' · '+esc(e.place):''}</div>
+  ${e.kind==='gig'?`<div style="margin-top:6px">🎧 צריך ${e.need} · אושרו ${e.taken}</div>`+(e.requests.map(r=>`<div class="inv"><span><b>${esc(r.name)}</b> <small class="muted">${r.status==='pending'?'⏳ מבקש להצטרף':r.status==='approved'?'✓ אושר':'✗ לא אושר'}</small></span>${r.status==='pending'?`<span style="display:flex;gap:6px"><button class="btn sm" data-ea="${e.id}|${r.sid}">אישור</button><button class="btn sm ghost" data-er="${e.id}|${r.sid}">דחייה</button></span>`:''}</div>`).join('')||'<div class="muted" style="font-size:14px;margin-top:6px">עוד אין בקשות</div>'):''}</div>`).join('')||'<div class="emp">אין אירועים קרובים</div>';
+ document.querySelectorAll('#evl2 [data-ed]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/event/'+b.dataset.ed);await load();renderEv()});
+ document.querySelectorAll('#evl2 [data-ea],#evl2 [data-er]').forEach(b=>b.onclick=async()=>{const [eid,sid]=(b.dataset.ea||b.dataset.er).split('|');try{await post('/api/admin/event/'+eid+'/req',{sid,action:b.dataset.ea?'approve':'decline'});await load();renderEv();toast('✓ עודכן ונשלחה התראה')}catch(e){toast(e.message)}})}
+$('ek').onchange=()=>$('enw').style.display=$('ek').value==='gig'?'':'none';
+$('esv2').onclick=async()=>{const d=$('ed2').value;if(!$('et2').value.trim()||!d){toast('צריך שם ותאריך');return}
+ const iso=(t)=>{const [y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);const guess=Date.UTC(y,m-1,dd,h,mi);const off=(()=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(guess));const o={};p.forEach(x=>o[x.type]=x.value);return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute)-guess})();return new Date(guess-off).toISOString()};
+ let st=iso($('es2').value||'20:00'),en=iso($('ee2').value||'23:59');if(en<=st)en=new Date(Date.parse(en)+864e5).toISOString();
+ try{await post('/api/admin/event',{kind:$('ek').value,title:$('et2').value,start:st,end:en,place:$('ep2').value,desc:$('ex2').value,need:+$('en2').value,notify:$('eno').checked});
+  ['et2','ep2','ex2','ed2'].forEach(i=>$(i).value='');await load();renderEv();toast('🎉 האירוע פורסם')}catch(e){toast(e.message)}};
+
 /* ----- class chat ----- */
 async function renderCg(){const cur=$('cg').value;$('cg').innerHTML=A.groups.map(g=>`<option ${g===cur?'selected':''}>${esc(g)}</option>`).join('');if(!A.groups.length)return;
  try{const r=await call('/api/admin/chat?group='+encodeURIComponent($('cg').value));
@@ -435,17 +470,21 @@ function renderCal(){const g=A.gcal||{};
  $('gck').onclick=async()=>{try{A.gcal=await post('/api/admin/gcal-check');renderCal();toast(A.gcal.ok?'✓ היומן מחובר':'היומן לא מחובר')}catch(e){toast(e.message)}};
  $('pon').onclick=admPush;if($('pts'))$('pts').onclick=async()=>{await post('/api/admin/push-test');toast('נשלחה התראת בדיקה')};
  const B=A.bookings||[],pend=B.filter(b=>b.status==='pending'),up=B.filter(b=>b.status==='approved'&&Date.parse(b.end)>Date.now());
- const nb=document.querySelector('.nav button[data-v=ls]');if(nb){let e=nb.querySelector('.nb');if(pend.length){if(!e){e=document.createElement('span');e.className='nb';nb.appendChild(e)}e.textContent=pend.length}else if(e)e.remove()}
- $('reql').innerHTML=pend.map(b=>`<div class="bq"><div class="w">${esc(b.when)}</div><div><b>${esc(stName(b.sid))}</b></div>${b.note?`<div class="muted" style="font-size:14px">💬 ${esc(b.note)}</div>`:''}
-  <div class="acts"><button class="btn sm" data-ap="${b.id}">✓ אישור ושיבוץ מורה</button><button class="btn ghost sm" data-dc="${b.id}">✗ דחייה</button></div></div>`).join('')||'<div class="emp">אין בקשות שממתינות</div>';
+ const nb=document.querySelector('.nav button[data-v=ls]');const pc=pend.length+B.filter(b=>b.status==='approved'&&b.change).length;if(nb){let e=nb.querySelector('.nb');if(pc){if(!e){e=document.createElement('span');e.className='nb';nb.appendChild(e)}e.textContent=pc}else if(e)e.remove()}
+ const chg=B.filter(b=>b.status==='approved'&&b.change);
+ $('reql').innerHTML=chg.map(b=>`<div class="bq"><div class="pill2 wait" style="background:#3a2a00;color:#ffd27a;border-radius:99px;padding:2px 10px;font-size:12px;display:inline-block">🔁 בקשת שינוי מועד</div><div><b>${esc(stName(b.sid))}</b> · כרגע עם ${esc(b.teacher)}</div><div class="muted" style="text-decoration:line-through">${esc(b.when)}</div><div class="w">← ${esc(b.change.when)}</div><div class="acts"><button class="btn sm" data-ac="${b.id}">✓ אישור ושיבוץ</button><button class="btn ghost sm" data-dch="${b.id}">✗ השארת המועד</button></div></div>`).join('')+pend.map(b=>`<div class="bq"><div class="w">${esc(b.when)}</div><div><b>${esc(stName(b.sid))}</b></div>${b.note?`<div class="muted" style="font-size:14px">💬 ${esc(b.note)}</div>`:''}
+  <div class="acts"><button class="btn sm" data-ap="${b.id}">✓ אישור ושיבוץ מורה</button><button class="btn ghost sm" data-dc="${b.id}">✗ דחייה</button></div></div>`).join('')||'';if(!pend.length&&!chg.length)$('reql').innerHTML='<div class="emp">אין בקשות שממתינות</div>';
  $('upl').innerHTML=up.map(b=>`<div class="bq"><div class="w">${esc(b.when)}</div><div><b>${esc(stName(b.sid))}</b> · עם ${esc(b.teacher)}</div><div style="text-align:left"><button class="del" data-cn="${b.id}">ביטול שיעור</button></div></div>`).join('')||'<div class="emp">אין שיעורים פרטיים קרובים</div>';
  const act=async(id,action,reason)=>{try{await post('/api/admin/book/'+id,{action,reason});await load();renderCal();toast(action==='approve'?'✓ אושר, נכנס ליומן ונשלחה התראה':'עודכן ונשלחה התראה לתלמיד')}catch(e){toast(e.message)}};
- document.querySelectorAll('#reql [data-ap]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ap,bk=B.find(x=>x.id===id);
-  sheet(`<div class="lab en">ASSIGN TEACHER</div><h2>שיבוץ מורה</h2><div class="w" style="font-size:19px;font-weight:700">${esc(bk.when)}</div><div class="muted">${esc(stName(bk.sid))}${bk.note?' · 💬 '+esc(bk.note):''}</div><div id="tfree" style="margin-top:12px"><div class="muted">בודק מי פנוי…</div></div>`);
-  try{const r=await call('/api/admin/book/'+id+'/free');
-   $('tfree').innerHTML=(r.gcalOk?'':'<div class="muted" style="color:#ffd27a">⚠️ היומן לא נבדק, אז הזמינות לפי שעות העבודה בלבד</div>')+r.teachers.map(t=>`<button class="btn ${t.free?'':'ghost'}" style="margin-top:8px" data-tt="${t.id}">${esc(t.name)} ${t.free?'· פנוי ✓':'· תפוס ⚠️'}</button>`).join('');
+ const assign=async(id,isCh)=>{const bk=B.find(x=>x.id===id);
+  sheet(`<div class="lab en">ASSIGN TEACHER</div><h2>${isCh?'אישור שינוי מועד':'שיבוץ מורה'}</h2><div class="w" style="font-size:19px;font-weight:700">${esc(isCh?bk.change.when:bk.when)}</div><div class="muted">${esc(stName(bk.sid))}${bk.note?' · 💬 '+esc(bk.note):''}</div><div id="tfree" style="margin-top:12px"><div class="muted">בודק מי פנוי…</div></div>`);
+  try{const r=await call('/api/admin/book/'+id+'/free'+(isCh?'?change=1':''));
+   $('tfree').innerHTML=(r.gcalOk?'':'<div class="muted" style="color:#ffd27a">⚠️ היומן לא נבדק, אז הזמינות לפי שעות העבודה בלבד</div>')+r.teachers.map(t=>`<button class="btn ${t.free?'':'ghost'}" style="margin-top:8px" data-tt="${t.id}">${esc(t.name)} ${t.free?'· פנוי ✓':'· תפוס ⚠️'}${t.id===r.current?' · המורה הנוכחי':''}</button>`).join('');
    document.querySelectorAll('#tfree [data-tt]').forEach(x=>x.onclick=async()=>{const t=r.teachers.find(y=>y.id===x.dataset.tt);if(!t.free&&!x.dataset.sure){x.dataset.sure=1;x.textContent=t.name+' תפוס בזמן הזה. ללחוץ שוב כדי לשבץ בכל זאת';return}
-    x.disabled=true;try{await post('/api/admin/book/'+id,{action:'approve',tid:t.id});closeSh();await load();renderCal();toast(`✓ אושר ושובץ ל${t.name}. התלמיד קיבל התראה`)}catch(e){toast(e.message);x.disabled=false}})}catch(e){$('tfree').innerHTML=`<div class="muted">${esc(e.message)}</div>`}});
+    x.disabled=true;try{await post('/api/admin/book/'+id,{action:isCh?'approve-change':'approve',tid:t.id});closeSh();await load();renderCal();toast(`✓ אושר ושובץ ל${t.name}. התלמיד קיבל התראה`)}catch(e){toast(e.message);x.disabled=false}})}catch(e){$('tfree').innerHTML=`<div class="muted">${esc(e.message)}</div>`}};
+ document.querySelectorAll('#reql [data-ap]').forEach(b=>b.onclick=()=>assign(b.dataset.ap,false));
+ document.querySelectorAll('#reql [data-ac]').forEach(b=>b.onclick=()=>assign(b.dataset.ac,true));
+ document.querySelectorAll('#reql [data-dch]').forEach(b=>b.onclick=()=>{if(!confirmDel(b))return;act(b.dataset.dch,'decline-change')});
  document.querySelectorAll('#reql [data-dc],#upl [data-cn]').forEach(b=>b.onclick=()=>{const id=b.dataset.dc||b.dataset.cn,isC=!!b.dataset.cn;
   sheet(`<div class="lab en">${isC?'CANCEL':'DECLINE'}</div><h2>${isC?'ביטול שיעור':'דחיית בקשה'}</h2><span class="fl">סיבה (התלמיד יראה אותה, לא חובה)</span><textarea id="rsn" rows="2" placeholder="למשל: המורה לא זמין, אפשר לבחור שעה אחרת"></textarea><button class="btn" style="margin-top:12px" id="rgo">${isC?'ביטול השיעור':'דחיית הבקשה'}</button>`);
   $('rgo').onclick=async()=>{closeSh();await act(id,isC?'cancel':'decline',$('rsn').value)}});

@@ -85,7 +85,25 @@ function inHours(t, st, en) {
   return ((t.hours && t.hours[L.wd]) || []).some(([a, b]) => st >= GCAL.zoned(L.date, a) && en <= GCAL.zoned(L.date, b));
 }
 const freeTeachers = (map, st, en) => db.teachers.filter(t => t.active && inHours(t, st, en) && !(map[t.id] || []).some(([x, y]) => st < y && en > x));
-const pendingAt = (st, en, exceptId) => db.bookings.filter(b => b.status === 'pending' && b.id !== exceptId && Date.parse(b.start) < en && Date.parse(b.end) > st).length;
+const pendingAt = (st, en, exceptId) => db.bookings.filter(b => b.id !== exceptId && ((b.status === 'pending' && Date.parse(b.start) < en && Date.parse(b.end) > st) || (b.status === 'approved' && b.change && Date.parse(b.change.start) < en && Date.parse(b.change.end) > st))).length;
+// מועד השיעור הבא של קבוצה לפי לוח קבוע: [{wd, start, end}]
+db.groupSched = db.groupSched || {};
+db.events = db.events || [];
+const evAt = e => Date.parse(e.end || e.start);
+function eventView(e, st) {
+  const mine = st ? (e.requests || []).find(r => r.sid === st.id) : null;
+  return { id: e.id, kind: e.kind, title: e.title, start: e.start, end: e.end, place: e.place, desc: e.desc, need: e.need || 0, taken: (e.requests || []).filter(r => r.status === 'approved').length, mine: mine ? mine.status : '' };
+}
+function nextGroupLesson(group) {
+  const S = db.groupSched[group] || []; if (!S.length) return null;
+  const now = Date.now(); let best = null;
+  for (let k = 0; k <= 14; k++) {
+    const L = GCAL.local(now + k * 864e5);
+    S.filter(x => x.wd === L.wd).forEach(x => { const a = GCAL.zoned(L.date, x.start), b = GCAL.zoned(L.date, x.end); if (b > now && (!best || a < best[0])) best = [a, b]; });
+    if (best) break;
+  }
+  return best ? { start: new Date(best[0]).toISOString(), end: new Date(best[1]).toISOString() } : null;
+}
 async function slotsAll() {
   const now = Date.now(), from = now + LEAD_H * 3600e3, to = now + AHEAD_D * 864e5;
   const { map, gcalOk } = await busyMap(now, to + 864e5);
@@ -109,8 +127,9 @@ function bookBlock(st) {
   return open.some(b => b.status === 'pending') ? 'pending' : 'upcoming';
 }
 function bookingView(b, forStudent) {
-  if (forStudent) return { id: b.id, start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, reason: b.reason || '', at: b.at };
-  return { id: b.id, sid: b.sid, tid: b.tid || '', teacher: tName(b.tid), start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, note: b.note || '', reason: b.reason || '', at: b.at };
+  const ch = b.change ? { start: b.change.start, end: b.change.end, when: whenText(Date.parse(b.change.start), Date.parse(b.change.end)) } : null;
+  if (forStudent) return { id: b.id, start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, reason: b.reason || '', at: b.at, change: ch };
+  return { id: b.id, sid: b.sid, tid: b.tid || '', teacher: tName(b.tid), start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, note: b.note || '', reason: b.reason || '', at: b.at, change: ch };
 }
 let gcalStatus = { ok: false, error: 'בודק…' };
 async function refreshGcal() { gcalStatus = GCAL.enabled() ? await GCAL.check() : { ok: false, error: 'לא הוגדר חיבור ליומן גוגל' }; }
@@ -209,7 +228,12 @@ function studentView(st) {
   const xp = done * 50 + prac.length * 10 + quizOk * 20 + mixes.length * 30 + hwLessons.size * 40 + hwBonus;
   return {
     id: st.id, name: st.name, phone: st.phone, track: st.track, trackName: SYL.names[st.track], group: st.group,
-    nextLesson: st.nextLesson || '', done, total: syl.length, xp, streak, week, practicedToday: prac.includes(today),
+    nextLesson: st.nextLesson || '',
+    next: (() => {
+      if (st.track === 'private') { const b = db.bookings.filter(x => x.sid === st.id && x.status === 'approved' && Date.parse(x.end) > Date.now()).sort((a, c) => a.start.localeCompare(c.start))[0]; return b ? { start: b.start, end: b.end, id: b.id, change: b.change ? { start: b.change.start, end: b.change.end } : null } : null; }
+      return st.group ? nextGroupLesson(st.group) : null;
+    })(),
+    done, total: syl.length, xp, streak, week, practicedToday: prac.includes(today),
     graduated: done >= syl.length,
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
@@ -220,6 +244,7 @@ function studentView(st) {
     canBook: st.track === 'private' ? bookBlock(st) : 'no',
     bookings: db.bookings.filter(b => b.sid === st.id && b.status !== 'cancelled' && (b.status !== 'declined' || Date.now() - Date.parse(b.at) < 14 * 864e5) && Date.parse(b.end) > Date.now() - 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(b => bookingView(b, true)),
     vapid: db.vapid.pub,
+    events: db.events.filter(e => evAt(e) > Date.now()).sort((a, b) => a.start.localeCompare(b.start)).map(e => eventView(e, st)),
     remixes: db.remixes.slice().sort((a, b) => b.at.localeCompare(a.at)).map(r => ({ id: r.id, f: r.fid, name: r.name, artist: r.artist, bpm: r.bpm, genre: r.genre, drop: r.drop, at: r.at })),
   };
 }
@@ -236,6 +261,8 @@ function adminView() {
     remixes: db.remixes.slice().sort((a, b) => b.at.localeCompare(a.at)),
     messages: db.messages.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50),
     drop: db.drops.length,
+    groupSched: db.groupSched,
+    events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers,
     bookings: db.bookings.filter(b => b.status !== 'cancelled' && Date.parse(b.end) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(bookingView),
     gcal: gcalStatus,
@@ -390,6 +417,12 @@ async function api(req, res, p, q) {
     }
     if (p === '/api/book/slots' && M === 'GET') {
       if (st.track !== 'private') return send(res, 403, { error: 'קביעת שיעורים פתוחה למסלול הפרטי' });
+      const chId = clean(q.get('change'), 12);
+      if (chId) {
+        const bk = db.bookings.find(x => x.id === chId && x.sid === st.id && x.status === 'approved' && Date.parse(x.end) > Date.now());
+        if (!bk) return send(res, 400, { error: 'השיעור לא נמצא' });
+        const r = await slotsAll(); r.days.forEach(d => d.slots = d.slots.filter(x => x !== bk.start)); return send(res, 200, r);
+      }
       if (bookBlock(st)) return send(res, 200, { days: [], gcalOk: true, blocked: bookBlock(st) });
       return send(res, 200, await slotsAll());
     }
@@ -405,6 +438,34 @@ async function api(req, res, p, q) {
       const bk = { id: id(), sid: st.id, tid: '', start: new Date(start).toISOString(), end: new Date(start + LESSON_MIN * 60e3).toISOString(), status: 'pending', note: clean(b.note, 300), at: now() };
       db.bookings.push(bk); save();
       toAdmins({ title: 'בקשה חדשה לשיעור פרטי 📅', body: `${st.name} · ${whenText(start, start + LESSON_MIN * 60e3)}`, url: '/admin#ls' });
+      return send(res, 200, studentView(st));
+    }
+    if ((m = p.match(/^\/api\/events\/(\d+)\/join$/)) && M === 'POST') {
+      const ev = db.events.find(x => x.id === m[1] && evAt(x) > Date.now());
+      if (!ev) return send(res, 404, { error: 'האירוע לא נמצא' });
+      if (ev.kind !== 'gig') return send(res, 400, { error: 'זה אירוע לידיעה בלבד' });
+      const syl = SYL[st.track] || SYL.group;
+      if ((st.done || 0) < syl.length) return send(res, 403, { error: 'הצטרפות לאירועים פתוחה לבוגרים שסיימו את הקורס בהצלחה' });
+      const b = await readJSON(req);
+      ev.requests = ev.requests || [];
+      const ex = ev.requests.find(r => r.sid === st.id);
+      if (b.cancel) { if (ex && ex.status === 'pending') ev.requests = ev.requests.filter(r => r !== ex); save(); return send(res, 200, studentView(st)); }
+      if (ex) return send(res, 400, { error: 'כבר שלחת בקשה לאירוע הזה' });
+      ev.requests.push({ sid: st.id, status: 'pending', at: now() }); save();
+      toAdmins({ title: 'בקשה להצטרף לאירוע 🎉', body: `${st.name} · ${ev.title}`, url: '/admin#ms' });
+      return send(res, 200, studentView(st));
+    }
+    if ((m = p.match(/^\/api\/book\/(\d+)\/change$/)) && M === 'POST') {
+      const bk = db.bookings.find(x => x.id === m[1] && x.sid === st.id && x.status === 'approved' && Date.parse(x.end) > Date.now());
+      if (!bk) return send(res, 400, { error: 'השיעור לא נמצא' });
+      const b = await readJSON(req);
+      if (b.cancel) { if (bk.change) { bk.change = null; save(); } return send(res, 200, studentView(st)); }
+      if (Date.parse(bk.start) - Date.now() < LEAD_H * 3600e3) return send(res, 400, { error: 'פחות מ־12 שעות לפני השיעור אפשר לשנות רק בוואטסאפ' });
+      const start = Date.parse(b.start); if (!start) return send(res, 400, { error: 'מועד לא תקין' });
+      const { days } = await slotsAll();
+      if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה כבר לא פנוי. בחר מועד אחר' });
+      bk.change = { start: new Date(start).toISOString(), end: new Date(start + LESSON_MIN * 60e3).toISOString(), at: now() }; save();
+      toAdmins({ title: 'בקשה לשינוי מועד 🔁', body: `${st.name}: ${whenText(Date.parse(bk.start), Date.parse(bk.end))} ← ${whenText(start, start + LESSON_MIN * 60e3)}`, url: '/admin#ls' });
       return send(res, 200, studentView(st));
     }
     if ((m = p.match(/^\/api\/book\/(\d+)\/cancel$/)) && M === 'POST') {
@@ -488,7 +549,11 @@ async function api(req, res, p, q) {
   if (p === '/api/admin/group' && M === 'POST') {
     const b = await readJSON(req); const g = clean(b.name, 60);
     if (g && !db.groups.includes(g)) db.groups.push(g);
-    if (b.remove) db.groups = db.groups.filter(x => x !== clean(b.remove, 60));
+    if (b.remove) { db.groups = db.groups.filter(x => x !== clean(b.remove, 60)); delete db.groupSched[clean(b.remove, 60)]; }
+    if (b.sched && b.group && db.groups.includes(clean(b.group, 60))) {
+      const okT = /^([01]\d|2[0-3]):[0-5]\d$/;
+      db.groupSched[clean(b.group, 60)] = (Array.isArray(b.sched) ? b.sched : []).filter(x => x.wd >= 0 && x.wd <= 6 && okT.test(x.start) && okT.test(x.end) && x.start < x.end).slice(0, 4).map(x => ({ wd: +x.wd, start: x.start, end: x.end }));
+    }
     save(); return send(res, 200, adminView());
   }
   if (p === '/api/admin/lesson-done' && M === 'POST') {
@@ -549,10 +614,12 @@ async function api(req, res, p, q) {
   }
   if ((m = p.match(/^\/api\/admin\/book\/(\d+)\/free$/)) && M === 'GET') {
     const bk = db.bookings.find(x => x.id === m[1]); if (!bk) return send(res, 404, { error: 'לא נמצא' });
-    const s0 = Date.parse(bk.start), e0 = Date.parse(bk.end);
+    const useCh = q.get('change') === '1' && bk.change;
+    const s0 = Date.parse(useCh ? bk.change.start : bk.start), e0 = Date.parse(useCh ? bk.change.end : bk.end);
     const { map, gcalOk } = await busyMap(s0 - 864e5, e0 + 864e5);
+    if (useCh && bk.tid && map[bk.tid]) map[bk.tid] = map[bk.tid].filter(([x, y]) => !(x === Date.parse(bk.start) && y === Date.parse(bk.end)));
     const free = freeTeachers(map, s0, e0).map(t => t.id);
-    return send(res, 200, { gcalOk, teachers: db.teachers.filter(t => t.active).map(t => ({ id: t.id, name: t.name, free: free.includes(t.id) })) });
+    return send(res, 200, { gcalOk, current: bk.tid || '', teachers: db.teachers.filter(t => t.active).map(t => ({ id: t.id, name: t.name, free: free.includes(t.id) })) });
   }
   if ((m = p.match(/^\/api\/admin\/book\/(\d+)$/)) && M === 'POST') {
     const bk = db.bookings.find(x => x.id === m[1]); if (!bk) return send(res, 404, { error: 'לא נמצא' });
@@ -572,6 +639,28 @@ async function api(req, res, p, q) {
       if (st) st.nextLesson = when;
       save();
       toStudent(bk.sid, { title: 'השיעור אושר! ✅', body: `${when} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+      return send(res, 200, { ok: true });
+    }
+    if (b.action === 'approve-change' || b.action === 'decline-change') {
+      if (bk.status !== 'approved' || !bk.change) return send(res, 400, { error: 'אין בקשת שינוי' });
+      const ns = Date.parse(bk.change.start), ne = Date.parse(bk.change.end), nwhen = whenText(ns, ne);
+      if (b.action === 'decline-change') {
+        bk.change = null; save();
+        toStudent(bk.sid, { title: 'שינוי המועד לא אושר', body: `השיעור נשאר ב${when}${b.reason ? ' · ' + clean(b.reason, 200) : ''}`, url: '/area#bk' });
+        return send(res, 200, { ok: true });
+      }
+      if (!db.teachers.some(t => t.id === b.tid)) return send(res, 400, { error: 'צריך לבחור מורה' });
+      if (GCAL.enabled()) {
+        try {
+          const ev = await GCAL.insert({ summary: `שיעור פרטי · ${st ? st.name : ''} · ${tName(b.tid)}`, description: `תלמיד: ${st ? st.name + ' ' + st.phone : ''}\nמורה: ${tName(b.tid)}\nהועבר מ: ${when}\nנקבע דרך האזור האישי של Export Music`, location: 'בן יהודה 34, מגדל העיר, ירושלים', start: { dateTime: bk.change.start, timeZone: GCAL.TZ }, end: { dateTime: bk.change.end, timeZone: GCAL.TZ } });
+          if (bk.gEventId) { try { await GCAL.remove(bk.gEventId); } catch (e) { console.error(e.message); } }
+          bk.gEventId = ev.id;
+        } catch (e) { return send(res, 502, { error: 'לא הצלחתי לעדכן את יומן גוגל: ' + e.message }); }
+      }
+      bk.start = bk.change.start; bk.end = bk.change.end; bk.tid = b.tid; bk.change = null; bk.rem24 = false; bk.rem2 = false; bk.decidedAt = now();
+      if (st) st.nextLesson = nwhen;
+      save();
+      toStudent(bk.sid, { title: 'המועד החדש אושר! 🔁', body: `${nwhen} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
       return send(res, 200, { ok: true });
     }
     if (b.action === 'decline' || b.action === 'cancel') {
@@ -597,6 +686,32 @@ async function api(req, res, p, q) {
       hours: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, ((t.hours || {})[d] || []).filter(r => okT.test(r[0]) && okT.test(r[1]) && r[0] < r[1]).slice(0, 4).map(r => [r[0], r[1]])])),
     }));
     save(); return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/event' && M === 'POST') {
+    const b = await readJSON(req);
+    const title = clean(b.title, 80), start = Date.parse(b.start);
+    if (!title || !start) return send(res, 400, { error: 'צריך שם, תאריך ושעה' });
+    const end = Date.parse(b.end) > start ? Date.parse(b.end) : start + 4 * 3600e3;
+    const ev = { id: id(), kind: b.kind === 'info' ? 'info' : 'gig', title, start: new Date(start).toISOString(), end: new Date(end).toISOString(), place: clean(b.place, 100), desc: clean(b.desc, 800), need: Math.max(0, Math.min(50, +b.need || 0)), requests: [], at: now() };
+    db.events.push(ev); save();
+    if (b.notify !== false) {
+      const L = GCAL.local(start);
+      notify(x => x.role === 'st', { title: ev.kind === 'gig' ? `אירוע חדש: ${title} 🎉` : `${title} 🎉`, body: `${whenText(start, end)}${ev.place ? ' · ' + ev.place : ''}`, url: '/area#home' });
+    }
+    return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/event\/(\d+)$/)) && M === 'DELETE') {
+    db.events = db.events.filter(x => x.id !== m[1]); save(); return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/event\/(\d+)\/req$/)) && M === 'POST') {
+    const ev = db.events.find(x => x.id === m[1]); if (!ev) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req); const r = (ev.requests || []).find(x => x.sid === String(b.sid));
+    if (!r) return send(res, 404, { error: 'לא נמצא' });
+    r.status = b.action === 'approve' ? 'approved' : 'declined'; r.decidedAt = now(); save();
+    toStudent(r.sid, r.status === 'approved'
+      ? { title: 'אתה בפנים! 🎧🔥', body: `אושרת לאירוע ${ev.title} · ${whenText(Date.parse(ev.start), Date.parse(ev.end))}`, url: '/area#home' }
+      : { title: 'עדכון לגבי האירוע', body: `הפעם לא נמצא מקום ב${ev.title}. יהיו עוד!`, url: '/area#home' });
+    return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/gcal-check' && M === 'POST') { await refreshGcal(); return send(res, 200, gcalStatus); }
   if (p === '/api/admin/push-test' && M === 'POST') { await toAdmins({ title: 'בדיקת התראה 🔔', body: 'אם אתה רואה את זה, ההתראות עובדות', url: '/admin' }); return send(res, 200, { ok: true }); }
