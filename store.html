@@ -108,7 +108,9 @@ try{cart=JSON.parse(localStorage.getItem('em-cart'))||{}}catch(e){}
 const saveCart=()=>{try{localStorage.setItem('em-cart',JSON.stringify(cart))}catch(e){}};
 const bg=u=>u?`background-image:url('${encodeURI(u)}')`:'';
 
-async function load(){try{const r=await fetch('/api/store');const j=await r.json();P=j.products||[];
+async function load(){try{const r=await fetch('/api/store',{credentials:'same-origin'});const j=await r.json();P=j.products||[];
+ if(!j.open&&!j.preview){document.querySelector('main').innerHTML=`<section class="hero" style="text-align:center;padding-top:80px"><div class="k en">EXPORT MUSIC · STORE</div><h1>בקרוב</h1><p style="margin:10px auto 0">החנות של Export Music בדרך: קונטרולרים, אוזניות וכל הציוד שצריך כדי להתחיל לתקלט. בינתיים אפשר לשאול אותנו על ציוד בוואטסאפ.</p><a class="btn" style="max-width:320px;margin:24px auto 0" href="https://wa.me/972555645448?text=${encodeURIComponent('היי, אני מתעניין בציוד DJ')}" target="_blank" rel="noopener">💬 שאלה על ציוד</a><a class="btn ghost" style="max-width:320px;margin:10px auto 0" href="/">חזרה לאתר</a></section>`;return}
+ if(j.preview){const b=document.createElement('div');b.style.cssText='background:#ffd27a;color:#000;text-align:center;font-weight:700;padding:8px;font-size:14px';b.textContent='👀 תצוגה למנהל: החנות סגורה ללקוחות';document.body.prepend(b)}
  Object.keys(cart).forEach(k=>{if(!P.some(p=>p.id===k&&p.stock))delete cart[k]});render()}catch(e){$('grid').innerHTML='<div class="emp" style="grid-column:1/-1">לא הצלחנו לטעון את החנות. נסו לרענן.</div>'}}
 function render(){const cats=['הכול',...new Set(P.map(p=>p.cat).filter(Boolean))];
  $('cats').innerHTML=cats.map(c=>`<button class="${c===cat?'on':''}">${esc(c)}</button>`).join('');

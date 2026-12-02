@@ -165,6 +165,7 @@ if (!db.products) db.products = [
   { id: 'p3', name: 'כבלים (כל הסוגים)', cat: 'כבלים ואביזרים', price: 30, desc: 'RCA, ‏3.5 מ״מ, USB, XLR ו־Jack. כתבו בהערה איזה כבל צריך, ונכין לכם אותו.', img: '/store-cables.png', active: true, stock: true },
 ];
 db.orders = db.orders || [];
+if (db.storeOpen === undefined) db.storeOpen = false;
 const productView = p => ({ id: p.id, name: p.name, cat: p.cat || '', price: p.price, desc: p.desc || '', img: p.img ? (p.img.startsWith('/') ? p.img : '/api/img/' + p.img) : '', active: p.active !== false, stock: p.stock !== false });
 const orderTries = {};
 
@@ -289,6 +290,7 @@ function adminView() {
     drop: db.drops.length,
     groupSched: db.groupSched,
     products: db.products.map(productView),
+    storeOpen: !!db.storeOpen,
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
@@ -398,13 +400,18 @@ async function api(req, res, p, q) {
     return send(res, 200, { ok: true });
   }
 
-  if (p === '/api/store' && M === 'GET') return send(res, 200, { products: db.products.filter(x => x.active !== false).map(productView) });
+  if (p === '/api/store' && M === 'GET') {
+    const S0 = session(req), adm = S0 && S0.role === 'admin';
+    if (!db.storeOpen && !adm) return send(res, 200, { open: false, products: [] });
+    return send(res, 200, { open: db.storeOpen, preview: !db.storeOpen && adm, products: db.products.filter(x => x.active !== false).map(productView) });
+  }
   if (p.startsWith('/api/img/') && M === 'GET') {
     const fid = path.basename(p.slice(9));
     if (!db.products.some(x => x.img === fid)) return notFound(res);
     return serveFile(req, res, fid, null);
   }
   if (p === '/api/store/order' && M === 'POST') {
+    { const S0 = session(req); if (!db.storeOpen && !(S0 && S0.role === 'admin')) return send(res, 403, { error: 'החנות עדיין סגורה' }); }
     const t = orderTries[ip] = (orderTries[ip] || []).filter(x => Date.now() - x < 3600e3);
     if (t.length >= 6) return send(res, 429, { error: 'יותר מדי הזמנות. נסו שוב מאוחר יותר או כתבו לנו בוואטסאפ' });
     const b = await readJSON(req);
@@ -827,6 +834,7 @@ async function api(req, res, p, q) {
     for (const k in db.sessions) if (db.sessions[k].role === 'teacher' && db.sessions[k].sid === tc.id) delete db.sessions[k];
     save(); return send(res, 200, { ok: true, code, phone: ph });
   }
+  if (p === '/api/admin/store-open' && M === 'POST') { const b = await readJSON(req); db.storeOpen = !!b.open; save(); return send(res, 200, { ok: true, open: db.storeOpen }); }
   if (p === '/api/admin/product' && M === 'POST') {
     const b = await readJSON(req);
     const pr = b.id ? db.products.find(x => x.id === String(b.id)) : null;

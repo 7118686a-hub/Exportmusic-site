@@ -234,6 +234,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view" id="v-sh"><div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:end;margin-top:18px"><h2 style="font-size:46px">חנות</h2><a class="btn ghost sm" href="/store" target="_blank" rel="noopener">לצפייה בחנות ↗</a></div>
+    <div class="card" id="sopen"></div>
     <div class="flt" id="of"></div>
     <div id="ordl"></div>
     <div style="display:flex;justify-content:space-between;align-items:end;margin-top:24px"><h2 style="font-size:38px">מוצרים</h2><button class="btn sm" id="padd">➕ מוצר חדש</button></div>
@@ -464,7 +465,10 @@ $('esv2').onclick=async()=>{const d=$('ed2').value;if(!$('et2').value.trim()||!d
 
 /* ----- store ----- */
 const OST={new:'🆕 חדשה',paid:'💳 שולם',ready:'📦 מוכן לאיסוף/משלוח',done:'✓ הושלם',cancelled:'✗ בוטל'};let oflt='פתוחות';
-function renderShop(){const O=A.orders||[],open=O.filter(o=>!['done','cancelled'].includes(o.status));
+function renderShop(){
+ $('sopen').innerHTML=A.storeOpen?'<div class="ntf"><span class="e" style="font-size:30px">🟢</span><div style="flex:1"><b>החנות פתוחה ללקוחות</b><div class="muted" style="font-size:13px">כל מי שנכנס לאתר יכול להזמין</div></div></div><button class="btn ghost" style="margin-top:10px" id="stog">סגירת החנות</button>':'<div class="ntf"><span class="e" style="font-size:30px">🔒</span><div style="flex:1"><b>החנות סגורה</b><div class="muted" style="font-size:13px">לקוחות רואים "בקרוב". אתה רואה את החנות המלאה דרך "לצפייה בחנות" ויכול לבדוק הזמנה</div></div></div><button class="btn" style="margin-top:10px" id="stog">🚀 פתיחת החנות ללקוחות</button>';
+ $('stog').onclick=async()=>{const b=$('stog');if(!A.storeOpen&&!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחיצה נוספת תפתח את החנות לכולם';return}try{const r=await post('/api/admin/store-open',{open:!A.storeOpen});A.storeOpen=r.open;renderShop();toast(r.open?'🚀 החנות פתוחה':'🔒 החנות נסגרה')}catch(e){toast(e.message)}};
+ const O=A.orders||[],open=O.filter(o=>!['done','cancelled'].includes(o.status));
  const nb=document.querySelector('.nav button[data-v=sh]');const nn=O.filter(o=>o.status==='new').length;if(nb){let x=nb.querySelector('.nb');if(nn){if(!x){x=document.createElement('span');x.className='nb';nb.appendChild(x)}x.textContent=nn}else if(x)x.remove()}
  $('of').innerHTML=['פתוחות','הכול'].map(g=>`<button class="${g===oflt?'on':''}">${g}${g==='פתוחות'&&open.length?' ('+open.length+')':''}</button>`).join('');
  $('of').querySelectorAll('button').forEach(b=>b.onclick=()=>{oflt=b.textContent.replace(/ \(.*/,'');renderShop()});
