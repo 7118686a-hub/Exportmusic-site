@@ -566,7 +566,7 @@ async function boot(){D=await call('/api/me');setTimeout(()=>{const g=$('glos');
 function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['gm','🎯','משחק'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmHub,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
+function go(v){if(!$('v-'+v))v='home';if(v!=='gm')livePing(v);if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmHub,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -1030,7 +1030,7 @@ $('gmpr').onclick=()=>gmOpen(!GM.practice);
 
 /* ----- אזור המשחקים: לשוניות ----- */
 GM.tab='bpm';
-function gmHub(){document.querySelectorAll('#gtabs [data-gt]').forEach(b=>b.classList.toggle('on',b.dataset.gt===GM.tab));
+function gmHub(){livePing('gm:'+GM.tab);document.querySelectorAll('#gtabs [data-gt]').forEach(b=>b.classList.toggle('on',b.dataset.gt===GM.tab));
  ['bpm','beat','key'].forEach(t=>$('gp-'+t).style.display=t===GM.tab?'':'none');gmStop();
  if(GM.tab==='bpm')gmOpen();else if(GM.tab==='beat')beatOpen();else keyOpen()}
 document.querySelectorAll('#gtabs [data-gt]').forEach(b=>b.onclick=()=>{GM.tab=b.dataset.gt;gmHub()});
@@ -1119,6 +1119,12 @@ async function kAnswer(i){if(KG.done||KG.busy)return;KG.busy=true;const R=KG.r;l
  if(D.game)kDotsFromD()}
 function kDotsFromD(){if(!KG.practice&&D.game&&D.game.key)kDots(D.game.key)}
 $('kpr').onclick=()=>keyOpen(!KG.practice);
+
+/* ----- לייב: דיווח למנהל מי מחובר ובאיזה מסך ----- */
+let LV_V='home';
+function livePing(v){if(v)LV_V=v;if(!D)return;fetch('/api/ping',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:LV_V})}).catch(()=>{})}
+setInterval(()=>{if(!document.hidden&&D&&$('app').style.display!=='none')livePing()},25000);
+document.addEventListener('visibilitychange',()=>{if(!D)return;if(document.hidden){try{navigator.sendBeacon('/api/ping',new Blob([JSON.stringify({off:1})],{type:'application/json'}))}catch(e){}}else livePing()});
 }
 </script>
 </body>

@@ -403,6 +403,7 @@ function adminView() {
     refDiscount: db.refDiscount,
     refCodes: Object.fromEntries(db.students.map(x => [x.id, refCodeOf(x)])),
     lbNow: leaderboard(0), lbPrev: leaderboard(-1), prizeRotation: db.prizeRotation, prizeNow: prizeFor(0).name, winner: (() => { const w = closeMonth(); return w && w.sid ? Object.assign({}, w, { name: (findSt(w.sid) || {}).name || '' }) : null; })(),
+    onlineNow: Object.entries(LIVE).filter(([sid, L]) => Date.now() - L.at < ONLINE_MS && findSt(sid)).length,
     avatars: Object.fromEntries(db.students.filter(x => x.avatar).map(x => [x.id, avatarUrl(x)])),
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
@@ -416,6 +417,19 @@ function adminView() {
     lessonTitlesBySyl: { group: SYL.group.map(l => l.t), private: SYL.private.map(l => l.t) },
     forgot: db.students.filter(s => s.forgot).map(s => ({ id: s.id, at: s.forgot })),
   };
+}
+// לייב ופעולות של תלמידים
+const LIVE = {}; // sid -> { since, at, v }
+const ONLINE_MS = 75e3;
+db.activity = db.activity || [];
+function act(sid, txt, kind) { db.activity.push({ id: id(), sid, at: now(), t: clean(txt, 160), k: kind || 'a' }); if (db.activity.length > 4000) db.activity.splice(0, db.activity.length - 3500); save(); }
+function touch(sid, v) { const t = Date.now(), L = LIVE[sid]; if (!L || t - L.at > ONLINE_MS) LIVE[sid] = { since: t, at: t, v: v || (L && L.v) || '' }; else { L.at = t; if (v) L.v = v; } }
+const VIEWN = { home: 'מסך הבית', ls: 'שיעורים', ch: 'צ׳אט כיתה', bk: 'קביעת שיעור', rx: 'רמיקסים', mx: 'מיקסים', me: 'פרופיל', gm: 'משחקים', 'gm:bpm': 'משחק כמה BPM?', 'gm:beat': 'משחק הרכב ביט', 'gm:key': 'משחק סולמות', agr: 'הסכם לימודים' };
+function liveView() {
+  const t = Date.now(), name = sid => (findSt(sid) || {}).name || '';
+  const online = Object.entries(LIVE).filter(([sid, L]) => t - L.at < ONLINE_MS && findSt(sid)).map(([sid, L]) => { const st = findSt(sid), last = [...db.activity].reverse().find(a => a.sid === sid && a.k === 'a'); return { sid, name: st.name, avatar: avatarUrl(st), v: VIEWN[L.v] || L.v || '', since: new Date(L.since).toISOString(), last: last ? { t: last.t, at: last.at } : null }; }).sort((a, b) => a.since.localeCompare(b.since));
+  const today = GCAL.local(t).date, todaySet = new Set(db.activity.filter(a => GCAL.local(Date.parse(a.at)).date === today).map(a => a.sid));
+  return { online, todayCount: todaySet.size, feed: db.activity.slice(-200).reverse().map(a => Object.assign({}, a, { name: name(a.sid) })) };
 }
 function findSt(sid) { return db.students.find(s => s.id === String(sid)); }
 const clean = (v, n = 500) => String(v == null ? '' : v).trim().slice(0, n);
@@ -486,7 +500,7 @@ async function api(req, res, p, q) {
     const ph = normPhone(b.phone);
     const st = db.students.find(s => s.phone === ph && s.active !== false);
     if (!st || hash(clean(b.code, 10), st.salt) !== st.codeHash) { addTry(ip); return send(res, 401, { error: 'הטלפון או הקוד לא נכונים' }); }
-    st.lastLogin = now(); save();
+    st.lastLogin = now(); act(st.id, '🔑 התחברות לאזור האישי'); touch(st.id, 'home');
     return send(res, 200, { ok: true, role: 'st' }, startSession(res, 'st', st.id));
   }
   if (p === '/api/teacher/login' && M === 'POST') {
@@ -618,6 +632,36 @@ async function api(req, res, p, q) {
   /* --- תלמיד --- */
   if (S.role === 'st') {
     const st = S.st;
+    touch(st.id);
+    if (p === '/api/ping' && M === 'POST') {
+      const b = await readJSON(req), v = clean(b.v, 20);
+      if (b.off) { delete LIVE[st.id]; return send(res, 200, { ok: true }); }
+      const L = LIVE[st.id], prev = L && L.v; touch(st.id, v);
+      if (v && v !== prev && VIEWN[v]) act(st.id, '👀 ' + VIEWN[v], 'v');
+      return send(res, 200, { ok: true });
+    }
+    {
+      let lbl = null;
+      if (M === 'POST') {
+        if (p === '/api/practice') lbl = '🎚️ סימון "התאמנתי היום"';
+        else if (p === '/api/homework') lbl = '📹 העלאת סרטון שיעורי בית';
+        else if (p === '/api/mix') lbl = '🎧 העלאת מיקס';
+        else if (p === '/api/chat') lbl = '💬 הודעה בצ׳אט הכיתה';
+        else if (p === '/api/book') lbl = '📅 בקשה לשיעור פרטי';
+        else if (/^\/api\/book\/\d+\/change$/.test(p)) lbl = '📅 בקשה לשנות שיעור';
+        else if (/^\/api\/book\/\d+\/cancel$/.test(p)) lbl = '❌ ביטול שיעור';
+        else if (/^\/api\/book\/\d+\/reply$/.test(p)) lbl = '💬 תשובה על בקשת שיעור';
+        else if (p === '/api/claim') { const ty = new URL(req.url, 'http://x').searchParams.get('type'); lbl = '⭐ שליחה לאישור נקודות: ' + ({ story: 'סטורי', review: 'ביקורת בגוגל', referral: 'חבר שנרשם' }[ty] || ''); }
+        else if (p === '/api/reward') lbl = '🎁 בקשת פרס';
+        else if (p === '/api/avatar') lbl = '📷 תמונת פרופיל חדשה';
+        else if (/^\/api\/agreement\/\d+\/sign$/.test(p)) lbl = '✍️ חתימה על הסכם הלימודים';
+        else if (p === '/api/intro') lbl = '📖 התקדמות בהקדמה לקורס';
+        else if (p === '/api/quiz') lbl = '❓ תשובה בחידון של שיעור';
+        else if (/^\/api\/events\/\d+/.test(p)) lbl = '🎤 בקשה להצטרף לאירוע';
+        else if (p === '/api/lb-hide') lbl = '🙈 שינוי הסתרת שם בטבלה';
+      }
+      if (lbl) res.on('finish', () => { if (res.statusCode < 300) act(st.id, lbl); });
+    }
     if (p === '/api/me' && M === 'GET') return send(res, 200, studentView(st));
     if ((m = p.match(/^\/api\/agreement\/(\d+)\/sign$/)) && M === 'POST') {
       const a = db.agreements.find(x => x.id === m[1] && x.sid === st.id);
@@ -686,6 +730,7 @@ async function api(req, res, p, q) {
         st.gkey = st.gkey || {}; if (st.gkey[r.id]) return send(res, 400, { error: 'כבר ענית על הסבב הזה' });
         const ks = keyState(st); if (ks.todayPts >= ks.dayMax) return send(res, 400, { error: 'הגעת למקסימום הנקודות להיום מהמשחק' });
         st.gkey[r.id] = { ok, pts: ok ? PTS.key : 0, at: now() }; save();
+        act(st.id, `🎹 סולמות: ${ok ? '✓ נכון' : '✗ טעות'} (סבב ${r.id})${ok ? ' +' + PTS.key : ''}`);
       }
       return send(res, 200, { ok, good: r.good, why: r.why, me: pr ? undefined : studentView(st) });
     }
@@ -696,6 +741,7 @@ async function api(req, res, p, q) {
       if (!ms.rules.every(x => GAME.ruleOk(pat, x))) return send(res, 400, { error: 'הביט עוד לא עומד בכל הכללים' });
       st.gbeat = st.gbeat || {}; let pts = 0;
       if (!st.gbeat[ms.id]) { pts = ms.pts; st.gbeat[ms.id] = { pts, at: now(), pat }; save(); }
+      act(st.id, `🥁 הרכב ביט: השלמת המשימה "${ms.name}"${pts ? ' +' + pts : ''}`);
       return send(res, 200, { ok: true, pts, me: studentView(st) });
     }
     if (p === '/api/game/answer' && M === 'POST') {
@@ -705,6 +751,7 @@ async function api(req, res, p, q) {
       const gs = gameState(st); if (gs.todayPts >= gs.dayMax) return send(res, 400, { error: 'הגעת למקסימום הנקודות להיום מהמשחק' });
       const ok = Math.round(+b.bpm) === tr.bpm, manual = !!b.manual, pts = ok ? Math.min(manual ? PTS.gameManual : PTS.game, gs.dayMax - gs.todayPts) : 0;
       st.game[tr.id] = { ok, pts, manual, at: now() }; save();
+      act(st.id, `🎯 כמה BPM? ${ok ? '✓ נכון' : '✗ טעות'} (${manual ? 'הקליד/ה' : 'בחר/ה'} ${Math.round(+b.bpm)}, התשובה ${tr.bpm})${pts ? ' +' + pts : ''}`);
       return send(res, 200, { ok, pts, bpm: tr.bpm, styleName: GAME.STYLES[tr.style].name, me: studentView(st) });
     }
     if (p === '/api/lb-hide' && M === 'POST') { const b = await readJSON(req); st.lbHide = !!b.hide; save(); return send(res, 200, studentView(st)); }
@@ -844,6 +891,11 @@ async function api(req, res, p, q) {
   }
 
   /* --- מנהל --- */
+  if (p === '/api/admin/live' && M === 'GET') {
+    const sid = new URL(req.url, 'http://x').searchParams.get('sid');
+    if (sid) return send(res, 200, { feed: db.activity.filter(a => a.sid === String(sid)).slice(-300).reverse(), online: !!(LIVE[sid] && Date.now() - LIVE[sid].at < ONLINE_MS) });
+    return send(res, 200, liveView());
+  }
   if (p === '/api/admin/state' && M === 'GET') {
     return send(res, 200, adminView());
   }
@@ -891,7 +943,7 @@ async function api(req, res, p, q) {
     const take = (arr, key) => { const out = []; for (const x of (db[key] || [])) { if (x.sid === sid) { if (x.fid) files.push(x.fid); if (x.sigFid) files.push(x.sigFid); out.push(x); } } db[key] = (db[key] || []).filter(x => x.sid !== sid); return out; };
     const bks = take(0, 'bookings');
     for (const bk of bks) if (bk.gEventId) { try { await GCAL.remove(bk.gEventId); } catch (e) { console.error(e.message); } }
-    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs'].forEach(k => take(0, k));
+    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs', 'activity'].forEach(k => take(0, k)); delete LIVE[sid];
     if (st.avatar) files.push(st.avatar);
     for (const t in db.sessions) if (db.sessions[t].sid === sid && db.sessions[t].role === 'st') delete db.sessions[t];
     db.students.forEach(x => { if (x.referredBy === sid) delete x.referredBy; });

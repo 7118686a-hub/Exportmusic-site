@@ -169,6 +169,16 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .od .h{display:flex;justify-content:space-between;gap:8px}
 .ost{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ost button{padding:6px 12px;border-radius:99px;background:var(--c2);border:1px solid #333;font-size:13px}.ost button.on{background:#fff;color:#000;font-weight:700}
 .climg{width:100%;max-height:360px;object-fit:contain;background:#000;border-radius:12px;margin-top:8px;display:block}
+.lvb{display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;border-color:#1d5c37;background:linear-gradient(135deg,#0f2a1a,#151515)}
+.lvb .n{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;color:#2ecc71}
+.lvdot{width:12px;height:12px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:lvp 1.6s infinite;flex:none}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 12px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.lvo{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #222;width:100%;text-align:right}
+.lvo:last-child{border:0}.lvo .x{flex:1;min-width:0}.lvo .x b{display:block}.lvo .x small{color:#9a9a9a;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lva{width:44px;height:44px;border-radius:50%;background:#2a2a2a center/cover;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;position:relative}
+.lva i{position:absolute;bottom:0;left:0;width:12px;height:12px;border-radius:50%;background:#2ecc71;border:2px solid #151515}
+.lvf{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #1d1d1d;font-size:14px}.lvf .tm{color:#777;font-size:12px;flex:none;width:44px;direction:ltr;text-align:left;padding-top:2px}
+.lvf.v{opacity:.55;font-size:13px}.lvf b{color:#fff}
 </style>
 </head>
 <body>
@@ -188,6 +198,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view on" id="v-st"><div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:end;margin-top:18px"><h2 style="font-size:46px">תלמידים</h2><button class="btn sm" id="add">➕ תלמיד חדש</button></div>
+    <button class="card lvb" id="lvb" onclick="go('lv')"></button>
     <div id="fgt"></div>
     <input id="q" placeholder="חיפוש לפי שם או טלפון" style="margin-top:12px">
     <div class="flt" id="gf"></div>
@@ -198,6 +209,17 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div style="height:10px"></div>
   </div></section>
 
+  <section class="view" id="v-lv"><div class="wrap">
+    <button class="muted" style="margin-top:16px;font-size:15px" onclick="go('st')">→ חזרה לתלמידים</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="lvdot"></span><h2 style="font-size:46px">לייב</h2></div>
+    <div class="muted" id="lvs">מתעדכן אוטומטית כל כמה שניות</div>
+    <div class="card"><div class="lab">מחוברים עכשיו</div><div id="lvon"></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="lab">פעולות אחרונות</div>
+      <label class="muted" style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="lvvw" style="width:18px;height:18px;accent-color:#E10600">גם מעבר בין מסכים</label></div>
+      <select id="lvsel" style="width:100%;margin-top:10px"></select>
+      <div id="lvfeed" style="margin-top:6px"></div></div>
+    <div style="height:10px"></div>
+  </div></section>
   <section class="view" id="v-ls"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">יומן ושיעורים</h2>
     <div class="card" id="sysc"></div>
@@ -326,11 +348,11 @@ function showLogin(){$('app').style.display='none';$('login').style.display='fle
 $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{await post('/api/admin/login',{code:$('cd').value});$('cd').value='';await boot()}catch(x){$('lerr').textContent=x.message}};
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 async function load(){A=await call('/api/admin/state')}
-async function boot(){await load();$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'st')}
+async function boot(){await load();$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'st');call('/api/admin/live').then(r=>lvBar(r.online.length,r.todayCount)).catch(()=>{})}
 function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יומן'],['lf','📁','קבצים'],['mx','📝','בדיקה'],['rx','🔥','רמיקסים'],['ms','📣','הודעות'],['sh','🛒','חנות']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
+function go(v){if(!$('v-'+v))v='st';if(v==='lv')setTimeout(liveLoad,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
 function render(){renderSt();renderBiz();renderCal();renderLs();renderLf();renderHw();renderClaims();renderLbAdm();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
 
 /* ----- students ----- */
@@ -390,6 +412,7 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
  <div class="card"><div class="lab en">INVOICES</div>
   <label class="up" style="padding:14px;margin-top:8px"><input type="file" accept="application/pdf" hidden id="ivf"><b>🧾 העלאת חשבונית PDF</b><div class="muted" style="font-size:13px">מתוכנת החשבוניות שלך</div></label><div class="prog" id="iprog"><i></i></div>
   ${inv.map(v=>`<div class="inv"><a href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener"><b>${esc(v.name)}</b> <small class="muted">${dt(v.at)}</small></a><button class="del" data-v="${v.id}">מחיקה</button></div>`).join('')}</div>
+ <div class="card"><div class="lab en">ACTIVITY · פעילות אחרונה</div><div id="sact" class="muted" style="font-size:14px">טוען…</div></div>
  <div class="card"><div class="lab en">ACCESS</div>
   <button class="btn ghost" id="rc">🔑 קוד חדש ושליחה בוואטסאפ</button><div id="rcr"></div>
   <button class="btn ghost" style="margin-top:10px" id="act">${s.active?'⛔ השבתת גישה':'✅ החזרת גישה'}</button>
@@ -400,7 +423,7 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
    <div class="muted" style="font-size:13px;margin-bottom:6px">לאישור, הקלד את השם המלא: <b>${esc(s.name)}</b></div>
    <input type="text" id="sdeln" autocomplete="off" style="width:100%">
    <button class="btn" style="margin-top:10px;background:#E10600" id="sdelok">מחק לצמיתות</button></div></div>`);
- renderAgrSt(s);
+ renderAgrSt(s);loadStAct(s.id);
  $('bsv').onclick=async()=>{try{await post('/api/admin/student/'+id+'/bonus',{pts:+$('bpt').value,reason:$('bre').value});await load();openSt(id);toast('✓ הנקודות נוספו')}catch(e){toast(e.message)}};
  $('nsv').onclick=async()=>{try{await post('/api/admin/note',{sid:id,text:$('nt').value,internal:$('ni').checked});await load();renderSt();openSt(id);toast($('ni')&&'✓ ההערה נשמרה')}catch(e){toast(e.message)}};
  document.querySelectorAll('#shi [data-n]').forEach(b=>b.onclick=async()=>{await del('/api/admin/note/'+b.dataset.n);await load();openSt(id)});
@@ -689,6 +712,28 @@ $('msb').onclick=async()=>{try{await post('/api/admin/message',{text:$('mtx').va
 
 boot().catch(()=>showLogin());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
+
+/* ----- לייב ----- */
+const LV={feed:[],timer:null};
+const tm=iso=>new Date(iso).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const ago=iso=>{const m=Math.floor((Date.now()-Date.parse(iso))/60000);return m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.floor(m/60)} שע׳`:dt(iso)};
+const dayLbl=iso=>{const d=new Date(iso),t=new Date();const k=x=>x.toDateString();if(k(d)===k(t))return 'היום';const y=new Date(t-864e5);if(k(d)===k(y))return 'אתמול';return d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'})};
+function feedHtml(F,showName){let last='';return F.map(a=>{const dl=dayLbl(a.at),h=dl!==last?`<div class="lab" style="margin-top:12px">${dl}</div>`:'';last=dl;return h+`<div class="lvf ${a.k==='v'?'v':''}"><span class="tm">${tm(a.at)}</span><span>${showName?`<b>${esc(a.name)}</b> · `:''}${esc(a.t)}</span></div>`}).join('')}
+function lvBar(n,today){$('lvb').innerHTML=`<span class="lvdot" style="${n?'':'background:#555;animation:none'}"></span><span class="n">${n}</span><span style="flex:1"><b>${n===1?'מחובר/ת עכשיו':'מחוברים עכשיו'}</b><small class="muted" style="display:block">${today!=null?today+' תלמידים היו פעילים היום · ':''}לחיצה לצפייה בלייב</small></span><span class="muted">‹</span>`}
+async function liveLoad(){let r;try{r=await call('/api/admin/live')}catch(e){return}LV.feed=r.feed;lvBar(r.online.length,r.todayCount);
+ $('lvs').textContent=`${r.online.length} מחוברים · ${r.todayCount} פעילים היום · עודכן ${tm(new Date().toISOString())}`;
+ $('lvon').innerHTML=r.online.map(o=>`<button class="lvo" data-s="${o.sid}"><span class="lva" style="${o.avatar?`background-image:url('${o.avatar}')`:''}">${o.avatar?'':esc(o.name[0]||'?')}<i></i></span><span class="x"><b>${esc(o.name)}</b><small>📍 ${esc(o.v||'באפליקציה')} · מחובר/ת ${ago(o.since).replace('לפני ','כבר ')}</small>${o.last?`<small>${esc(o.last.t)} · ${ago(o.last.at)}</small>`:''}</span><span class="muted">‹</span></button>`).join('')||'<div class="muted" style="padding:8px 0">אף אחד לא מחובר כרגע</div>';
+ $('lvon').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
+ const sel=$('lvsel'),cur=sel.value;sel.innerHTML='<option value="">כל התלמידים</option>'+A.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');sel.value=cur;lvFeed()}
+async function lvFeed(){const sid=$('lvsel').value,vw=$('lvvw').checked;let F=LV.feed;
+ if(sid){try{F=(await call('/api/admin/live?sid='+sid)).feed.map(a=>Object.assign(a,{name:stName(sid)}))}catch(e){F=[]}}
+ F=F.filter(a=>vw||a.k!=='v');$('lvfeed').innerHTML=feedHtml(F.slice(0,150),!sid)||'<div class="muted" style="padding:8px 0">אין פעולות עדיין</div>'}
+$('lvsel').onchange=lvFeed;$('lvvw').onchange=lvFeed;
+async function loadStAct(sid){try{const r=await call('/api/admin/live?sid='+sid);const F=r.feed.filter(a=>a.k!=='v').slice(0,25);const e=$('sact');if(!e)return;
+ e.innerHTML=(r.online?'<div style="color:#2ecc71;font-weight:700;margin-bottom:6px">🟢 מחובר/ת עכשיו</div>':'')+(feedHtml(F,false)||'אין פעולות עדיין')+(r.feed.length?`<button class="btn ghost sm" style="margin-top:10px" id="sactall">כל הפעילות בלייב ←</button>`:'');
+ const b=$('sactall');if(b)b.onclick=()=>{closeSh();$('lvsel').value=sid;go('lv')}}catch(e){}}
+lvBar(A?A.onlineNow||0:0,null);
+setInterval(()=>{if(document.hidden||!A)return;if($('v-lv').classList.contains('on'))liveLoad();else if($('v-st').classList.contains('on'))call('/api/admin/live').then(r=>lvBar(r.online.length,r.todayCount)).catch(()=>{})},8000);
 }
 </script>
 </body>
