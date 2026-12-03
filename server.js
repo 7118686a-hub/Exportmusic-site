@@ -18,6 +18,7 @@ fs.mkdirSync(FILES, { recursive: true });
 const SYL = require('./syllabus.js');
 const PUSH = require('./push.js');
 const GCAL = require('./gcal.js');
+const GAME = require('./game.js');
 const AGR = require('./agreement.js');
 
 /* ---------- db ---------- */
@@ -173,7 +174,7 @@ db.agreements = db.agreements || [];
 /* ---------- נקודות ופרסים ---------- */
 db.claims = db.claims || [];   // {id,sid,type:'story'|'review'|'referral',fid,text,status,at}
 db.rewardClaims = db.rewardClaims || []; // {id,sid,tier,status:'requested'|'given',at}
-const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20 };
+const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20, game: 1, gameDayMax: 5 };
 const REWARDS = [{ tier: 80, name: 'סטנד למחשב', icon: '💻' }, { tier: 100, name: 'ערכת די־ג׳יי', icon: '🎛️' }];
 function pointsOf(st, from, to) {
   const inR = ms => (from == null || ms >= from) && (to == null || ms < to);
@@ -187,8 +188,16 @@ function pointsOf(st, from, to) {
   const review = ok.some(c => c.type === 'review') ? PTS.review : 0;
   const referral = ok.filter(c => c.type === 'referral').length * PTS.referral;
   const bonus = (st.bonus || []).filter(b => inR(Date.parse(b.at))).reduce((a, b) => a + b.pts, 0);
-  return { total: practice + homework + story + review + referral + bonus, practice, homework, story, review, referral, bonus };
+  const game = Object.values(st.game || {}).filter(g => g.ok && g.pts && inR(Date.parse(g.at))).length * PTS.game;
+  return { total: practice + homework + story + review + referral + bonus + game, practice, homework, story, review, referral, bonus, game };
 }
+// משחק BPM
+function gameState(st) {
+  const g = st.game || {}, today = GCAL.local(Date.now()).date, L = Object.values(g);
+  const todayPts = L.filter(x => x.ok && x.pts && GCAL.local(Date.parse(x.at)).date === today).length;
+  return { total: GAME.TRACKS.length, ok: L.filter(x => x.ok).length, miss: L.filter(x => !x.ok).length, todayPts, dayMax: PTS.gameDayMax, map: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.ok ? 1 : 0])) };
+}
+const gameTrack = (tr, st) => ({ id: tr.id, bpm: tr.bpm, style: tr.style, seed: tr.seed, opts: GAME.options(tr, +st.id || 1) });
 // אלופי החודש: נקודות שנצברו בחודש הנוכחי (שעון ישראל)
 function monthRange(offset) {
   const L = GCAL.local(Date.now()); let [y, m] = L.date.split('-').map(Number); m += offset; while (m < 1) { m += 12; y--; }
@@ -202,6 +211,30 @@ function leaderboard(offset) {
   return { label: r.label, rows };
 }
 const shortName = n => { const p = String(n || '').trim().split(/\s+/); return p[0] + (p[1] ? ' ' + p[1][0] + '׳' : ''); };
+// פרס אלוף החודש (מתחלף כל חודש) וזוכים
+db.prizeRotation = db.prizeRotation || [{ name: '10 נקודות בונוס', pts: 10 }, { name: 'כבל במתנה 🎁', pts: 0 }];
+if (!db.migNoStudio) { db.prizeRotation = db.prizeRotation.filter(x => !/שעת סטודיו/.test(x.name)); db.migNoStudio = true; }
+db.winners = db.winners || {};
+function prizeFor(offset) { const r = monthRange(offset || 0); const [mm, yy] = r.label.split('/').map(Number); const L = db.prizeRotation.length ? db.prizeRotation : [{ name: 'פרס מפתיע', pts: 0 }]; return L[(yy * 12 + mm) % L.length]; }
+function closeMonth() {
+  const r = monthRange(-1); if (db.winners[r.label]) return db.winners[r.label];
+  const top = leaderboard(-1).rows[0];
+  const prize = prizeFor(-1);
+  const w = { label: r.label, sid: top ? top.sid : '', pts: top ? top.pts : 0, prize: prize.name, prizePts: prize.pts || 0, given: !!(prize.pts), at: now() };
+  db.winners[r.label] = w;
+  if (top) {
+    const st = findSt(top.sid);
+    if (st && prize.pts) { st.bonus = st.bonus || []; st.bonus.push({ pts: prize.pts, reason: `אלוף החודש ${r.label}`, at: now() }); }
+    toStudent(top.sid, { title: '👑 אתה אלוף החודש!', body: `זכית ב${prize.name}. כל הכבוד!`, url: '/area#home' });
+    toAdmins({ title: `👑 אלוף החודש ${r.label}: ${st ? st.name : ''}`, body: `הפרס: ${prize.name}${prize.pts ? ' (נוסף אוטומטית)' : ' · צריך למסור'}`, url: '/admin#mx' });
+  }
+  save(); return w;
+}
+const avatarUrl = st => st && st.avatar ? '/api/avatar/' + st.id + '?v=' + st.avatar.slice(0, 6) : '';
+function winnerView() {
+  const w = closeMonth(); if (!w || !w.sid) return null; const st = findSt(w.sid); if (!st) return null;
+  return { label: w.label, name: st.lbHide ? 'תלמיד/ה' : shortName(st.name), avatar: st.lbHide ? '' : avatarUrl(st), prize: w.prize, pts: w.pts, sid: st.id };
+}
 // קוד חבר אישי
 db.refDiscount = db.refDiscount == null ? 200 : db.refDiscount;
 function refCodeOf(st) {
@@ -321,8 +354,9 @@ function studentView(st) {
       return st.group ? nextGroupLesson(st.group) : null;
     })(),
     done, total: syl.length, xp, pts,
+    avatar: avatarUrl(st),
     refCode: refCodeOf(st), refDiscount: db.refDiscount, lbHide: !!st.lbHide,
-    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id })), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today),
+    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id, avatar: (r.hide && r.sid !== st.id) ? '' : avatarUrl(findSt(r.sid)) })), prize: prizeFor(0).name, winner: (() => { const w = winnerView(); return w ? Object.assign(w, { me: w.sid === st.id }) : null; })(), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today), game: gameState(st),
     graduated: done >= syl.length,
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
@@ -362,7 +396,8 @@ function adminView() {
     points: Object.fromEntries(db.students.map(x => [x.id, pointsOf(x)])),
     refDiscount: db.refDiscount,
     refCodes: Object.fromEntries(db.students.map(x => [x.id, refCodeOf(x)])),
-    lbNow: leaderboard(0), lbPrev: leaderboard(-1),
+    lbNow: leaderboard(0), lbPrev: leaderboard(-1), prizeRotation: db.prizeRotation, prizeNow: prizeFor(0).name, winner: (() => { const w = closeMonth(); return w && w.sid ? Object.assign({}, w, { name: (findSt(w.sid) || {}).name || '' }) : null; })(),
+    avatars: Object.fromEntries(db.students.filter(x => x.avatar).map(x => [x.id, avatarUrl(x)])),
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
@@ -542,6 +577,10 @@ async function api(req, res, p, q) {
     return send(res, 200, { ok: true });
   }
   let m;
+  if ((m = p.match(/^\/api\/avatar\/(\d+)$/)) && M === 'GET') {
+    const st = findSt(m[1]); if (!st || !st.avatar) return notFound(res);
+    return serveFile(req, res, st.avatar, null);
+  }
   if ((m = p.match(/^\/api\/agreement\/(\d+)$/)) && M === 'GET') {
     const a = db.agreements.find(x => x.id === m[1] && x.status !== 'void');
     if (!a || !(S.role === 'admin' || (S.role === 'st' && S.st.id === a.sid))) return send(res, 404, { error: 'לא נמצא' });
@@ -608,6 +647,31 @@ async function api(req, res, p, q) {
       const lbl = { story: 'סטורי של האקדמיה 📲', review: 'ביקורת בגוגל ⭐', referral: `חבר שנרשם: ${text} 🤝` }[type];
       toAdmins({ title: `${st.name} שלח/ה לאישור נקודות`, body: lbl, url: '/admin#mx' });
       return send(res, 200, studentView(st));
+    }
+    if (p === '/api/avatar' && M === 'POST') {
+      try {
+        const { fid } = await saveUpload(req, 4, '.jpg');
+        if (st.avatar) fs.unlink(path.join(FILES, st.avatar), () => { });
+        st.avatar = fid; save(); return send(res, 200, studentView(st));
+      } catch (e) { return send(res, 413, { error: 'התמונה גדולה מדי' }); }
+    }
+    if (p === '/api/game' && M === 'GET') {
+      const gs = gameState(st), q = new URL(req.url, 'http://x').searchParams;
+      if (q.get('practice')) { const tr = GAME.TRACKS[crypto.randomInt(GAME.TRACKS.length)]; return send(res, 200, { state: gs, track: gameTrack(tr, st), practice: true }); }
+      const left = GAME.TRACKS.filter(t => !(st.game || {})[t.id]);
+      if (!left.length) return send(res, 200, { state: gs, track: null, done: true });
+      if (gs.todayPts >= gs.dayMax) return send(res, 200, { state: gs, track: null, capped: true });
+      const skip = +q.get('skip') || 0, pool = left.length > 1 ? left.filter(t => t.id !== skip) : left;
+      return send(res, 200, { state: gs, track: gameTrack(pool[crypto.randomInt(pool.length)], st) });
+    }
+    if (p === '/api/game/answer' && M === 'POST') {
+      const b = await readJSON(req), tr = GAME.TRACKS.find(t => t.id === +b.id); if (!tr) return send(res, 400, { error: 'רצועה לא קיימת' });
+      st.game = st.game || {};
+      if (st.game[tr.id]) return send(res, 400, { error: 'כבר ענית על הרצועה הזאת' });
+      const gs = gameState(st); if (gs.todayPts >= gs.dayMax) return send(res, 400, { error: 'הגעת למקסימום הנקודות להיום מהמשחק' });
+      const ok = +b.bpm === tr.bpm;
+      st.game[tr.id] = { ok, pts: ok ? 1 : 0, at: now() }; save();
+      return send(res, 200, { ok, bpm: tr.bpm, styleName: GAME.STYLES[tr.style].name, me: studentView(st) });
     }
     if (p === '/api/lb-hide' && M === 'POST') { const b = await readJSON(req); st.lbHide = !!b.hide; save(); return send(res, 200, studentView(st)); }
     if (p === '/api/reward' && M === 'POST') {
@@ -784,6 +848,22 @@ async function api(req, res, p, q) {
     let code;
     if (b.resetCode) { code = newCode(); st.salt = crypto.randomBytes(8).toString('hex'); st.codeHash = hash(code, st.salt); delete st.forgot; }
     save(); return send(res, 200, { ok: true, code, phone: st.phone });
+  }
+  if ((m = p.match(/^\/api\/admin\/student\/(\d+)$/)) && M === 'DELETE') {
+    const st = findSt(m[1]); if (!st) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req);
+    if (clean(b.confirm, 60) !== st.name) return send(res, 400, { error: 'השם לאישור לא תואם' });
+    const sid = st.id, files = [];
+    const take = (arr, key) => { const out = []; for (const x of (db[key] || [])) { if (x.sid === sid) { if (x.fid) files.push(x.fid); if (x.sigFid) files.push(x.sigFid); out.push(x); } } db[key] = (db[key] || []).filter(x => x.sid !== sid); return out; };
+    const bks = take(0, 'bookings');
+    for (const bk of bks) if (bk.gEventId) { try { await GCAL.remove(bk.gEventId); } catch (e) { console.error(e.message); } }
+    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs'].forEach(k => take(0, k));
+    if (st.avatar) files.push(st.avatar);
+    for (const t in db.sessions) if (db.sessions[t].sid === sid && db.sessions[t].role === 'st') delete db.sessions[t];
+    db.students.forEach(x => { if (x.referredBy === sid) delete x.referredBy; });
+    db.students = db.students.filter(x => x !== st);
+    files.filter(f => f && !String(f).startsWith('/')).forEach(f => fs.unlink(path.join(FILES, f), () => { }));
+    save(); return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/group' && M === 'POST') {
     const b = await readJSON(req); const g = clean(b.name, 60);
@@ -1038,6 +1118,12 @@ async function api(req, res, p, q) {
     if (a.status === 'signed') return send(res, 400, { error: 'אי אפשר למחוק הסכם חתום' });
     a.status = 'void'; save(); return send(res, 200, { ok: true });
   }
+  if (p === '/api/admin/prizes' && M === 'POST') {
+    const b = await readJSON(req);
+    db.prizeRotation = (Array.isArray(b.list) ? b.list : []).slice(0, 12).map(x => ({ name: clean(x.name, 60), pts: Math.max(0, Math.min(100, Math.round(+x.pts || 0))) })).filter(x => x.name);
+    save(); return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/winner-given' && M === 'POST') { const w = closeMonth(); if (w) { w.given = true; save(); } return send(res, 200, { ok: true }); }
   if (p === '/api/admin/ref-discount' && M === 'POST') { const b = await readJSON(req); db.refDiscount = Math.max(0, Math.min(5000, Math.round(+b.discount || 0))); save(); return send(res, 200, { ok: true }); }
   if (p === '/api/admin/store-open' && M === 'POST') { const b = await readJSON(req); db.storeOpen = !!b.open; save(); return send(res, 200, { ok: true, open: db.storeOpen }); }
   if (p === '/api/admin/product' && M === 'POST') {

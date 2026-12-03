@@ -378,7 +378,7 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
  <div class="card"><div class="lab en">NOTE</div><textarea id="nt" rows="3" style="margin-top:8px" placeholder="למשל: מעברים מעולים, לתרגל עוד Hot Cue"></textarea>
   <label class="ck" style="border:0"><input type="checkbox" id="ni"><span>הערה פנימית (רק אתה רואה)</span></label><button class="btn" id="nsv">שמירת הערה</button>
   ${notes.map(n=>`<div class="note"><b>${n.internal?'🔒 ':''}${esc(n.text)}</b><div style="display:flex;justify-content:space-between" class="muted"><small>${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</small><button class="del" data-n="${n.id}">מחיקה</button></div></div>`).join('')}</div>
- <div class="card"><div class="lab en">POINTS · נקודות</div><div style="display:flex;justify-content:space-between;align-items:end"><b class="en" style="font-size:44px;color:var(--r)">${((A.points||{})[id]||{}).total||0}</b><small class="muted">סטוריז ${((A.points||{})[id]||{}).story||0} · חברים ${((A.points||{})[id]||{}).referral||0} · ביקורת ${((A.points||{})[id]||{}).review||0} · סרטונים ${((A.points||{})[id]||{}).homework||0} · אימונים ${((A.points||{})[id]||{}).practice||0} · בונוס ${((A.points||{})[id]||{}).bonus||0}</small></div>
+ <div class="card"><div class="lab en">POINTS · נקודות</div><div style="display:flex;justify-content:space-between;align-items:end"><b class="en" style="font-size:44px;color:var(--r)">${((A.points||{})[id]||{}).total||0}</b><small class="muted">סטוריז ${((A.points||{})[id]||{}).story||0} · חברים ${((A.points||{})[id]||{}).referral||0} · ביקורת ${((A.points||{})[id]||{}).review||0} · סרטונים ${((A.points||{})[id]||{}).homework||0} · אימונים ${((A.points||{})[id]||{}).practice||0} · בונוס ${((A.points||{})[id]||{}).bonus||0} · משחק BPM ${((A.points||{})[id]||{}).game||0}</small></div>
   <div class="row" style="margin-top:8px"><input id="bpt" inputmode="numeric" placeholder="+5" style="flex:.4" dir="ltr"><input id="bre" placeholder="סיבה, למשל: עזר בהפקת אירוע"><button class="btn sm" style="flex:none" id="bsv">הוספה</button></div></div>
  <div class="card"><div class="lab en">AGREEMENT · הסכם לימודים</div><div id="agl"></div><button class="btn ghost" style="margin-top:8px" id="agnew">📝 שליחת הסכם לימודים</button><div id="agf"></div></div>
  <div class="card"><div class="lab en">DETAILS</div>
@@ -392,7 +392,14 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
   ${inv.map(v=>`<div class="inv"><a href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener"><b>${esc(v.name)}</b> <small class="muted">${dt(v.at)}</small></a><button class="del" data-v="${v.id}">מחיקה</button></div>`).join('')}</div>
  <div class="card"><div class="lab en">ACCESS</div>
   <button class="btn ghost" id="rc">🔑 קוד חדש ושליחה בוואטסאפ</button><div id="rcr"></div>
-  <button class="btn ghost" style="margin-top:10px" id="act">${s.active?'⛔ השבתת גישה':'✅ החזרת גישה'}</button></div>`);
+  <button class="btn ghost" style="margin-top:10px" id="act">${s.active?'⛔ השבתת גישה':'✅ החזרת גישה'}</button>
+  <button class="btn ghost" style="margin-top:10px;border-color:#E10600;color:#ff6b6b" id="sdel">🗑️ מחיקת התלמיד לצמיתות</button>
+  <div id="sdelb" style="display:none;margin-top:10px;padding:12px;border:1px solid #E10600;border-radius:12px;background:#1a0000">
+   <b style="color:#ff6b6b">מחיקה לצמיתות. אי אפשר לשחזר.</b>
+   <div class="muted" style="margin:6px 0 10px;font-size:13px;line-height:1.6">יימחקו: הפרטים, הנקודות, שיעורי הבית, הסרטונים, ההודעות בצ׳אט, הבקשות לשיעורים (גם ביומן גוגל), התמונה וגם <b>הסכם הלימודים החתום</b>. אם צריך את ההסכם, שמור אותו כ־PDF לפני המחיקה. כדי רק לחסום כניסה, עדיף “השבתת גישה”.</div>
+   <div class="muted" style="font-size:13px;margin-bottom:6px">לאישור, הקלד את השם המלא: <b>${esc(s.name)}</b></div>
+   <input type="text" id="sdeln" autocomplete="off" style="width:100%">
+   <button class="btn" style="margin-top:10px;background:#E10600" id="sdelok">מחק לצמיתות</button></div></div>`);
  renderAgrSt(s);
  $('bsv').onclick=async()=>{try{await post('/api/admin/student/'+id+'/bonus',{pts:+$('bpt').value,reason:$('bre').value});await load();openSt(id);toast('✓ הנקודות נוספו')}catch(e){toast(e.message)}};
  $('nsv').onclick=async()=>{try{await post('/api/admin/note',{sid:id,text:$('nt').value,internal:$('ni').checked});await load();renderSt();openSt(id);toast($('ni')&&'✓ ההערה נשמרה')}catch(e){toast(e.message)}};
@@ -402,6 +409,8 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
  $('ivf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('iprog').style.display='block';
   try{await upload('/api/admin/invoice?sid='+id,f,{'X-Name':encodeURIComponent(f.name)},p=>$('iprog').firstChild.style.width=p*100+'%');await load();openSt(id);toast('✓ החשבונית מופיעה אצל התלמיד')}catch(x){toast(x.message);$('iprog').style.display='none'}};
  $('rc').onclick=async()=>{try{const r=await post('/api/admin/student/'+id,{resetCode:true},'PUT');$('rc').style.display='none';$('rcr').innerHTML=showCode(s.name,r.phone,r.code,false);await load();renderSt()}catch(e){toast(e.message)}};
+ $('sdel').onclick=()=>{$('sdelb').style.display='block';$('sdel').style.display='none';$('sdeln').focus()};
+ $('sdelok').onclick=async()=>{if($('sdeln').value.trim()!==s.name){toast('השם לא תואם');return}try{await post('/api/admin/student/'+id,{confirm:s.name},'DELETE');closeSh();await load();renderSt();toast('🗑️ '+s.name+' נמחק/ה לצמיתות')}catch(e){toast(e.message)}};
  $('act').onclick=async()=>{if(!confirmDel($('act')))return;await post('/api/admin/student/'+id,{active:!s.active},'PUT');await load();render();openSt(id)};
 }
 function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;const t=b.textContent;b.textContent='לחץ שוב לאישור';setTimeout(()=>{delete b.dataset.sure;b.textContent=t},3000);return false}
@@ -636,9 +645,19 @@ function renderClaims(){const C=(A.claims||[]).filter(c=>c.status==='pending'),R
 function renderLbAdm(){const N=A.lbNow||{rows:[]},P=A.lbPrev||{rows:[]};
  const rows=(L)=>L.rows.slice(0,5).map((r,i)=>`<div class="inv"><span>${i===0?'👑':i+1}. <b>${esc(r.name)}</b>${r.hide?' <small class="muted">(מוסתר בטבלה)</small>':''}</span><b class="en">${r.pts}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות</div>';
  $('lbadm').innerHTML=`<div class="lab en">LEADERBOARD · אלופי החודש ${esc(N.label||'')}</div>${rows(N)}
-  ${P.rows.length?`<div class="mission" style="margin-top:10px">🏆 הזוכה בחודש שעבר (${esc(P.label)}): <b>${esc(P.rows[0].name)}</b> עם ${P.rows[0].pts} נקודות. מגיעה לו/ה שעת סטודיו חינם 🎧</div>`:''}
+  <div class="muted" style="font-size:13px;margin-top:6px">🎁 פרס החודש: <b style="color:#fff">${esc(A.prizeNow||'')}</b></div>
+  ${A.winner?`<div class="mission" style="margin-top:10px">👑 אלוף ${esc(A.winner.label)}: <b>${esc(A.winner.name)}</b> עם ${A.winner.pts} נקודות · פרס: <b>${esc(A.winner.prize)}</b>${A.winner.prizePts?' (הנקודות נוספו אוטומטית ✓)':A.winner.given?' · ✓ נמסר':`<button class="btn sm" style="margin-top:8px" id="wgv">✓ הפרס נמסר</button>`}</div>`:''}
+  <div class="lab en" style="margin-top:14px">PRIZES · פרסי אלוף החודש (מתחלפים כל חודש לפי הסדר)</div><div id="przl"></div>
+  <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="przadd">➕ פרס</button><button class="btn sm" id="przsv">💾 שמירת פרסים</button></div>
   <div class="lab en" style="margin-top:14px">REFERRAL · חבר מביא חבר</div><div class="muted" style="font-size:13px">לכל תלמיד יש קוד אישי. חבר שנרשם עם הקוד מקבל הנחה, ובעל הקוד מקבל 20 נקודות כשאתה מוסיף את החבר עם הקוד.</div>
   <div class="row" style="margin-top:8px;align-items:center"><span style="flex:none">הנחה לחבר ₪</span><input id="rdis" inputmode="numeric" value="${A.refDiscount||0}" style="flex:.6"><button class="btn sm" style="flex:none" id="rdsv">שמירה</button></div>`;
+ let PZ=JSON.parse(JSON.stringify(A.prizeRotation||[]));
+ const drawPz=()=>{$('przl').innerHTML=PZ.map((z,i)=>`<div class="row" style="margin-top:6px;align-items:center"><span class="muted" style="flex:none">${i+1}.</span><input value="${esc(z.name)}" data-zn="${i}" placeholder="שם הפרס"><input value="${z.pts||''}" data-zp="${i}" inputmode="numeric" placeholder="נק׳" style="flex:.35" title="נקודות שנוספות אוטומטית (לא חובה)"><button class="del" data-zx="${i}">✕</button></div>`).join('');
+  document.querySelectorAll('[data-zn]').forEach(e=>e.oninput=()=>PZ[+e.dataset.zn].name=e.value);document.querySelectorAll('[data-zp]').forEach(e=>e.oninput=()=>PZ[+e.dataset.zp].pts=+e.value||0);
+  document.querySelectorAll('[data-zx]').forEach(e=>e.onclick=()=>{PZ.splice(+e.dataset.zx,1);drawPz()})};drawPz();
+ $('przadd').onclick=()=>{PZ.push({name:'',pts:0});drawPz()};
+ $('przsv').onclick=async()=>{try{await post('/api/admin/prizes',{list:PZ});await load();renderLbAdm();toast('✓ הפרסים נשמרו')}catch(e){toast(e.message)}};
+ if($('wgv'))$('wgv').onclick=async()=>{await post('/api/admin/winner-given');await load();renderLbAdm();toast('✓ עודכן')};
  $('rdsv').onclick=async()=>{try{await post('/api/admin/ref-discount',{discount:+$('rdis').value});await load();renderLbAdm();toast('✓ נשמר')}catch(e){toast(e.message)}}}
 
 /* ----- mixes ----- */

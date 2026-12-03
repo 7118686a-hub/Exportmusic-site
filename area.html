@@ -310,6 +310,33 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .lbr .rk{width:34px;height:34px;border-radius:50%;background:#1f1f1f;display:flex;align-items:center;justify-content:center;font-family:"Bebas Neue",Impact;font-size:20px;flex:none}
 .lbr.r1 .rk{background:#E10600}.lbr.me{background:#1d0504;border-radius:12px;padding:10px 8px}
 .lbr .nm2{flex:1;font-weight:700}.lbr .pt{font-family:"Bebas Neue",Impact;font-size:24px}
+.av{width:52px;height:52px;border-radius:50%;background:#1f1f1f center/cover no-repeat;border:2px solid #E10600;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff}
+.av.sm{width:34px;height:34px;font-size:14px;border-width:2px}
+.av.xl{width:120px;height:120px;font-size:44px;border-width:4px}
+.win{position:relative;margin-top:14px;border-radius:22px;padding:22px 18px 18px;text-align:center;background:radial-gradient(circle at 50% 0,#5a0300,#140000 70%);border:2px solid #E10600;overflow:hidden}
+.win .crown{font-size:46px;line-height:1;margin-bottom:-14px;position:relative;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.win .av{margin:0 auto;box-shadow:0 0 0 6px rgba(225,6,0,.25),0 0 40px rgba(225,6,0,.6)}
+.win h3{font-size:34px;margin-top:10px}
+.win .pz{display:inline-block;background:#fff;color:#000;font-weight:900;border-radius:99px;padding:4px 14px;margin-top:8px}
+.win:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 0,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg);pointer-events:none}
+.me-av{display:flex;gap:16px;align-items:center}
+/* BPM game */
+.gmh{background:linear-gradient(135deg,#E10600,#5a0200);border:0;cursor:pointer;text-align:right;width:100%;color:#fff;display:flex;align-items:center;gap:14px}
+.gmh .e{font-size:40px}.gmh .x{flex:1}.gmh b{font-size:19px;display:block}.gmh small{opacity:.85;font-size:13px}
+.gmh .gbar{height:6px;background:rgba(0,0,0,.35);border-radius:9px;margin-top:8px;overflow:hidden}.gmh .gbar i{display:block;height:100%;background:#fff;border-radius:9px}
+.gdots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}.gdots i{aspect-ratio:1;border-radius:50%;background:#2a2a2a}.gdots i.ok{background:#2ecc71}.gdots i.no{background:#E10600}
+.gplay{width:150px;height:150px;border-radius:50%;margin:10px auto 6px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#E10600 0,#7a0300 70%);box-shadow:0 0 0 8px rgba(225,6,0,.15);font-size:54px;color:#fff;position:relative}
+.gplay.on{animation:gpul 1.6s ease-in-out infinite}
+@keyframes gpul{0%,100%{box-shadow:0 0 0 8px rgba(225,6,0,.15)}50%{box-shadow:0 0 0 22px rgba(225,6,0,.05)}}
+.geq{display:flex;gap:4px;justify-content:center;height:26px;align-items:flex-end;margin-bottom:6px}.geq i{width:5px;background:#E10600;border-radius:3px;height:4px}
+.geq.on i{animation:geq 1s ease-in-out infinite}.geq.on i:nth-child(2){animation-duration:.73s}.geq.on i:nth-child(3){animation-duration:1.27s}.geq.on i:nth-child(4){animation-duration:.89s}.geq.on i:nth-child(5){animation-duration:1.13s}.geq.on i:nth-child(6){animation-duration:.67s}.geq.on i:nth-child(7){animation-duration:1.41s}
+@keyframes geq{0%,100%{height:4px}50%{height:26px}}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.gopts button{background:#1f1f1f;border:2px solid #333;border-radius:16px;padding:16px 0;font-family:'Bebas Neue',sans-serif;font-size:40px;color:#fff;line-height:1}
+.gopts button small{display:block;font-family:Heebo,sans-serif;font-size:12px;color:#9a9a9a;margin-top:2px}
+.gopts button.ok{background:#0f3d22;border-color:#2ecc71}.gopts button.no{background:#3d0606;border-color:#E10600}.gopts button:disabled{opacity:1}
+.gres{text-align:center;margin-top:14px;font-size:18px;font-weight:700}
+.gtip{font-size:14px;line-height:1.7;color:#ccc}.gtip table{width:100%;border-collapse:collapse;margin-top:8px}.gtip td{padding:6px 4px;border-bottom:1px solid #222}.gtip td:last-child{direction:ltr;text-align:left;font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff}
 </style>
 </head>
 <body>
@@ -333,7 +360,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view on" id="v-home"><div class="wrap">
     <div class="hero hero2">
-      <div class="hrow"><div><div class="muted" style="font-size:14px" id="wb">ברוכים השבים</div><h1>היי <span id="nm"></span></h1></div><span class="badge" id="lvl" style="font-weight:900"></span></div>
+      <div class="hrow"><div style="display:flex;gap:12px;align-items:center"><span class="av" id="hav"></span><div><div class="muted" style="font-size:14px" id="wb">ברוכים השבים</div><h1>היי <span id="nm"></span></h1></div></div><span class="badge" id="lvl" style="font-weight:900"></span></div>
       <div class="xp"><i id="xpb" style="width:0"></i></div>
       <div class="muted" style="font-size:13px;margin-top:6px" id="lvlnext"></div>
     </div>
@@ -348,7 +375,9 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     </div>
 
     <div class="pts" id="ptsc"></div>
+    <button class="card gmh" id="gmhc" onclick="go('gm')"></button>
     <div class="card" id="refc"></div>
+    <div id="winc"></div>
     <div class="card" id="lbc"></div>
     <div class="card" id="evc" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">אירועים קרובים</div><small class="muted" id="evn"></small></div><div class="evs" id="evl"></div></div>
 
@@ -401,6 +430,21 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div class="card" id="dcard" style="display:none"><div class="lab">1 · בוחרים יום</div><div class="days" id="days"></div><div class="lab" style="margin-top:10px">2 · בוחרים שעה</div><div class="times" id="times"></div><div class="muted" id="tnote" style="font-size:13px;margin-top:8px"></div></div>
     <div style="height:10px"></div>
   </div></section>
+  <section class="view" id="v-gm"><div class="wrap">
+    <button class="muted" style="margin-top:16px;font-size:15px" onclick="go('home')">→ חזרה</button>
+    <h2 style="font-size:46px;margin-top:6px">כמה BPM? 🎯</h2>
+    <div class="muted">שומעים קצב ובוחרים את ה־BPM המדויק. תשובה נכונה = <b style="color:#fff" dir="ltr">+1</b> <b style="color:#fff">נקודה</b>. יש ניסיון אחד לכל רצועה.</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">ההתקדמות שלי</div><small class="muted" id="gmst"></small></div><div class="gdots" id="gmdots"></div></div>
+    <div class="card" id="gmc" style="text-align:center"></div>
+    <button class="btn ghost" style="margin-top:12px" id="gmpr">🎧 אימון חופשי (בלי נקודות)</button>
+    <div class="card gtip"><div class="lab">איך מזהים BPM</div>
+      סופרים את הקיקים (הבום של התוף) במשך 15 שניות, ומכפילים ב־4. עוד טריק: כל ז׳אנר חי בטווח משלו.
+      <table><tr><td>היפ־הופ</td><td>84–98</td></tr><tr><td>רגאטון / אפרו</td><td>92–106</td></tr><tr><td>נו־דיסקו</td><td>108–118</td></tr><tr><td>האוס</td><td>118–126</td></tr><tr><td>טכנו</td><td>127–138</td></tr><tr><td>טראפ (מרגיש חצי מהירות)</td><td>138–150</td></tr><tr><td>דראם אנד בייס</td><td>166–176</td></tr></table>
+      <div class="muted" style="font-size:13px;margin-top:8px">אין קול באייפון? בדקו שהמתג בצד הטלפון לא על שקט.</div>
+    </div>
+    <div style="height:10px"></div>
+  </div></section>
+
   <section class="view" id="v-mx"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">המיקסים שלי</h2>
     <div class="muted">מעלים הקלטה, והמורה מגיב על הרגע המדויק.</div>
@@ -410,6 +454,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view" id="v-me"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">הפרופיל שלי</h2>
+    <div class="card"><div class="me-av"><span class="av xl" id="pav"></span><div style="flex:1"><b style="font-size:20px" id="pnm"></b><div class="muted" style="font-size:13px;margin:4px 0 10px">התמונה מופיעה בטבלת האלופים ובכיתה</div><label class="btn sm" style="width:auto;display:inline-flex">📷 העלאת תמונה<input type="file" accept="image/*" hidden id="avf"></label></div></div></div>
     <div class="card"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="lbh" style="width:22px;height:22px;accent-color:#E10600"><span>להסתיר את השם שלי בטבלת אלופי החודש</span></label></div>
     <div class="card"><div class="lab">התגים שלי</div><div class="bgs" id="bgs"></div></div>
     <div class="card"><div class="lab">שיתוף</div><p style="margin:6px 0 12px">כרטיס מעוצב לסטורי, עם ההתקדמות שלך.</p><canvas id="cv" width="1080" height="1920" style="width:100%;border-radius:14px;display:block"></canvas><button class="btn" style="margin-top:12px" id="dl">📲 שמירה / שיתוף</button></div>
@@ -456,7 +501,7 @@ async function boot(){D=await call('/api/me');setTimeout(()=>{const g=$('glos');
 function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
+function go(v){if(!$('v-'+v))v='home';if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmOpen,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -466,7 +511,7 @@ function render(){
  $('pg').textContent=D.done+"/"+D.total;setTimeout(()=>$('rg').style.strokeDashoffset=352-352*D.done/D.total,80);
  if(D.graduated){$('wb').textContent='דיג׳יי מוסמך 🏆';$('cdn').textContent='✓';$('cdt').textContent='סיימת את הקורס! האזור נשאר שלך'}
  else{$('cdn').textContent=D.total-D.done;}
- renderNext();renderEvents();renderIntro();renderAgr();renderPts();renderRef();renderLb();
+ renderNext();renderEvents();renderIntro();renderAgr();renderPts();renderRef();renderLb();renderWin();renderAv();
  $('lbh').checked=!!D.lbHide;$('lbh').onchange=async()=>{try{D=await post('/api/lb-hide',{hide:$('lbh').checked});toast($('lbh').checked?'השם שלך מוסתר בטבלה':'השם שלך מוצג בטבלה')}catch(e){toast(e.message)}};
  
  $('lastnote').innerHTML=D.notes[0]?`<div class="note"><b>${esc(D.notes[0].text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${D.notes[0].lesson?'אחרי שיעור '+D.notes[0].lesson+' · ':''}${dt(D.notes[0].at)}</div></div>`:'<div class="emp">ההערות מהמורה יופיעו כאן</div>';
@@ -518,7 +563,8 @@ function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';r
 
 /* ----- points & rewards ----- */
 const CLBL={story:'סטורי של האקדמיה',review:'ביקורת בגוגל',referral:'חבר שנרשם'};
-function renderPts(){const P=D.pts||{total:0},R=D.rewards||[],t=P.total,max=100;
+function renderGmHome(){const g=D.game;if(!g)return;const left=g.total-g.ok-g.miss;$('gmhc').innerHTML=`<span class="e">🎯</span><span class="x"><b>משחק: כמה BPM? 🎧</b><small>${left?`${g.ok} נכונות מתוך ${g.total} · ${g.todayPts>=g.dayMax?'סיימת להיום, מחר עוד '+g.dayMax:'עוד '+(g.dayMax-g.todayPts)+' נקודות פתוחות היום'}`:'סיימת את כל 50 הרצועות 🏆'}</small><div class="gbar"><i style="width:${(g.ok+g.miss)/g.total*100}%"></i></div></span><span style="font-size:22px">‹</span>`}
+function renderPts(){renderGmHome();const P=D.pts||{total:0},R=D.rewards||[],t=P.total,max=100;
  const ready=R.filter(r=>t>=r.tier&&!r.claim),req=R.filter(r=>r.claim==='requested'),got=R.filter(r=>r.claim==='given');
  $('ptsc').innerHTML=`<div class="hd2"><div><div class="lab">הנקודות שלי · פרסים</div><div class="num en">${t}<small>/ ${max}</small></div></div><button class="chip" id="pway">איך צוברים?</button></div>
   <div class="ptrack"><i style="width:${Math.min(100,t/max*100)}%"></i>${R.map(r=>`<div class="mk ${t>=r.tier?'on':''}" style="right:${r.tier/max*100}%"><b>${r.icon}</b><span>${r.tier} · ${esc(r.name)}</span></div>`).join('')}</div>
@@ -540,17 +586,32 @@ function waysSheet(){const r=D.ptsRules,P=D.pts;
   <div class="way hot"><span class="e">🤝</span><div class="x"><b>חבר שנרשם לקורס</b><small>עם הקוד האישי שלך זה נכנס אוטומטית. נרשם בלי קוד? כתבו את השם שלו למטה</small></div><div class="p">+${r.referral}<small>לחבר</small></div></div>
   <div class="way hot"><span class="e">⭐</span><div class="x"><b>ביקורת על האקדמיה בגוגל</b><small>מעלים צילום מסך של הביקורת. פעם אחת</small></div><div class="p">+${r.review}<small>פעם אחת</small></div></div>
   <div class="way"><span class="e">📹</span><div class="x"><b>סרטון אימון לכל שיעור</b><small>שיעורי הבית, בלשונית השיעורים</small></div><div class="p">+${r.homework}<small>לשיעור</small></div></div>
+  <div class="way"><span class="e">🎯</span><div class="x"><b>משחק זיהוי BPM</b><small>תשובה נכונה = נקודה. עד ${r.gameDayMax} ביום</small></div><div class="p">+${r.game}<small>לתשובה</small></div></div>
   <div class="way"><span class="e">🎚️</span><div class="x"><b>אימון יומי</b><small>לוחצים "התאמנתי היום". עד ${r.practiceWeekMax} בשבוע</small></div><div class="p">+${r.practice}<small>ליום</small></div></div>
  </div>
  <div class="pbtns" style="margin-top:12px"><label class="btn">📲 סטורי<input type="file" accept="image/*" hidden data-cl="story"></label><label class="btn ghost">⭐ ביקורת<input type="file" accept="image/*" hidden data-cl="review"></label></div>
  <div class="row" style="margin-top:8px"><input id="refn" placeholder="שם החבר/ה שנרשם/ה"><button class="btn sm" style="flex:none" id="refb">🤝 שליחה</button></div>
  <div class="card"><div class="lab">הפירוט שלי</div>
-  ${[['סטוריז',P.story],['חברים',P.referral],['ביקורת',P.review],['סרטוני אימון',P.homework],['ימי אימון',P.practice],['בונוס מהצוות',P.bonus]].filter(x=>x[1]).map(x=>`<div class="clm"><span>${x[0]}</span><b class="en">+${x[1]}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות. הסטורי הראשון שווה '+r.story+'!</div>'}
+  ${[['סטוריז',P.story],['חברים',P.referral],['ביקורת',P.review],['סרטוני אימון',P.homework],['ימי אימון',P.practice],['משחק BPM',P.game],['בונוס מהצוות',P.bonus]].filter(x=>x[1]).map(x=>`<div class="clm"><span>${x[0]}</span><b class="en">+${x[1]}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות. הסטורי הראשון שווה '+r.story+'!</div>'}
   ${(D.claims||[]).slice(0,10).map(c=>`<div class="clm"><span>${CLBL[c.type]}${c.text?' · '+esc(c.text):''}</span><span class="muted">${c.status==='pending'?'⏳ ממתין':c.status==='approved'?'✓ אושר':'✗ לא אושר'}</span></div>`).join('')}</div>
  <button class="btn ghost" style="margin-top:12px" id="shx">סגירה</button>`;
  $('sh').classList.add('on');$('shx').onclick=closeSh;bindClaims($('shi'));
  $('refb').onclick=async()=>{const n=$('refn').value.trim();if(n.length<2){toast('צריך שם');return}try{const r2=await fetch('/api/claim?type=referral',{method:'POST',credentials:'same-origin',headers:{'X-Text':encodeURIComponent(n)}});const j=await r2.json();if(!r2.ok)throw new Error(j.error);D=j;closeSh();render();toast('🤝 נשלח! הנקודות ייכנסו כשהחבר יירשם')}catch(e){toast(e.message)}}}
 
+
+
+/* ----- avatar & winner ----- */
+const avHtml=(url,name,cls)=>`<span class="av ${cls||''}" style="${url?`background-image:url('${url}')`:''}">${url?'':esc((name||'?').trim()[0]||'?')}</span>`;
+function setAv(el,url,name){el.style.backgroundImage=url?`url('${url}')`:'';el.textContent=url?'':(name||'?').trim()[0]||'?'}
+function renderAv(){setAv($('hav'),D.avatar,D.name);setAv($('pav'),D.avatar,D.name);$('pnm').textContent=D.name}
+$('avf').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('מעלה תמונה…');
+ try{const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=URL.createObjectURL(f)});
+  const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+  const r=await fetch('/api/avatar',{method:'POST',credentials:'same-origin',body:blob});const j=await r.json();if(!r.ok)throw new Error(j.error);D=j;render();toast('✓ התמונה עודכנה')}
+ catch(x){toast(x.message||'לא הצלחתי להעלות את התמונה')}$('avf').value=''};
+function renderWin(){const w=D.leaderboard&&D.leaderboard.winner;if(!w){$('winc').innerHTML='';return}
+ $('winc').innerHTML=`<div class="win"><div class="lab" style="color:#fff;opacity:.8">אלוף החודש שעבר · ${esc(w.label)}</div><div style="margin-top:10px" class="crown">👑</div>${avHtml(w.avatar,w.name,'xl')}<h3>${w.me?'זה אתה! 🎉':esc(w.name)}</h3><div class="muted" style="color:#ddd">${w.pts} נקודות בחודש</div><div class="pz">🎁 ${esc(w.prize)}</div></div>`}
 
 /* ----- referral & leaderboard ----- */
 function renderRef(){const c=D.refCode,link=location.origin+'/r/'+c,msg=`היי! אני לומד/ת תקלוט ב־Export Music בירושלים ואני ממליץ/ה בחום 🎧\nעם הקוד שלי ${c} מקבלים ₪${D.refDiscount} הנחה על הקורס:\n${link}`;
@@ -559,8 +620,8 @@ function renderRef(){const c=D.refCode,link=location.origin+'/r/'+c,msg=`היי!
  $('refsh').onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(msg);toast('✓ הועתק')}catch(e){toast(link)}}}
 function renderLb(){const L=D.leaderboard;if(!L){$('lbc').style.display='none';return}
  $('lbc').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">🏆 אלופי החודש · ${esc(L.label)}</div><small class="muted">${L.myRank?'המקום שלך: '+L.myRank:''}</small></div>
-  <div class="muted" style="font-size:13px;margin:4px 0 6px">מי שצובר הכי הרבה נקודות החודש זוכה ב<b style="color:#fff">שעת סטודיו חינם 🎧</b></div>
-  ${L.top.map(r=>`<div class="lbr ${r.rank===1?'r1':''} ${r.me?'me':''}"><span class="rk">${r.rank===1?'👑':r.rank}</span><span class="nm2">${esc(r.name)}</span><span class="pt en">${r.pts}</span></div>`).join('')||'<div class="muted" style="padding:8px 0">עוד אין נקודות החודש. הראשון שצובר, מוביל!</div>'}
+  <div class="muted" style="font-size:13px;margin:4px 0 6px">מי שצובר הכי הרבה נקודות החודש מוכתר כאלוף וזוכה ב: <b style="color:#fff">${esc(L.prize||"פרס מפתיע")}</b></div>
+  ${L.top.map(r=>`<div class="lbr ${r.rank===1?'r1':''} ${r.me?'me':''}"><span class="rk">${r.rank===1?'👑':r.rank}</span>${avHtml(r.avatar,r.name,'sm')}<span class="nm2">${esc(r.name)}</span><span class="pt en">${r.pts}</span></div>`).join('')||'<div class="muted" style="padding:8px 0">עוד אין נקודות החודש. הראשון שצובר, מוביל!</div>'}
   ${L.myRank>5?`<div class="lbr me"><span class="rk">${L.myRank}</span><span class="nm2">אני</span><span class="pt en">${L.myPts}</span></div>`:''}`}
 
 /* ----- agreements ----- */
@@ -782,6 +843,114 @@ $('dl').onclick=()=>{drawCard();$('cv').toBlob(async b=>{const f=new File([b],'e
  const a=document.createElement('a');a.download='export-music.png';a.href=URL.createObjectURL(b);a.click();toast('📲 הכרטיס נשמר')},'image/png')};
 document.fonts&&document.fonts.ready.then(()=>{if($('v-me').classList.contains('on'))drawCard()});
 boot().catch(()=>showLogin());
+
+/* ----- משחק BPM: מנוע סאונד (Web Audio) ----- */
+const GM={ctx:null,timer:null,cur:null,practice:false,busy:false};
+function gmRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gmCtx(){
+ if(!GM.ctx){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const C=window.AudioContext||window.webkitAudioContext;const c=GM.ctx=new C();
+  GM.mg=c.createGain();GM.mg.gain.value=.75;GM.mg.connect(c.destination);
+  const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;GM.noise=b;
+  const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}
+ if(GM.ctx.state!=='running')GM.ctx.resume();return GM.ctx}
+function gmBus(bpm){const c=GM.ctx;const out=c.createGain();out.gain.value=1;const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;out.connect(cp);cp.connect(GM.mg);
+ const dl=c.createDelay(2);dl.delayTime.value=60/bpm*.75;const fb=c.createGain();fb.gain.value=.32;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2500;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(out);
+ return {out,dl}}
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function kick(B,t,v=1,f0=150,f1=45,dec=.42){const c=GM.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);o.connect(g);g.connect(B.out);o.start(t);o.stop(t+dec+.05)}
+function nz(B,t,o){const c=GM.ctx,s=c.createBufferSource();s.buffer=GM.noise;const f=c.createBiquadFilter();f.type=o.type||'highpass';f.frequency.value=o.f||7000;f.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(o.v,t);g.gain.exponentialRampToValueAtTime(.001,t+o.dec);s.connect(f);f.connect(g);g.connect(B.out);s.start(t,Math.random()*.5);s.stop(t+o.dec+.03)}
+function tone(B,t,f,type,v,dec){const c=GM.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dec);o.connect(g);g.connect(B.out);o.start(t);o.stop(t+dec+.05)}
+const hat=(B,t,v=.12)=>nz(B,t,{f:8000,v,dec:.035});
+const ohat=(B,t,v=.1)=>nz(B,t,{f:6500,v,dec:.2});
+function snare(B,t,v=.45){nz(B,t,{type:'bandpass',f:1900,q:.7,v,dec:.17});tone(B,t,185,'triangle',v*.7,.08)}
+function clap(B,t,v=.45){nz(B,t,{type:'bandpass',f:1300,q:1.3,v:v*.6,dec:.02});nz(B,t+.011,{type:'bandpass',f:1300,q:1.3,v:v*.6,dec:.02});nz(B,t+.022,{type:'bandpass',f:1250,q:1.1,v,dec:.15})}
+function syn(B,t,f,dur,o){const c=GM.ctx;o=o||{};const fl=c.createBiquadFilter();fl.type='lowpass';fl.Q.value=o.res||1;
+ if(o.fenv){fl.frequency.setValueAtTime(o.fenv,t);fl.frequency.exponentialRampToValueAtTime(o.cut||800,t+Math.max(.03,dur*.7))}else fl.frequency.setValueAtTime(o.cut||1800,t);
+ const g=c.createGain(),v=o.v||.1,a=o.atk||.004,r=Math.min(o.rel||.05,dur/2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,dur-r));g.gain.linearRampToValueAtTime(0,t+dur);
+ fl.connect(g);g.connect(B.out);if(o.send){const s=c.createGain();s.gain.value=o.send;g.connect(s);s.connect(B.dl)}
+ (o.det?[-o.det,o.det]:[0]).forEach(d=>{const os=c.createOscillator();os.type=o.type||'sawtooth';os.detune.value=d;if(o.glide){os.frequency.setValueAtTime(o.glide,t);os.frequency.exponentialRampToValueAtTime(f,t+.07)}else os.frequency.setValueAtTime(f,t);os.connect(fl);os.start(t);os.stop(t+dur+.03)})}
+function gmSong(tr){const R=gmRng(tr.seed),pick=a=>a[Math.floor(R()*a.length)];
+ const SC={minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],phryg:[0,1,3,5,7,8,10],major:[0,2,4,5,7,9,11]};
+ const sc=tr.style==='disco'?pick([SC.major,SC.dorian]):pick([SC.minor,SC.minor,SC.dorian,SC.phryg]);
+ const root=45+Math.floor(R()*10);
+ const deg=(d,o)=>{const n=sc.length,oc=Math.floor(d/n);return root+sc[((d%n)+n)%n]+12*(oc+(o||0))};
+ const prog=pick([[0,5,2,6],[0,3,4,0],[0,6,5,6],[0,2,5,4],[0,0,5,3],[0,4,5,3],[0,5,3,4]]);
+ const mel=[];let s=0;const dens=pick([.4,.55,.7]);while(s<32){if(R()<dens){const len=pick([1,2,2,3,4]);mel.push({s,d:pick([0,2,4,4,7,5,3,6,9,1]),len});s+=len}else s+=pick([1,2])}
+ const mel2=mel.map(n=>Object.assign({},n,{d:R()<.35?n.d+pick([-1,1,2]):n.d}));
+ const acid=Array.from({length:16},()=>R()<.6?pick([0,0,0,7,3,12,5]):null);
+ return {deg,prog,mel,mel2,acid,lead:pick(['square','triangle','sawtooth']),stabs:pick([[2,6,10,14],[3,6,11],[0,3,6,10,13],[3,7,11,15]]),kp:pick([[0,10],[0,7,10],[0,3,10,11],[0,6,11]]),tk:pick([[0,10],[0,6,11],[0,3,10],[0,7,9]]),roll:R()<.6}}
+function gmLead(B,S,step,t,st,o){const bar=Math.floor(step/16)%8;if(bar<(o.from||4))return;const M=bar>=6?S.mel2:S.mel,ms=step%32;M.forEach(n=>{if(n.s===ms)syn(B,t,mf(S.deg(n.d,o.oct||2)),n.len*st*.95,{type:o.type||S.lead,v:o.v||.05,cut:o.cut||2600,send:o.send||.3,rel:.04})})}
+function gmChord(S,bar){return S.prog[bar%4]}
+const GSTY={
+ house(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(s%4===0)kick(B,t,1);if(s===4||s===12)clap(B,t,.4);if(s%4===2)ohat(B,t,.09);else hat(B,t,s%2?.08:.05);
+  if(s%4===2)syn(B,t,mf(S.deg(c,-1)),st*1.6,{type:'sawtooth',cut:500,fenv:1400,v:.13,res:3});
+  if(bar>=2&&S.stabs.includes(s))[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*.9,{det:9,cut:900,fenv:3200,v:.035,send:.2}));
+  gmLead(B,S,step,t,st,{});},
+ techno(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(s%4===0)kick(B,t,1.1,140,40,.38);if(bar>=2&&(s===4||s===12))clap(B,t,.35);hat(B,t,s%4===2?.13:.05);if(s%4===2)ohat(B,t,.07);
+  const a=S.acid[s];if(a!=null)syn(B,t,mf(S.deg(c,-1)+a),st*.85,{cut:300,fenv:bar>=4?3400:1500,res:12,v:.09});
+  if(bar>=2&&s===0)[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*15,{det:12,cut:900,v:.018,atk:.3,rel:.5,send:.35}));
+  gmLead(B,S,step,t,st,{from:6,type:'square',v:.035});},
+ hiphop(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(S.kp.includes(s))kick(B,t,1,120,48,.5);if(s===4||s===12)snare(B,t,.5);if(s%2===0)hat(B,t,s%4?.07:.11);
+  if(S.kp.includes(s))syn(B,t,mf(S.deg(c,-1)),st*3,{type:'triangle',cut:600,v:.2,rel:.1});
+  if(s===0||(bar%2&&s===8))[0,2,4,6].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*(s===0?7:6),{type:'triangle',cut:1600,v:.04,atk:.01,rel:.3,send:.15}));
+  gmLead(B,S,step,t,st,{from:2,type:'triangle',v:.06,oct:2});},
+ reggaeton(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(s%4===0)kick(B,t,1,130,48,.35);if([3,6,11,14].includes(s))snare(B,t,.38);if(s%2===0)hat(B,t,.07);if(s%2)nz(B,t,{type:'bandpass',f:5000,v:.04,dec:.03});
+  if([0,3,8,11].includes(s))syn(B,t,mf(S.deg(c,-1)),st*2,{type:'sawtooth',cut:450,fenv:900,v:.12});
+  if(bar>=2&&[2,6,10,14].includes(s))[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*.8,{type:'triangle',cut:2400,v:.04,send:.15}));
+  gmLead(B,S,step,t,st,{});},
+ disco(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(s%4===0)kick(B,t,1);if(s===4||s===12)snare(B,t,.4);if(s%4===2)ohat(B,t,.1);else hat(B,t,.05);
+  if(s%2===0)syn(B,t,mf(S.deg(c,s%4?0:-1)),st*.9,{type:'square',cut:700,fenv:1600,v:.08});
+  if(bar>=2&&[0,6,10].includes(s))[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*1.5,{det:7,cut:2000,fenv:4000,v:.03,send:.25}));
+  gmLead(B,S,step,t,st,{type:'square',v:.045});},
+ trap(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(S.tk.includes(s)){kick(B,t,.8,160,50,.2);syn(B,t,mf(S.deg(c,-1)),st*(s===0?5:3),{type:'sine',cut:400,v:.3,rel:.15,glide:s?mf(S.deg(c,-1)+5):0})}
+  if(s===8){snare(B,t,.4);clap(B,t,.35)}
+  hat(B,t,.09);if(S.roll&&bar%2&&s>=12){hat(B,t+st/3,.07);hat(B,t+st*2/3,.07)}else if(s%4===2)hat(B,t+st/2,.06);
+  if(bar>=2&&s===0)[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*15,{det:6,cut:1200,v:.02,atk:.2,rel:.4}));
+  gmLead(B,S,step,t,st,{from:2,type:'triangle',v:.06,oct:2,send:.4});},
+ dnb(B,S,step,t,st){const s=step%16,bar=Math.floor(step/16)%8,c=gmChord(S,bar);
+  if(s===0||s===10)kick(B,t,1,160,50,.3);if(s===4||s===12)snare(B,t,.55);if(s%2===0)hat(B,t,.09);else if(s===7||s===15)snare(B,t,.12);
+  if(s===0)syn(B,t,mf(S.deg(c,-1)),st*15.5,{det:18,cut:350,v:.1,atk:.02,rel:.1});
+  if(bar>=2&&s===0)[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*15,{type:'triangle',cut:2000,v:.03,atk:.4,rel:.5,send:.3}));
+  gmLead(B,S,step,t,st,{from:4,type:'triangle',v:.05,oct:2});}
+};
+function gmPlay(tr){gmStop();const c=gmCtx(),S=gmSong(tr),B=gmBus(tr.bpm),st=60/tr.bpm/4,f=GSTY[tr.style];let step=0,next=c.currentTime+.1;
+ GM.bus=B;const tick=()=>{while(next<c.currentTime+.15){let t=next;if(tr.style==='hiphop'&&step%2)t+=st*.2;try{f(B,S,step,t,st)}catch(e){}next+=st;step++}};
+ tick();GM.timer=setInterval(tick,25);gmUI(true)}
+function gmStop(){if(GM.timer){clearInterval(GM.timer);GM.timer=null}if(GM.bus&&GM.ctx){const g=GM.bus.out.gain,t=GM.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.08);const o=GM.bus.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},400);GM.bus=null}gmUI(false)}
+function gmUI(on){const p=$('gmpl'),q=$('gmeq');if(p){p.classList.toggle('on',on);p.textContent=on?'❚❚':'▶'}if(q)q.classList.toggle('on',on)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)gmStop()});
+
+/* ----- משחק BPM: מסך ----- */
+function gmDots(g){$('gmst').textContent=`${g.ok} נכונות · ${g.miss} פספוסים · ${g.total-g.ok-g.miss} נשארו`;
+ $('gmdots').innerHTML=Array.from({length:g.total},(_,i)=>{const v=g.map[i+1];return `<i class="${v===1?'ok':v===0?'no':''}"></i>`}).join('')}
+async function gmOpen(practice,skip){gmStop();GM.practice=practice===true;$('gmpr').textContent=GM.practice?'🎯 חזרה למשחק על נקודות':'🎧 אימון חופשי (בלי נקודות)';let r;try{r=await call('/api/game'+(GM.practice?'?practice=1':skip?'?skip='+skip:''))}catch(e){toast(e.message);return}
+ gmDots(r.state);GM.cur=r.track;const c=$('gmc'),g=r.state;
+ if(!r.track){c.innerHTML=r.done?`<div style="font-size:50px">🏆</div><h3 style="font-size:28px">סיימת את כל 50 הרצועות!</h3><div class="muted">${g.ok} תשובות נכונות. אפשר להמשיך להתאמן באימון החופשי.</div>`:`<div style="font-size:50px">✅</div><h3 style="font-size:28px">סיימת את הנקודות של היום</h3><div class="muted">מחר נפתחות עוד ${g.dayMax} נקודות. בינתיים אפשר להתאמן באימון החופשי.</div>`;return}
+ const n=g.ok+g.miss+1;
+ c.innerHTML=`<div class="lab">${GM.practice?'אימון חופשי · בלי נקודות':`רצועה ${n} מתוך ${g.total} · היום ${g.todayPts}/${g.dayMax} נקודות`}</div>
+  <button class="gplay" id="gmpl">▶</button><div class="geq" id="gmeq">${'<i></i>'.repeat(7)}</div>
+  <div class="muted" style="font-size:14px">לוחצים ▶, מקשיבים, ובוחרים:</div>
+  <div class="gopts">${r.track.opts.map(o=>`<button data-o="${o}">${o}<small>BPM</small></button>`).join('')}</div>
+  <div class="gres" id="gmres"></div><div id="gmnx"></div>`;
+ $('gmpl').onclick=()=>{GM.timer?gmStop():gmPlay(GM.cur)};
+ c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>gmAnswer(+b.dataset.o));}
+async function gmAnswer(v){if(GM.busy||!GM.cur||GM.cur.done)return;GM.busy=true;const tr=GM.cur;let ok,bpm,styleName;
+ try{if(GM.practice){ok=v===tr.bpm;bpm=tr.bpm;styleName=GSTN[tr.style]}else{const r=await post('/api/game/answer',{id:tr.id,bpm:v});ok=r.ok;bpm=r.bpm;styleName=r.styleName;D=r.me;render();gmDots(D.game)}}
+ catch(e){GM.busy=false;toast(e.message);return}
+ GM.busy=false;tr.done=true;
+ document.querySelectorAll('#gmc [data-o]').forEach(b=>{b.disabled=true;const o=+b.dataset.o;if(o===bpm)b.classList.add('ok');else if(o===v)b.classList.add('no')});
+ $('gmres').innerHTML=ok?`<span style="color:#2ecc71">🔥 בול! <span dir="ltr">${bpm} BPM</span></span>${GM.practice?'':' <span dir="ltr">+1</span> נקודה'}<div class="muted" style="font-size:14px;font-weight:400">${styleName}</div>`:`<span style="color:#ff6b6b">לא הפעם. זה היה <span dir="ltr">${bpm} BPM</span></span><div class="muted" style="font-size:14px;font-weight:400">${styleName} · אפשר להמשיך לשמוע ולהרגיש את הקצב</div>`;
+ $('gmnx').innerHTML=`<button class="btn" style="margin-top:14px" id="gmnb">${GM.practice?'עוד רצועה לאימון ←':'לרצועה הבאה ←'}</button>`;
+ $('gmnb').onclick=()=>gmOpen(GM.practice,tr.id)}
+const GSTN={hiphop:'היפ־הופ',reggaeton:'רגאטון / אפרו',disco:'נו־דיסקו',house:'האוס',techno:'טכנו',trap:'טראפ',dnb:'דראם אנד בייס'};
+$('gmpr').onclick=()=>gmOpen(!GM.practice);
 }
 </script>
 </body>
