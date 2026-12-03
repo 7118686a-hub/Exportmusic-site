@@ -92,7 +92,7 @@ input,textarea,select{font:inherit;color:#fff;background:var(--c2);border:1px so
 /* nav */
 .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,12,12,.96);backdrop-filter:blur(10px);border-top:1px solid #222;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 .nav .wrap{display:flex;justify-content:space-between}
-.nav button{flex:1;padding:10px 0 12px;font-size:12px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button{flex:1;padding:10px 0 12px;font-size:11px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px}
 .nav button .i{font-size:22px;filter:grayscale(1);opacity:.6}
 .nav button.on{color:#fff}.nav button.on .i{filter:none;opacity:1}
 .nav button.on:after{content:'';width:22px;height:3px;background:var(--r);border-radius:3px;margin-top:2px}
@@ -321,20 +321,31 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .win:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 0,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg);pointer-events:none}
 .me-av{display:flex;gap:16px;align-items:center}
 /* BPM game */
-.gmh{background:linear-gradient(135deg,#E10600,#5a0200);border:0;cursor:pointer;text-align:right;width:100%;color:#fff;display:flex;align-items:center;gap:14px}
-.gmh .e{font-size:40px}.gmh .x{flex:1}.gmh b{font-size:19px;display:block}.gmh small{opacity:.85;font-size:13px}
-.gmh .gbar{height:6px;background:rgba(0,0,0,.35);border-radius:9px;margin-top:8px;overflow:hidden}.gmh .gbar i{display:block;height:100%;background:#fff;border-radius:9px}
+.gmh{display:block;width:100%;margin-top:14px;border:0;border-radius:22px;padding:22px 20px 20px;text-align:center;color:#fff;cursor:pointer;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 0,#ff2a1a 0,#E10600 35%,#4a0200 100%);box-shadow:0 10px 30px rgba(225,6,0,.35)}
+.gmh:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(0,0,0,.12) 14px 16px);pointer-events:none}
+.gmh>*{position:relative}
+.gmh .tg{display:inline-block;background:#000;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;letter-spacing:.5px}
+.gmh h3{white-space:nowrap;font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:.95;margin:10px 0 2px}
+.gmh .sb{font-size:16px;opacity:.95}
+.gmh .eq2{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:46px;margin:14px 0}
+.gmh .eq2 i{width:8px;border-radius:4px;background:#fff;animation:geq2 1s ease-in-out infinite}
+.gmh .eq2 i:nth-child(odd){animation-duration:.8s}.gmh .eq2 i:nth-child(3n){animation-duration:1.3s}.gmh .eq2 i:nth-child(4n){animation-duration:.65s}
+@keyframes geq2{0%,100%{height:8px}50%{height:46px}}
+.gmh .go2{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#E10600;font-weight:800;font-size:20px;border-radius:14px;padding:14px 28px;margin-top:4px}
+.gmh .gbar{height:8px;background:rgba(0,0,0,.35);border-radius:9px;margin-top:16px;overflow:hidden}.gmh .gbar i{display:block;height:100%;background:#fff;border-radius:9px}
+.gmh .ft{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;opacity:.9}
 .gdots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}.gdots i{aspect-ratio:1;border-radius:50%;background:#2a2a2a}.gdots i.ok{background:#2ecc71}.gdots i.no{background:#E10600}
-.gplay{width:150px;height:150px;border-radius:50%;margin:10px auto 6px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#E10600 0,#7a0300 70%);box-shadow:0 0 0 8px rgba(225,6,0,.15);font-size:54px;color:#fff;position:relative}
+.gplay{width:210px;height:210px;border-radius:50%;margin:10px auto 6px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#E10600 0,#7a0300 70%);box-shadow:0 0 0 8px rgba(225,6,0,.15);font-size:74px;color:#fff;position:relative}
 .gplay.on{animation:gpul 1.6s ease-in-out infinite}
 @keyframes gpul{0%,100%{box-shadow:0 0 0 8px rgba(225,6,0,.15)}50%{box-shadow:0 0 0 22px rgba(225,6,0,.05)}}
-.geq{display:flex;gap:4px;justify-content:center;height:26px;align-items:flex-end;margin-bottom:6px}.geq i{width:5px;background:#E10600;border-radius:3px;height:4px}
+.geq{display:flex;gap:5px;justify-content:center;height:40px;align-items:flex-end;margin-bottom:6px}.geq i{width:7px;background:#E10600;border-radius:3px;height:4px}
 .geq.on i{animation:geq 1s ease-in-out infinite}.geq.on i:nth-child(2){animation-duration:.73s}.geq.on i:nth-child(3){animation-duration:1.27s}.geq.on i:nth-child(4){animation-duration:.89s}.geq.on i:nth-child(5){animation-duration:1.13s}.geq.on i:nth-child(6){animation-duration:.67s}.geq.on i:nth-child(7){animation-duration:1.41s}
-@keyframes geq{0%,100%{height:4px}50%{height:26px}}
+@keyframes geq{0%,100%{height:4px}50%{height:40px}}
 .gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.gopts button{background:#1f1f1f;border:2px solid #333;border-radius:16px;padding:16px 0;font-family:'Bebas Neue',sans-serif;font-size:40px;color:#fff;line-height:1}
+.gopts button{background:#1f1f1f;border:2px solid #333;border-radius:18px;padding:22px 0;font-family:'Bebas Neue',sans-serif;font-size:54px;color:#fff;line-height:1}
 .gopts button small{display:block;font-family:Heebo,sans-serif;font-size:12px;color:#9a9a9a;margin-top:2px}
 .gopts button.ok{background:#0f3d22;border-color:#2ecc71}.gopts button.no{background:#3d0606;border-color:#E10600}.gopts button:disabled{opacity:1}
+.gman{margin-top:16px;padding-top:14px;border-top:1px solid #2a2a2a}.gmi{display:flex;gap:8px;margin-top:8px}.gmi input{flex:1;min-width:0;background:#0d0d0d;border:2px solid #333;border-radius:14px;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:34px;text-align:center;padding:8px}.gmi .btn{width:auto;flex:none;padding:0 22px}
 .gres{text-align:center;margin-top:14px;font-size:18px;font-weight:700}
 .gtip{font-size:14px;line-height:1.7;color:#ccc}.gtip table{width:100%;border-collapse:collapse;margin-top:8px}.gtip td{padding:6px 4px;border-bottom:1px solid #222}.gtip td:last-child{direction:ltr;text-align:left;font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff}
 </style>
@@ -367,6 +378,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
     <div id="agrc"></div>
     <div id="introc"></div>
+    <button class="gmh" id="gmhc" onclick="go('gm')"></button>
     <div class="nl" id="nextc">
       <div class="lab" style="color:#fff;opacity:.8">השיעור הבא</div>
       <div class="nlb" id="nlb"></div>
@@ -375,7 +387,6 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     </div>
 
     <div class="pts" id="ptsc"></div>
-    <button class="card gmh" id="gmhc" onclick="go('gm')"></button>
     <div class="card" id="refc"></div>
     <div id="winc"></div>
     <div class="card" id="lbc"></div>
@@ -431,9 +442,8 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div style="height:10px"></div>
   </div></section>
   <section class="view" id="v-gm"><div class="wrap">
-    <button class="muted" style="margin-top:16px;font-size:15px" onclick="go('home')">→ חזרה</button>
-    <h2 style="font-size:46px;margin-top:6px">כמה BPM? 🎯</h2>
-    <div class="muted">שומעים קצב ובוחרים את ה־BPM המדויק. תשובה נכונה = <b style="color:#fff" dir="ltr">+1</b> <b style="color:#fff">נקודה</b>. יש ניסיון אחד לכל רצועה.</div>
+    <h2 style="font-size:46px;margin-top:18px">כמה BPM? 🎯</h2>
+    <div class="muted">שומעים קצב ומזהים את ה־BPM המדויק. בחירה נכונה מ־4 אפשרויות = <b style="color:#fff" dir="ltr">+1</b>, הקלדה ידנית מדויקת = <b style="color:#fff" dir="ltr">+2</b>. יש ניסיון אחד לכל רצועה, ועד 5 נקודות ביום.</div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">ההתקדמות שלי</div><small class="muted" id="gmst"></small></div><div class="gdots" id="gmdots"></div></div>
     <div class="card" id="gmc" style="text-align:center"></div>
     <button class="btn ghost" style="margin-top:12px" id="gmpr">🎧 אימון חופשי (בלי נקודות)</button>
@@ -498,7 +508,7 @@ $('forgot').onclick=async()=>{if(!$('ph').value.trim()){$('lerr').textContent='�
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 
 async function boot(){D=await call('/api/me');setTimeout(()=>{const g=$('glos');if(g)g.onclick=()=>openReader(0)},0);$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'home');loadChat(true);chatLoop();renderNtf()}
-function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
+function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['gm','🎯','משחק'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v){if(!$('v-'+v))v='home';if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmOpen,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
@@ -563,7 +573,12 @@ function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';r
 
 /* ----- points & rewards ----- */
 const CLBL={story:'סטורי של האקדמיה',review:'ביקורת בגוגל',referral:'חבר שנרשם'};
-function renderGmHome(){const g=D.game;if(!g)return;const left=g.total-g.ok-g.miss;$('gmhc').innerHTML=`<span class="e">🎯</span><span class="x"><b>משחק: כמה BPM? 🎧</b><small>${left?`${g.ok} נכונות מתוך ${g.total} · ${g.todayPts>=g.dayMax?'סיימת להיום, מחר עוד '+g.dayMax:'עוד '+(g.dayMax-g.todayPts)+' נקודות פתוחות היום'}`:'סיימת את כל 50 הרצועות 🏆'}</small><div class="gbar"><i style="width:${(g.ok+g.miss)/g.total*100}%"></i></div></span><span style="font-size:22px">‹</span>`}
+function renderGmHome(){const g=D.game;if(!g)return;const left=g.total-g.ok-g.miss,cap=g.todayPts>=g.dayMax;
+ $('gmhc').innerHTML=`<span class="tg">🎧 משחק · ${left?(cap?'סיימת להיום':`+${g.dayMax-g.todayPts} נקודות פתוחות היום`):'הושלם 🏆'}</span>
+ <h3>כמה BPM?</h3><div class="sb">שומעים ביט, מזהים את הקצב המדויק, מקבלים נקודה</div>
+ <div class="eq2">${'<i></i>'.repeat(13)}</div>
+ <span class="go2">${left?(cap?'🎧 אימון חופשי':'▶ שחק עכשיו'):'🎧 אימון חופשי'}</span>
+ <div class="gbar"><i style="width:${(g.ok+g.miss)/g.total*100}%"></i></div><div class="ft"><span>${g.ok} נכונות</span><span>${g.ok+g.miss}/${g.total} רצועות</span></div>`}
 function renderPts(){renderGmHome();const P=D.pts||{total:0},R=D.rewards||[],t=P.total,max=100;
  const ready=R.filter(r=>t>=r.tier&&!r.claim),req=R.filter(r=>r.claim==='requested'),got=R.filter(r=>r.claim==='given');
  $('ptsc').innerHTML=`<div class="hd2"><div><div class="lab">הנקודות שלי · פרסים</div><div class="num en">${t}<small>/ ${max}</small></div></div><button class="chip" id="pway">איך צוברים?</button></div>
@@ -586,7 +601,7 @@ function waysSheet(){const r=D.ptsRules,P=D.pts;
   <div class="way hot"><span class="e">🤝</span><div class="x"><b>חבר שנרשם לקורס</b><small>עם הקוד האישי שלך זה נכנס אוטומטית. נרשם בלי קוד? כתבו את השם שלו למטה</small></div><div class="p">+${r.referral}<small>לחבר</small></div></div>
   <div class="way hot"><span class="e">⭐</span><div class="x"><b>ביקורת על האקדמיה בגוגל</b><small>מעלים צילום מסך של הביקורת. פעם אחת</small></div><div class="p">+${r.review}<small>פעם אחת</small></div></div>
   <div class="way"><span class="e">📹</span><div class="x"><b>סרטון אימון לכל שיעור</b><small>שיעורי הבית, בלשונית השיעורים</small></div><div class="p">+${r.homework}<small>לשיעור</small></div></div>
-  <div class="way"><span class="e">🎯</span><div class="x"><b>משחק זיהוי BPM</b><small>תשובה נכונה = נקודה. עד ${r.gameDayMax} ביום</small></div><div class="p">+${r.game}<small>לתשובה</small></div></div>
+  <div class="way"><span class="e">🎯</span><div class="x"><b>משחק זיהוי BPM</b><small>בחירה נכונה = ${r.game}, הקלדה מדויקת = ${r.gameManual}. עד ${r.gameDayMax} ביום</small></div><div class="p">+${r.gameManual}<small>עד</small></div></div>
   <div class="way"><span class="e">🎚️</span><div class="x"><b>אימון יומי</b><small>לוחצים "התאמנתי היום". עד ${r.practiceWeekMax} בשבוע</small></div><div class="p">+${r.practice}<small>ליום</small></div></div>
  </div>
  <div class="pbtns" style="margin-top:12px"><label class="btn">📲 סטורי<input type="file" accept="image/*" hidden data-cl="story"></label><label class="btn ghost">⭐ ביקורת<input type="file" accept="image/*" hidden data-cl="review"></label></div>
@@ -938,15 +953,20 @@ async function gmOpen(practice,skip){gmStop();GM.practice=practice===true;$('gmp
   <button class="gplay" id="gmpl">▶</button><div class="geq" id="gmeq">${'<i></i>'.repeat(7)}</div>
   <div class="muted" style="font-size:14px">לוחצים ▶, מקשיבים, ובוחרים:</div>
   <div class="gopts">${r.track.opts.map(o=>`<button data-o="${o}">${o}<small>BPM</small></button>`).join('')}</div>
+  <div class="gman"><div class="muted" style="font-size:14px">או שמקלידים בעצמכם את ה־BPM המדויק${GM.practice?'':` · <b style="color:#fff">שווה <span dir="ltr">+${D.ptsRules.gameManual}</span></b>`}</div>
+   <div class="gmi"><input id="gmin" type="number" inputmode="numeric" min="60" max="200" placeholder="למשל 124" dir="ltr"><button class="btn" id="gmib">בדיקה</button></div></div>
   <div class="gres" id="gmres"></div><div id="gmnx"></div>`;
+ $('gmib').onclick=()=>{const v=Math.round(+$('gmin').value);if(!v||v<60||v>200){toast('הקלידו מספר בין 60 ל־200');return}gmAnswer(v,true)};
+ $('gmin').onkeydown=e=>{if(e.key==='Enter')$('gmib').click()};
  $('gmpl').onclick=()=>{GM.timer?gmStop():gmPlay(GM.cur)};
  c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>gmAnswer(+b.dataset.o));}
-async function gmAnswer(v){if(GM.busy||!GM.cur||GM.cur.done)return;GM.busy=true;const tr=GM.cur;let ok,bpm,styleName;
- try{if(GM.practice){ok=v===tr.bpm;bpm=tr.bpm;styleName=GSTN[tr.style]}else{const r=await post('/api/game/answer',{id:tr.id,bpm:v});ok=r.ok;bpm=r.bpm;styleName=r.styleName;D=r.me;render();gmDots(D.game)}}
+async function gmAnswer(v,manual){if(GM.busy||!GM.cur||GM.cur.done)return;GM.busy=true;const tr=GM.cur;let ok,bpm,styleName;
+ try{if(GM.practice){ok=v===tr.bpm;bpm=tr.bpm;styleName=GSTN[tr.style]}else{const r=await post('/api/game/answer',{id:tr.id,bpm:v,manual:!!manual});ok=r.ok;GM.lastPts=r.pts;bpm=r.bpm;styleName=r.styleName;D=r.me;render();gmDots(D.game)}}
  catch(e){GM.busy=false;toast(e.message);return}
  GM.busy=false;tr.done=true;
- document.querySelectorAll('#gmc [data-o]').forEach(b=>{b.disabled=true;const o=+b.dataset.o;if(o===bpm)b.classList.add('ok');else if(o===v)b.classList.add('no')});
- $('gmres').innerHTML=ok?`<span style="color:#2ecc71">🔥 בול! <span dir="ltr">${bpm} BPM</span></span>${GM.practice?'':' <span dir="ltr">+1</span> נקודה'}<div class="muted" style="font-size:14px;font-weight:400">${styleName}</div>`:`<span style="color:#ff6b6b">לא הפעם. זה היה <span dir="ltr">${bpm} BPM</span></span><div class="muted" style="font-size:14px;font-weight:400">${styleName} · אפשר להמשיך לשמוע ולהרגיש את הקצב</div>`;
+ $('gmin').disabled=true;$('gmib').disabled=true;if(manual)$('gmin').style.borderColor=ok?'#2ecc71':'#E10600';
+ document.querySelectorAll('#gmc [data-o]').forEach(b=>{b.disabled=true;const o=+b.dataset.o;if(o===bpm)b.classList.add('ok');else if(o===v&&!manual)b.classList.add('no')});
+ $('gmres').innerHTML=ok?`<span style="color:#2ecc71">🔥 בול! <span dir="ltr">${bpm} BPM</span></span>${GM.practice?'':` <span dir="ltr">+${GM.lastPts}</span> ${GM.lastPts===1?'נקודה':'נקודות'}`}<div class="muted" style="font-size:14px;font-weight:400">${styleName}</div>`:`<span style="color:#ff6b6b">${manual?`הקלדת ${v}. `:''}לא הפעם. זה היה <span dir="ltr">${bpm} BPM</span></span><div class="muted" style="font-size:14px;font-weight:400">${styleName} · אפשר להמשיך לשמוע ולהרגיש את הקצב</div>`;
  $('gmnx').innerHTML=`<button class="btn" style="margin-top:14px" id="gmnb">${GM.practice?'עוד רצועה לאימון ←':'לרצועה הבאה ←'}</button>`;
  $('gmnb').onclick=()=>gmOpen(GM.practice,tr.id)}
 const GSTN={hiphop:'היפ־הופ',reggaeton:'רגאטון / אפרו',disco:'נו־דיסקו',house:'האוס',techno:'טכנו',trap:'טראפ',dnb:'דראם אנד בייס'};

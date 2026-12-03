@@ -174,7 +174,7 @@ db.agreements = db.agreements || [];
 /* ---------- נקודות ופרסים ---------- */
 db.claims = db.claims || [];   // {id,sid,type:'story'|'review'|'referral',fid,text,status,at}
 db.rewardClaims = db.rewardClaims || []; // {id,sid,tier,status:'requested'|'given',at}
-const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20, game: 1, gameDayMax: 5 };
+const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20, game: 1, gameManual: 2, gameDayMax: 5 };
 const REWARDS = [{ tier: 80, name: 'סטנד למחשב', icon: '💻' }, { tier: 100, name: 'ערכת די־ג׳יי', icon: '🎛️' }];
 function pointsOf(st, from, to) {
   const inR = ms => (from == null || ms >= from) && (to == null || ms < to);
@@ -188,13 +188,13 @@ function pointsOf(st, from, to) {
   const review = ok.some(c => c.type === 'review') ? PTS.review : 0;
   const referral = ok.filter(c => c.type === 'referral').length * PTS.referral;
   const bonus = (st.bonus || []).filter(b => inR(Date.parse(b.at))).reduce((a, b) => a + b.pts, 0);
-  const game = Object.values(st.game || {}).filter(g => g.ok && g.pts && inR(Date.parse(g.at))).length * PTS.game;
+  const game = Object.values(st.game || {}).filter(g => g.ok && g.pts && inR(Date.parse(g.at))).reduce((a, g) => a + g.pts, 0);
   return { total: practice + homework + story + review + referral + bonus + game, practice, homework, story, review, referral, bonus, game };
 }
 // משחק BPM
 function gameState(st) {
   const g = st.game || {}, today = GCAL.local(Date.now()).date, L = Object.values(g);
-  const todayPts = L.filter(x => x.ok && x.pts && GCAL.local(Date.parse(x.at)).date === today).length;
+  const todayPts = L.filter(x => x.ok && x.pts && GCAL.local(Date.parse(x.at)).date === today).reduce((a, x) => a + x.pts, 0);
   return { total: GAME.TRACKS.length, ok: L.filter(x => x.ok).length, miss: L.filter(x => !x.ok).length, todayPts, dayMax: PTS.gameDayMax, map: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.ok ? 1 : 0])) };
 }
 const gameTrack = (tr, st) => ({ id: tr.id, bpm: tr.bpm, style: tr.style, seed: tr.seed, opts: GAME.options(tr, +st.id || 1) });
@@ -669,9 +669,9 @@ async function api(req, res, p, q) {
       st.game = st.game || {};
       if (st.game[tr.id]) return send(res, 400, { error: 'כבר ענית על הרצועה הזאת' });
       const gs = gameState(st); if (gs.todayPts >= gs.dayMax) return send(res, 400, { error: 'הגעת למקסימום הנקודות להיום מהמשחק' });
-      const ok = +b.bpm === tr.bpm;
-      st.game[tr.id] = { ok, pts: ok ? 1 : 0, at: now() }; save();
-      return send(res, 200, { ok, bpm: tr.bpm, styleName: GAME.STYLES[tr.style].name, me: studentView(st) });
+      const ok = Math.round(+b.bpm) === tr.bpm, manual = !!b.manual, pts = ok ? Math.min(manual ? PTS.gameManual : PTS.game, gs.dayMax - gs.todayPts) : 0;
+      st.game[tr.id] = { ok, pts, manual, at: now() }; save();
+      return send(res, 200, { ok, pts, bpm: tr.bpm, styleName: GAME.STYLES[tr.style].name, me: studentView(st) });
     }
     if (p === '/api/lb-hide' && M === 'POST') { const b = await readJSON(req); st.lbHide = !!b.hide; save(); return send(res, 200, studentView(st)); }
     if (p === '/api/reward' && M === 'POST') {
