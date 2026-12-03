@@ -477,4 +477,20 @@ if(o)setTimeout(()=>IN.focus({preventScroll:true}),100);else FAB.focus()};
 FAB.addEventListener("click",()=>toggle(true));document.getElementById("ai-x").addEventListener("click",()=>toggle(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!BOX.hidden)toggle(false)});}
 {const tb=document.getElementById("topbar");const f=()=>tb.classList.toggle("stuck",scrollY>60);addEventListener("scroll",f,{passive:true});f()}
-</script></body></html>
+</script><script>
+/* קוד חבר: ?ref=EMXXXX → באנר הנחה וקוד בכל הודעת וואטסאפ */
+(function(){try{
+ var q=new URLSearchParams(location.search).get('ref');var code=(q||localStorage.getItem('em-ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);
+ if(!code)return;
+ fetch('https://exportmusic.onrender.com/api/ref/'+code).then(function(r){return r.json()}).then(function(j){
+  if(!j.valid){localStorage.removeItem('em-ref');return}
+  try{localStorage.setItem('em-ref',code)}catch(e){}
+  var b=document.createElement('div');b.setAttribute('role','status');
+  b.style.cssText='position:sticky;top:0;z-index:9999;background:#E10600;color:#fff;text-align:center;font-weight:700;padding:10px 14px;font-size:15px;font-family:inherit';
+  b.textContent='🎟️ הגעת עם קוד חבר '+code+': ₪'+j.discount+' הנחה על הקורס בהרשמה!';document.body.prepend(b);
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="wa.me/972555645448"]');if(!a)return;
+   try{var u=new URL(a.href);var t=u.searchParams.get('text')||'';if(t.indexOf(code)<0){u.searchParams.set('text',t+'\nקוד חבר: '+code+' (₪'+j.discount+' הנחה)');a.href=u.toString()}}catch(x){}},true);
+ }).catch(function(){});
+}catch(e){}})();
+</script>
+</body></html>

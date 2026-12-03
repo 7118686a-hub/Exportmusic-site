@@ -175,18 +175,40 @@ db.claims = db.claims || [];   // {id,sid,type:'story'|'review'|'referral',fid,t
 db.rewardClaims = db.rewardClaims || []; // {id,sid,tier,status:'requested'|'given',at}
 const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20 };
 const REWARDS = [{ tier: 80, name: 'סטנד למחשב', icon: '💻' }, { tier: 100, name: 'ערכת די־ג׳יי', icon: '🎛️' }];
-function pointsOf(st) {
-  const wk = {}; (st.practice || []).forEach(d => { const k = weekKey(Date.parse(d + 'T12:00:00Z')); wk[k] = (wk[k] || 0) + 1; });
+function pointsOf(st, from, to) {
+  const inR = ms => (from == null || ms >= from) && (to == null || ms < to);
+  const wk = {}; (st.practice || []).forEach(d => { const ms = Date.parse(d + 'T12:00:00Z'); if (!inR(ms)) return; const k = weekKey(ms); wk[k] = (wk[k] || 0) + 1; });
   const practice = Object.values(wk).reduce((a, n) => a + Math.min(n, PTS.practiceWeekMax), 0) * PTS.practice;
-  const hwLessons = new Set(db.homework.filter(h => h.sid === st.id).map(h => h.lesson));
-  const homework = hwLessons.size * PTS.homework;
-  const ok = db.claims.filter(c => c.sid === st.id && c.status === 'approved');
-  const sw = {}; ok.filter(c => c.type === 'story').forEach(c => { const k = weekKey(Date.parse(c.at)); sw[k] = (sw[k] || 0) + 1; });
+  const firstHw = {}; db.homework.filter(h => h.sid === st.id).forEach(h => { const ms = Date.parse(h.at); if (firstHw[h.lesson] == null || ms < firstHw[h.lesson]) firstHw[h.lesson] = ms; });
+  const homework = Object.values(firstHw).filter(inR).length * PTS.homework;
+  const ok = db.claims.filter(c => c.sid === st.id && c.status === 'approved' && inR(Date.parse(c.decidedAt || c.at)));
+  const sw = {}; ok.filter(c => c.type === 'story').forEach(c => { const k = weekKey(Date.parse(c.decidedAt || c.at)); sw[k] = (sw[k] || 0) + 1; });
   const story = Object.values(sw).reduce((a, n) => a + Math.min(n, PTS.storyWeekMax), 0) * PTS.story;
   const review = ok.some(c => c.type === 'review') ? PTS.review : 0;
   const referral = ok.filter(c => c.type === 'referral').length * PTS.referral;
-  const bonus = (st.bonus || []).reduce((a, b) => a + b.pts, 0);
+  const bonus = (st.bonus || []).filter(b => inR(Date.parse(b.at))).reduce((a, b) => a + b.pts, 0);
   return { total: practice + homework + story + review + referral + bonus, practice, homework, story, review, referral, bonus };
+}
+// אלופי החודש: נקודות שנצברו בחודש הנוכחי (שעון ישראל)
+function monthRange(offset) {
+  const L = GCAL.local(Date.now()); let [y, m] = L.date.split('-').map(Number); m += offset; while (m < 1) { m += 12; y--; }
+  const from = GCAL.zoned(`${y}-${String(m).padStart(2, '0')}-01`, '00:00');
+  let ny = y, nm = m + 1; if (nm > 12) { nm = 1; ny++; }
+  return { from, to: GCAL.zoned(`${ny}-${String(nm).padStart(2, '0')}-01`, '00:00'), label: `${String(m).padStart(2, '0')}/${y}` };
+}
+function leaderboard(offset) {
+  const r = monthRange(offset || 0);
+  const rows = db.students.filter(x => x.active !== false).map(x => ({ sid: x.id, name: x.name, hide: !!x.lbHide, pts: pointsOf(x, r.from, r.to).total })).filter(x => x.pts > 0).sort((a, b) => b.pts - a.pts);
+  return { label: r.label, rows };
+}
+const shortName = n => { const p = String(n || '').trim().split(/\s+/); return p[0] + (p[1] ? ' ' + p[1][0] + '׳' : ''); };
+// קוד חבר אישי
+db.refDiscount = db.refDiscount == null ? 200 : db.refDiscount;
+function refCodeOf(st) {
+  if (st.refCode) return st.refCode;
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c;
+  do { c = 'EM' + Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join(''); } while (db.students.some(x => x.refCode === c));
+  st.refCode = c; save(); return c;
 }
 db.biz = db.biz || { name: 'Export Music', bizId: '', address: 'בן יהודה 34, מגדל העיר, ירושלים', signer: '', sig: '' };
 function validIsraeliId(v) { const s = String(v || '').replace(/\D/g, ''); if (s.length < 5 || s.length > 9) return false; const id = s.padStart(9, '0'); let sum = 0; for (let i = 0; i < 9; i++) { let d = +id[i] * ((i % 2) + 1); if (d > 9) d -= 9; sum += d; } return sum % 10 === 0; }
@@ -298,7 +320,9 @@ function studentView(st) {
       if (st.track === 'private') { const b = db.bookings.filter(x => x.sid === st.id && x.status === 'approved' && Date.parse(x.end) > Date.now()).sort((a, c) => a.start.localeCompare(c.start))[0]; return b ? { start: b.start, end: b.end, id: b.id, change: b.change ? { start: b.change.start, end: b.change.end } : null } : null; }
       return st.group ? nextGroupLesson(st.group) : null;
     })(),
-    done, total: syl.length, xp, pts, ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today),
+    done, total: syl.length, xp, pts,
+    refCode: refCodeOf(st), refDiscount: db.refDiscount, lbHide: !!st.lbHide,
+    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id })), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today),
     graduated: done >= syl.length,
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
@@ -336,6 +360,9 @@ function adminView() {
     claims: db.claims.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200).map(c => ({ id: c.id, sid: c.sid, type: c.type, f: c.fid, text: c.text, status: c.status, at: c.at })),
     rewardClaims: db.rewardClaims.map(r => Object.assign({}, r, { name: (REWARDS.find(x => x.tier === r.tier) || {}).name })),
     points: Object.fromEntries(db.students.map(x => [x.id, pointsOf(x)])),
+    refDiscount: db.refDiscount,
+    refCodes: Object.fromEntries(db.students.map(x => [x.id, refCodeOf(x)])),
+    lbNow: leaderboard(0), lbPrev: leaderboard(-1),
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
@@ -408,6 +435,7 @@ const extOf = (n, allowed, def) => { const e = path.extname(String(n || '')).toL
 
 /* ---------- api ---------- */
 async function api(req, res, p, q) {
+  let m0;
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const M = req.method;
 
@@ -445,6 +473,10 @@ async function api(req, res, p, q) {
     return send(res, 200, { ok: true });
   }
 
+  if ((m0 = p.match(/^\/api\/ref\/(\w+)$/)) && M === 'GET') {
+    const st = db.students.find(x => x.refCode && x.refCode === m0[1].toUpperCase() && x.active !== false);
+    return send(res, 200, st ? { valid: true, code: st.refCode, discount: db.refDiscount } : { valid: false }, { 'Access-Control-Allow-Origin': '*' });
+  }
   if (p === '/api/store' && M === 'GET') {
     const S0 = session(req), adm = S0 && S0.role === 'admin';
     if (!db.storeOpen && !adm) return send(res, 200, { open: false, products: [] });
@@ -577,6 +609,7 @@ async function api(req, res, p, q) {
       toAdmins({ title: `${st.name} שלח/ה לאישור נקודות`, body: lbl, url: '/admin#mx' });
       return send(res, 200, studentView(st));
     }
+    if (p === '/api/lb-hide' && M === 'POST') { const b = await readJSON(req); st.lbHide = !!b.hide; save(); return send(res, 200, studentView(st)); }
     if (p === '/api/reward' && M === 'POST') {
       const b = await readJSON(req); const r = REWARDS.find(x => x.tier === +b.tier);
       if (!r) return send(res, 400, { error: 'פרס לא קיים' });
@@ -724,8 +757,19 @@ async function api(req, res, p, q) {
     const track = SYL.names[b.track] ? b.track : 'group';
     const code = newCode(), salt = crypto.randomBytes(8).toString('hex');
     const st = { id: id(), name, phone, track, group: clean(b.group, 60), done: 0, salt, codeHash: hash(code, salt), created: now(), active: true, nextLesson: clean(b.nextLesson, 80) };
-    db.students.push(st); save();
-    return send(res, 200, { ok: true, id: st.id, code, phone });
+    let refBy = null;
+    if (b.refCode) {
+      refBy = db.students.find(x => x.refCode && x.refCode === clean(b.refCode, 12).toUpperCase());
+      if (!refBy) return send(res, 400, { error: 'קוד החבר לא נמצא' });
+      st.referredBy = refBy.id;
+    }
+    db.students.push(st);
+    if (refBy) {
+      db.claims.push({ id: id(), sid: refBy.id, type: 'referral', fid: '', text: name, status: 'approved', auto: true, at: now(), decidedAt: now() });
+      toStudent(refBy.id, { title: `🎉 ${name.split(' ')[0]} נרשם/ה עם הקוד שלך!`, body: `+${PTS.referral} נקודות. תודה שהבאת חבר 🤝`, url: '/area#home' });
+    }
+    save();
+    return send(res, 200, { ok: true, id: st.id, code, phone, refBy: refBy ? refBy.name : '' });
   }
   if ((m = p.match(/^\/api\/admin\/student\/(\d+)$/)) && M === 'PUT') {
     const st = findSt(m[1]); if (!st) return send(res, 404, { error: 'לא נמצא' });
@@ -994,6 +1038,7 @@ async function api(req, res, p, q) {
     if (a.status === 'signed') return send(res, 400, { error: 'אי אפשר למחוק הסכם חתום' });
     a.status = 'void'; save(); return send(res, 200, { ok: true });
   }
+  if (p === '/api/admin/ref-discount' && M === 'POST') { const b = await readJSON(req); db.refDiscount = Math.max(0, Math.min(5000, Math.round(+b.discount || 0))); save(); return send(res, 200, { ok: true }); }
   if (p === '/api/admin/store-open' && M === 'POST') { const b = await readJSON(req); db.storeOpen = !!b.open; save(); return send(res, 200, { ok: true, open: db.storeOpen }); }
   if (p === '/api/admin/product' && M === 'POST') {
     const b = await readJSON(req);
@@ -1102,6 +1147,7 @@ http.createServer(async (req, res) => {
     if (u.pathname.startsWith('/api/')) return await api(req, res, u.pathname, u.searchParams);
     if (req.method !== 'GET' && req.method !== 'HEAD') return notFound(res);
     if (u.pathname === '/area' || u.pathname === '/admin' || u.pathname === '/teacher' || u.pathname === '/store' || u.pathname === '/agreement') return serveStatic(req, res, u.pathname + '.html');
+    if (/^\/r\/\w+$/.test(u.pathname)) { res.writeHead(302, { Location: '/?ref=' + encodeURIComponent(u.pathname.slice(3).toUpperCase()) }); return res.end(); }
     if (u.pathname === '/sw.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return fs.createReadStream(path.join(ROOT, 'sw.js')).pipe(res); }
     if (u.pathname === '/area.webmanifest' || u.pathname === '/admin.webmanifest' || u.pathname === '/teacher.webmanifest') {
       const adm = u.pathname.startsWith('/admin'), tch = u.pathname.startsWith('/teacher');

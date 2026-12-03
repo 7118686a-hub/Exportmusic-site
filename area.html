@@ -304,6 +304,12 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .way .p{direction:ltr;flex:none;font-family:"Bebas Neue",Impact;font-size:26px;color:#E10600;line-height:1;text-align:center}.way .p small{display:block;font-family:Heebo;font-size:11px;color:#888}
 .way.hot{border-color:#E10600;background:#1d0504}
 .clm{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #222;font-size:14px}
+.ref{display:flex;align-items:center;gap:12px}
+.ref .code{font-family:"Bebas Neue",Impact;font-size:40px;letter-spacing:.08em;color:#fff;background:#000;border:2px dashed #E10600;border-radius:12px;padding:2px 14px;direction:ltr}
+.lbr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #222}
+.lbr .rk{width:34px;height:34px;border-radius:50%;background:#1f1f1f;display:flex;align-items:center;justify-content:center;font-family:"Bebas Neue",Impact;font-size:20px;flex:none}
+.lbr.r1 .rk{background:#E10600}.lbr.me{background:#1d0504;border-radius:12px;padding:10px 8px}
+.lbr .nm2{flex:1;font-weight:700}.lbr .pt{font-family:"Bebas Neue",Impact;font-size:24px}
 </style>
 </head>
 <body>
@@ -342,6 +348,8 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     </div>
 
     <div class="pts" id="ptsc"></div>
+    <div class="card" id="refc"></div>
+    <div class="card" id="lbc"></div>
     <div class="card" id="evc" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">אירועים קרובים</div><small class="muted" id="evn"></small></div><div class="evs" id="evl"></div></div>
 
     <div class="row">
@@ -402,6 +410,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view" id="v-me"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">הפרופיל שלי</h2>
+    <div class="card"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="lbh" style="width:22px;height:22px;accent-color:#E10600"><span>להסתיר את השם שלי בטבלת אלופי החודש</span></label></div>
     <div class="card"><div class="lab">התגים שלי</div><div class="bgs" id="bgs"></div></div>
     <div class="card"><div class="lab">שיתוף</div><p style="margin:6px 0 12px">כרטיס מעוצב לסטורי, עם ההתקדמות שלך.</p><canvas id="cv" width="1080" height="1920" style="width:100%;border-radius:14px;display:block"></canvas><button class="btn" style="margin-top:12px" id="dl">📲 שמירה / שיתוף</button></div>
     <div class="card"><div class="lab">הערות מהמורה</div><div id="nts"></div></div>
@@ -457,7 +466,8 @@ function render(){
  $('pg').textContent=D.done+"/"+D.total;setTimeout(()=>$('rg').style.strokeDashoffset=352-352*D.done/D.total,80);
  if(D.graduated){$('wb').textContent='דיג׳יי מוסמך 🏆';$('cdn').textContent='✓';$('cdt').textContent='סיימת את הקורס! האזור נשאר שלך'}
  else{$('cdn').textContent=D.total-D.done;}
- renderNext();renderEvents();renderIntro();renderAgr();renderPts();
+ renderNext();renderEvents();renderIntro();renderAgr();renderPts();renderRef();renderLb();
+ $('lbh').checked=!!D.lbHide;$('lbh').onchange=async()=>{try{D=await post('/api/lb-hide',{hide:$('lbh').checked});toast($('lbh').checked?'השם שלך מוסתר בטבלה':'השם שלך מוצג בטבלה')}catch(e){toast(e.message)}};
  
  $('lastnote').innerHTML=D.notes[0]?`<div class="note"><b>${esc(D.notes[0].text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${D.notes[0].lesson?'אחרי שיעור '+D.notes[0].lesson+' · ':''}${dt(D.notes[0].at)}</div></div>`:'<div class="emp">ההערות מהמורה יופיעו כאן</div>';
  const days=['א','ב','ג','ד','ה','ו','ש'],td=new Date().getDay();
@@ -527,7 +537,7 @@ function waysSheet(){const r=D.ptsRules,P=D.pts;
  $('shi').innerHTML=`<div class="lab">הנקודות שלי</div><h2>איך צוברים נקודות</h2><div class="muted">ב־80 נקודות מקבלים <b style="color:#fff">סטנד למחשב 💻</b>, וב־100 <b style="color:#fff">ערכת די־ג׳יי 🎛️</b>.</div>
  <div class="ways">
   <div class="way hot"><span class="e">📲</span><div class="x"><b>סטורי שמתייג את האקדמיה</b><small>מעלים צילום מסך של הסטורי. עד ${r.storyWeekMax} בשבוע</small></div><div class="p">+${r.story}<small>לסטורי</small></div></div>
-  <div class="way hot"><span class="e">🤝</span><div class="x"><b>חבר שנרשם לקורס</b><small>כותבים את השם שלו, ואנחנו מאשרים כשנרשם</small></div><div class="p">+${r.referral}<small>לחבר</small></div></div>
+  <div class="way hot"><span class="e">🤝</span><div class="x"><b>חבר שנרשם לקורס</b><small>עם הקוד האישי שלך זה נכנס אוטומטית. נרשם בלי קוד? כתבו את השם שלו למטה</small></div><div class="p">+${r.referral}<small>לחבר</small></div></div>
   <div class="way hot"><span class="e">⭐</span><div class="x"><b>ביקורת על האקדמיה בגוגל</b><small>מעלים צילום מסך של הביקורת. פעם אחת</small></div><div class="p">+${r.review}<small>פעם אחת</small></div></div>
   <div class="way"><span class="e">📹</span><div class="x"><b>סרטון אימון לכל שיעור</b><small>שיעורי הבית, בלשונית השיעורים</small></div><div class="p">+${r.homework}<small>לשיעור</small></div></div>
   <div class="way"><span class="e">🎚️</span><div class="x"><b>אימון יומי</b><small>לוחצים "התאמנתי היום". עד ${r.practiceWeekMax} בשבוע</small></div><div class="p">+${r.practice}<small>ליום</small></div></div>
@@ -540,6 +550,18 @@ function waysSheet(){const r=D.ptsRules,P=D.pts;
  <button class="btn ghost" style="margin-top:12px" id="shx">סגירה</button>`;
  $('sh').classList.add('on');$('shx').onclick=closeSh;bindClaims($('shi'));
  $('refb').onclick=async()=>{const n=$('refn').value.trim();if(n.length<2){toast('צריך שם');return}try{const r2=await fetch('/api/claim?type=referral',{method:'POST',credentials:'same-origin',headers:{'X-Text':encodeURIComponent(n)}});const j=await r2.json();if(!r2.ok)throw new Error(j.error);D=j;closeSh();render();toast('🤝 נשלח! הנקודות ייכנסו כשהחבר יירשם')}catch(e){toast(e.message)}}}
+
+
+/* ----- referral & leaderboard ----- */
+function renderRef(){const c=D.refCode,link=location.origin+'/r/'+c,msg=`היי! אני לומד/ת תקלוט ב־Export Music בירושלים ואני ממליץ/ה בחום 🎧\nעם הקוד שלי ${c} מקבלים ₪${D.refDiscount} הנחה על הקורס:\n${link}`;
+ $('refc').innerHTML=`<div class="lab">הקוד האישי שלך · חבר מביא חבר</div><div class="ref" style="margin-top:8px"><span class="code">${esc(c)}</span><div style="font-size:14px;color:#ccc">חבר שנרשם עם הקוד מקבל <b style="color:#fff">₪${D.refDiscount} הנחה</b>, ואתה <b style="color:#fff" dir="ltr">+${D.ptsRules.referral}</b> <b style="color:#fff">נקודות</b> אוטומטית</div></div>
+  <div class="pbtns" style="margin-top:12px"><a class="btn" style="background:#1fa64a" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 שליחה בוואטסאפ</a><button class="btn ghost" id="refsh">🔗 שיתוף / העתקה</button></div>`;
+ $('refsh').onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(msg);toast('✓ הועתק')}catch(e){toast(link)}}}
+function renderLb(){const L=D.leaderboard;if(!L){$('lbc').style.display='none';return}
+ $('lbc').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">🏆 אלופי החודש · ${esc(L.label)}</div><small class="muted">${L.myRank?'המקום שלך: '+L.myRank:''}</small></div>
+  <div class="muted" style="font-size:13px;margin:4px 0 6px">מי שצובר הכי הרבה נקודות החודש זוכה ב<b style="color:#fff">שעת סטודיו חינם 🎧</b></div>
+  ${L.top.map(r=>`<div class="lbr ${r.rank===1?'r1':''} ${r.me?'me':''}"><span class="rk">${r.rank===1?'👑':r.rank}</span><span class="nm2">${esc(r.name)}</span><span class="pt en">${r.pts}</span></div>`).join('')||'<div class="muted" style="padding:8px 0">עוד אין נקודות החודש. הראשון שצובר, מוביל!</div>'}
+  ${L.myRank>5?`<div class="lbr me"><span class="rk">${L.myRank}</span><span class="nm2">אני</span><span class="pt en">${L.myPts}</span></div>`:''}`}
 
 /* ----- agreements ----- */
 function renderAgr(){const L=D.agreements||[],pend=L.filter(a=>a.status==='sent');

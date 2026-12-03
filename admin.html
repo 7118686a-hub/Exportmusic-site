@@ -246,6 +246,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
   <section class="view" id="v-mx"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">נקודות ופרסים</h2>
     <div class="muted">סטוריז, ביקורות וחברים שהתלמידים שלחו לאישור, ופרסים למימוש.</div>
+    <div class="card" id="lbadm"></div>
     <div id="rwl"></div>
     <div id="cll"></div>
     <h2 style="font-size:38px;margin-top:24px">שיעורי בית</h2>
@@ -330,7 +331,7 @@ function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יו�
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
-function render(){renderSt();renderBiz();renderCal();renderLs();renderLf();renderHw();renderClaims();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
+function render(){renderSt();renderBiz();renderCal();renderLs();renderLf();renderHw();renderClaims();renderLbAdm();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
 
 /* ----- students ----- */
 function renderSt(){
@@ -366,13 +367,14 @@ $('add').onclick=()=>{sheet(`<div class="lab en">NEW STUDENT</div><h2>תלמיד
  <span class="fl">שם מלא</span><input id="an"><span class="fl">טלפון</span><input id="ap" type="tel" dir="ltr" style="text-align:right" placeholder="0541234567">
  <span class="fl">מסלול</span><select id="at">${trackOpts('group')}</select><span class="fl">קבוצה</span><select id="ag">${groupOpts(A.groups[0])}</select>
  <span class="fl">השיעור הראשון (לא חובה)</span><input id="anx" placeholder="למשל: יום ג׳ 08.12 · 18:00–21:00">
+ <span class="fl">קוד חבר (אם הגיע עם קוד של תלמיד)</span><input id="arf" placeholder="למשל EM7K2Q" dir="ltr" style="text-align:right;text-transform:uppercase">
  <button class="btn" style="margin-top:14px" id="acr">יצירת חשבון וקוד</button><div id="ares"></div>`);
- $('acr').onclick=async()=>{try{const r=await post('/api/admin/student',{name:$('an').value,phone:$('ap').value,track:$('at').value,group:$('ag').value,nextLesson:$('anx').value});
+ $('acr').onclick=async()=>{try{const r=await post('/api/admin/student',{name:$('an').value,phone:$('ap').value,track:$('at').value,group:$('ag').value,nextLesson:$('anx').value,refCode:$('arf').value.trim()});if(r.refBy)toast(`🎉 ${r.refBy} קיבל/ה ${20} נקודות על החבר`);
   $('acr').style.display='none';$('ares').innerHTML=showCode($('an').value.trim(),r.phone,r.code,true);await load();render()}catch(e){toast(e.message)}}};
 
 function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot=A.totals[s.track];
  const notes=A.notes.filter(n=>n.sid===id),inv=A.invoices.filter(v=>v.sid===id);
- sheet(`<div class="lab en">STUDENT</div><h2>${esc(s.name)}</h2><div class="muted">${esc(s.phone)} · כניסה אחרונה: ${dt(s.lastLogin)}</div>
+ sheet(`<div class="lab en">STUDENT</div><h2>${esc(s.name)}</h2><div class="muted">${esc(s.phone)} · כניסה אחרונה: ${dt(s.lastLogin)} · קוד חבר: <b class="en">${esc((A.refCodes||{})[id]||"")}</b></div>
  <div class="card"><div class="lab en">NOTE</div><textarea id="nt" rows="3" style="margin-top:8px" placeholder="למשל: מעברים מעולים, לתרגל עוד Hot Cue"></textarea>
   <label class="ck" style="border:0"><input type="checkbox" id="ni"><span>הערה פנימית (רק אתה רואה)</span></label><button class="btn" id="nsv">שמירת הערה</button>
   ${notes.map(n=>`<div class="note"><b>${n.internal?'🔒 ':''}${esc(n.text)}</b><div style="display:flex;justify-content:space-between" class="muted"><small>${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</small><button class="del" data-n="${n.id}">מחיקה</button></div></div>`).join('')}</div>
@@ -629,6 +631,15 @@ function renderClaims(){const C=(A.claims||[]).filter(c=>c.status==='pending'),R
   <div class="acts" style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" style="flex:1" data-ca="${c.id}">✓ אישור</button><button class="btn ghost sm" style="flex:1" data-cr="${c.id}">✗ לא מאשר</button></div></div>`).join('')||(R.length?'':'<div class="emp">אין בקשות לנקודות שממתינות</div>');
  document.querySelectorAll('#rwl [data-rg]').forEach(b=>b.onclick=async()=>{await post('/api/admin/reward/'+b.dataset.rg);await load();render();toast('✓ עודכן, התלמיד קיבל התראה')});
  document.querySelectorAll('#cll [data-ca],#cll [data-cr]').forEach(b=>b.onclick=async()=>{try{await post('/api/admin/claim/'+(b.dataset.ca||b.dataset.cr),{action:b.dataset.ca?'approve':'reject'});await load();render();toast(b.dataset.ca?'✓ אושר, הנקודות נוספו':'עודכן')}catch(e){toast(e.message)}})}
+
+
+function renderLbAdm(){const N=A.lbNow||{rows:[]},P=A.lbPrev||{rows:[]};
+ const rows=(L)=>L.rows.slice(0,5).map((r,i)=>`<div class="inv"><span>${i===0?'👑':i+1}. <b>${esc(r.name)}</b>${r.hide?' <small class="muted">(מוסתר בטבלה)</small>':''}</span><b class="en">${r.pts}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות</div>';
+ $('lbadm').innerHTML=`<div class="lab en">LEADERBOARD · אלופי החודש ${esc(N.label||'')}</div>${rows(N)}
+  ${P.rows.length?`<div class="mission" style="margin-top:10px">🏆 הזוכה בחודש שעבר (${esc(P.label)}): <b>${esc(P.rows[0].name)}</b> עם ${P.rows[0].pts} נקודות. מגיעה לו/ה שעת סטודיו חינם 🎧</div>`:''}
+  <div class="lab en" style="margin-top:14px">REFERRAL · חבר מביא חבר</div><div class="muted" style="font-size:13px">לכל תלמיד יש קוד אישי. חבר שנרשם עם הקוד מקבל הנחה, ובעל הקוד מקבל 20 נקודות כשאתה מוסיף את החבר עם הקוד.</div>
+  <div class="row" style="margin-top:8px;align-items:center"><span style="flex:none">הנחה לחבר ₪</span><input id="rdis" inputmode="numeric" value="${A.refDiscount||0}" style="flex:.6"><button class="btn sm" style="flex:none" id="rdsv">שמירה</button></div>`;
+ $('rdsv').onclick=async()=>{try{await post('/api/admin/ref-discount',{discount:+$('rdis').value});await load();renderLbAdm();toast('✓ נשמר')}catch(e){toast(e.message)}}}
 
 /* ----- mixes ----- */
 function renderMx(){$('mxl').innerHTML=A.mixes.map(m=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">${esc(m.name)}</b><small class="muted">${dt(m.at)}</small></div><div class="muted">${esc(stName(m.sid))}${m.comments.length?'':' · <span style="color:var(--r)">ממתין לפידבק</span>'}</div>
