@@ -897,7 +897,7 @@ function renderRx(){if(!D)return;const R=D.remixes;const top=R.length?Math.max(.
  $('flt').innerHTML=gs.map(g=>`<button class="${g===flt?'on':''}">${esc(g)}</button>`).join('');
  document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{flt=b.textContent;renderRx()});
  const L=R.filter(r=>flt==='הכול'||(flt==='השבוע'?r.drop===top:flt==='❤️ שמורים'?fav[r.id]:r.genre===flt));
- $('rxl').innerHTML=L.map(r=>`<div class="tr ${playing===r.f?'play':''}"><button class="pl" data-f="${esc(r.f)}">${playing===r.f&&!$('au').paused?'❚❚':'▶'}</button><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted" dir="auto">${esc(r.artist||'')}</small><div>${r.drop===top?'<span class="tg new">חדש</span>':''}${r.bpm?`<span class="tg en">${r.bpm} BPM</span>`:''}${r.genre?`<span class="tg en">${esc(r.genre)}</span>`:''}</div></div><button class="hv" data-v="${r.id}">${fav[r.id]?'❤️':'🤍'}</button><a class="hv" href="/api/file/${encodeURIComponent(r.f)}?dl=1" target="_blank" rel="noopener" aria-label="הורדה">⬇</a></div>`).join('')||'<div class="emp">אין כאן טרקים עדיין</div>';
+ $('rxl').innerHTML=L.map(r=>`<div class="tr ${playing===r.f?'play':''}"><button class="pl" data-f="${esc(r.f)}">${playing===r.f&&!$('au').paused?'❚❚':'▶'}</button><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted" dir="auto">${esc(r.artist||'')}</small><div>${r.drop===top?'<span class="tg new">חדש</span>':''}${r.bpm?`<span class="tg en">${r.bpm} BPM</span>`:''}${r.genre?`<span class="tg en">${esc(r.genre)}</span>`:''}</div></div><button class="hv" data-v="${r.id}">${fav[r.id]?'❤️':'🤍'}</button><a class="hv" href="/api/file/${encodeURIComponent(r.f)}?dl=1" data-dn="${esc((r.artist?r.artist+' - ':'')+r.name)}" aria-label="הורדה">⬇</a></div>`).join('')||'<div class="emp">אין כאן טרקים עדיין</div>';
  document.querySelectorAll('#rxl .pl').forEach(b=>b.onclick=()=>play(b.dataset.f,0));
  document.querySelectorAll('#rxl [data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;fav[k]=!fav[k];try{localStorage.setItem('em-fav',JSON.stringify(fav))}catch(e){}renderRx()})}
 
@@ -1125,6 +1125,30 @@ let LV_V='home';
 function livePing(v){if(v)LV_V=v;if(!D)return;fetch('/api/ping',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:LV_V})}).catch(()=>{})}
 setInterval(()=>{if(!document.hidden&&D&&$('app').style.display!=='none')livePing()},25000);
 document.addEventListener('visibilitychange',()=>{if(!D)return;if(document.hidden){try{navigator.sendBeacon('/api/ping',new Blob([JSON.stringify({off:1})],{type:'application/json'}))}catch(e){}}else livePing()});
+
+/* ----- הורדת מוזיקה לטלפון (גם מתוך האפליקציה שעל מסך הבית באייפון) ----- */
+const isIOSdl=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href*="?dl=1"]');if(!a)return;e.preventDefault();dlFile(a.getAttribute('href'),a.dataset.dn||'')});
+async function dlFile(url,nm){
+ $('shi').innerHTML=`<div class="lab">הורדה</div><h2 style="font-size:26px">${esc(nm||'קובץ')}</h2><div class="prog on" style="display:block;margin-top:14px"><i id="dlp" style="width:0"></i></div><div class="muted" id="dlt" style="margin-top:8px">מוריד…</div><div id="dla"></div><button class="btn ghost" style="margin-top:12px" id="shx">סגירה</button>`;
+ $('sh').classList.add('on');$('shx').onclick=closeSh;
+ let blob,fn;
+ try{const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw new Error(r.status===401?'צריך להתחבר מחדש':'ההורדה נכשלה');
+  const cd=r.headers.get('Content-Disposition')||'',mm=/filename\*=UTF-8''([^;]+)/.exec(cd);fn=mm?decodeURIComponent(mm[1]):(nm||'track')+'.mp3';
+  const tot=+r.headers.get('Content-Length')||0;
+  if(r.body&&r.body.getReader&&tot){const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const p=$('dlp');if(p)p.style.width=Math.round(got/tot*100)+'%';const t=$('dlt');if(t)t.textContent=`מוריד… ${(got/1048576).toFixed(1)} / ${(tot/1048576).toFixed(1)} MB`}
+   blob=new Blob(parts,{type:r.headers.get('Content-Type')||'audio/mpeg'})}else blob=await r.blob()}
+ catch(err){const t=$('dlt');if(t)t.textContent='❌ '+(err.message||'ההורדה נכשלה');return}
+ const p=$('dlp');if(p)p.style.width='100%';
+ const file=new File([blob],fn,{type:blob.type||'audio/mpeg'});
+ const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+ const save=()=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+ if(canShare&&(isIOSdl||/Android/i.test(navigator.userAgent))){
+  $('dlt').innerHTML=isIOSdl?'✓ הקובץ מוכן. לוחצים על הכפתור ובוחרים <b style="color:#fff">"שמירה בקבצים"</b> (או שולחים בוואטסאפ / AirDrop). הקובץ יופיע באפליקציית <b style="color:#fff">קבצים</b> ← הורדות.':'✓ הקובץ מוכן. לוחצים על הכפתור ובוחרים איפה לשמור.';
+  $('dla').innerHTML=`<button class="btn" style="margin-top:12px" id="dlgo">📥 שמירה בטלפון</button>${isIOSdl?'':'<button class="btn ghost" style="margin-top:8px" id="dlgo2">⬇ הורדה רגילה</button>'}`;
+  $('dlgo').onclick=async()=>{try{await navigator.share({files:[file],title:fn})}catch(e){if(e.name!=='AbortError'){save()}}};
+  if($('dlgo2'))$('dlgo2').onclick=save;
+ }else{save();$('dlt').textContent='✓ ההורדה התחילה. הקובץ נשמר בתיקיית ההורדות.'}}
 }
 </script>
 </body>
