@@ -6,6 +6,8 @@ Export Music — האתר והאזור האישי
   admin.html      מסך הניהול (כתובת: /admin)
   teacher.html    יומן המורים (כתובת: /teacher)
   store.html      החנות (כתובת: /store)
+  agreement.html  דף הסכם הלימודים (צפייה, חתימה והדפסה)
+  agreement.js    נוסח הסכם הלימודים (לעריכה, מומלץ שעורך דין יעבור עליו)
   store-controller.png, store-headphones.png, store-cables.png   תמונות ברירת מחדל למוצרים
   server.js       השרת
   syllabus.js     השיעורים, המשימות והבחנים לכל מסלול

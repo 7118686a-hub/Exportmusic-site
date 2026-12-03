@@ -18,6 +18,7 @@ fs.mkdirSync(FILES, { recursive: true });
 const SYL = require('./syllabus.js');
 const PUSH = require('./push.js');
 const GCAL = require('./gcal.js');
+const AGR = require('./agreement.js');
 
 /* ---------- db ---------- */
 let db = { students: [], groups: ['קבוצת ראשון בוקר', 'קבוצת שלישי ערב'], notes: [], mixes: [], invoices: [], remixes: [], drops: [], lessonFiles: [], homework: [], chat: [], teachers: null, products: null, orders: [], bookings: [], pushSubs: [], vapid: null, messages: [], sessions: {}, seq: 1 };
@@ -166,6 +167,23 @@ if (!db.products) db.products = [
   { id: 'p3', name: 'כבלים (כל הסוגים)', cat: 'כבלים ואביזרים', price: 30, desc: 'RCA, ‏3.5 מ״מ, USB, XLR ו־Jack. כתבו בהערה איזה כבל צריך, ונכין לכם אותו.', img: '/store-cables.png', active: true, stock: true },
 ];
 db.orders = db.orders || [];
+/* ---------- הסכמי לימודים ---------- */
+db.agreements = db.agreements || [];
+db.biz = db.biz || { name: 'Export Music', bizId: '', address: 'בן יהודה 34, מגדל העיר, ירושלים', signer: '', sig: '' };
+function validIsraeliId(v) { const s = String(v || '').replace(/\D/g, ''); if (s.length < 5 || s.length > 9) return false; const id = s.padStart(9, '0'); let sum = 0; for (let i = 0; i < 9; i++) { let d = +id[i] * ((i % 2) + 1); if (d > 9) d -= 9; sum += d; } return sum % 10 === 0; }
+function agrDoc(a) {
+  const nis = n => Number(n).toLocaleString('he-IL');
+  const vals = { mode: a.track === 'private' ? 'פרטני' : 'כיתתי', track: a.trackName, lessons: a.lessons, sessionLen: a.sessionLen, price: nis(a.price), payments: a.payments || 'תשלום אחד', start: a.start || 'בתיאום בין הצדדים', biz: a.biz.name, bizId: a.biz.bizId ? ` (${a.biz.bizId})` : '', address: a.biz.address };
+  const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => vals[k] != null ? vals[k] : '');
+  const sec = AGR.sections.map(x => ({ h: x.h, items: x.items.map(fill) }));
+  if (a.extra) sec.push({ h: 'תנאים נוספים', items: a.extra.split('\n').map(x => x.trim()).filter(Boolean) });
+  return { title: AGR.title, subtitle: AGR.subtitle || '', sections: sec, footer: AGR.footer || null };
+}
+function agrView(a, full) {
+  const base = { id: a.id, sid: a.sid, num: a.num, status: a.status, trackName: a.trackName, price: a.price, payments: a.payments, start: a.start, sentAt: a.sentAt, signedAt: a.signedAt || '' };
+  if (!full) return base;
+  return Object.assign(base, { doc: a.doc, extra: a.extra, lessons: a.lessons, sessionLen: a.sessionLen, biz: { name: a.biz.name, bizId: a.biz.bizId, address: a.biz.address, signer: a.biz.signer, sig: a.biz.sig }, prefill: a.prefill || {}, signer: a.signer || null, sig: a.sig || '', photoConsent: a.photoConsent, hash: a.hash || '' });
+}
 if (db.storeOpen === undefined) db.storeOpen = false;
 const productView = p => ({ id: p.id, name: p.name, cat: p.cat || '', price: p.price, desc: p.desc || '', img: p.img ? (p.img.startsWith('/') ? p.img : '/api/img/' + p.img) : '', active: p.active !== false, stock: p.stock !== false });
 const orderTries = {};
@@ -269,6 +287,7 @@ function studentView(st) {
     invoices: db.invoices.filter(v => v.sid === st.id).map(v => ({ id: v.id, f: v.fid, name: v.name, at: v.at })).sort((a, b) => b.at.localeCompare(a.at)),
     messages: db.messages.filter(m => !m.group || m.group === st.group || (m.group === '__track_' + st.track)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30),
     isPrivate: st.track === 'private',
+    agreements: db.agreements.filter(a => a.sid === st.id && a.status !== 'void').map(a => agrView(a)),
     intro: SYL.intro, introQuiz: (SYL.introQuiz || []).map(q => [q[0], q[1], q[2]]), introDone: !!st.introDone,
     canBook: st.track === 'private' ? bookBlock(st) : 'no',
     bookings: db.bookings.filter(b => b.sid === st.id && b.status !== 'cancelled' && (b.status !== 'declined' || Date.now() - Date.parse(b.at) < 14 * 864e5) && Date.parse(b.end) > Date.now() - 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(b => bookingView(b, true)),
@@ -293,6 +312,8 @@ function adminView() {
     groupSched: db.groupSched,
     products: db.products.map(productView),
     storeOpen: !!db.storeOpen,
+    agreements: db.agreements.filter(a => a.status !== 'void').map(a => agrView(a)),
+    biz: db.biz,
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
@@ -465,6 +486,11 @@ async function api(req, res, p, q) {
     return send(res, 200, { ok: true });
   }
   let m;
+  if ((m = p.match(/^\/api\/agreement\/(\d+)$/)) && M === 'GET') {
+    const a = db.agreements.find(x => x.id === m[1] && x.status !== 'void');
+    if (!a || !(S.role === 'admin' || (S.role === 'st' && S.st.id === a.sid))) return send(res, 404, { error: 'לא נמצא' });
+    return send(res, 200, Object.assign(agrView(a, true), { canSign: S.role === 'st' && a.status === 'sent', viewer: S.role }));
+  }
   /* --- מורה --- */
   if (S.role === 'teacher') {
     if (p === '/api/teacher/me' && M === 'GET') {
@@ -492,6 +518,24 @@ async function api(req, res, p, q) {
   if (S.role === 'st') {
     const st = S.st;
     if (p === '/api/me' && M === 'GET') return send(res, 200, studentView(st));
+    if ((m = p.match(/^\/api\/agreement\/(\d+)\/sign$/)) && M === 'POST') {
+      const a = db.agreements.find(x => x.id === m[1] && x.sid === st.id);
+      if (!a || a.status !== 'sent') return send(res, 400, { error: 'ההסכם לא זמין לחתימה' });
+      const b = await readJSON(req, 600000);
+      const name = clean(b.name, 80), idNum = String(b.idNum || '').replace(/\D/g, ''), address = clean(b.address, 160);
+      if (name.split(/\s+/).length < 2) return send(res, 400, { error: 'צריך שם מלא (פרטי ומשפחה)' });
+      if (!validIsraeliId(idNum)) return send(res, 400, { error: 'מספר תעודת הזהות לא תקין' });
+      if (address.length < 6) return send(res, 400, { error: 'צריך כתובת מגורים מלאה' });
+      if (!b.agree) return send(res, 400, { error: 'צריך לאשר שקראת והסכמת לתנאים' });
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(b.sig || '') || b.sig.length < 2000 || b.sig.length > 500000) return send(res, 400, { error: 'צריך לחתום בתיבת החתימה' });
+      a.signer = { name, idNum: idNum.padStart(9, '0'), address, phone: st.phone };
+      a.sig = b.sig; a.photoConsent = !!b.photoConsent; a.status = 'signed'; a.signedAt = now();
+      a.signIp = ip; a.signUa = clean(req.headers['user-agent'], 200);
+      a.hash = crypto.createHash('sha256').update(JSON.stringify({ doc: a.doc, price: a.price, signer: a.signer, sig: a.sig, signedAt: a.signedAt })).digest('hex');
+      save();
+      toAdmins({ title: `📝 ${st.name} חתם/ה על הסכם הלימודים`, body: `${a.trackName} · ₪${Number(a.price).toLocaleString('he-IL')}`, url: '/admin#st' });
+      return send(res, 200, studentView(st));
+    }
     if (p === '/api/intro' && M === 'POST') { if (!st.introDone) { st.introDone = now(); save(); } return send(res, 200, studentView(st)); }
     if (p === '/api/practice' && M === 'POST') {
       const k = dayKey(new Date());
@@ -837,6 +881,27 @@ async function api(req, res, p, q) {
     for (const k in db.sessions) if (db.sessions[k].role === 'teacher' && db.sessions[k].sid === tc.id) delete db.sessions[k];
     save(); return send(res, 200, { ok: true, code, phone: ph });
   }
+  if (p === '/api/admin/biz' && M === 'POST') {
+    const b = await readJSON(req, 600000);
+    db.biz = { name: clean(b.name, 80) || 'Export Music', bizId: clean(b.bizId, 40), address: clean(b.address, 160), signer: clean(b.signer, 80), sig: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(b.sig || '') && b.sig.length < 500000 ? b.sig : (b.keepSig ? db.biz.sig : '') };
+    save(); return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/agreement' && M === 'POST') {
+    const b = await readJSON(req); const st = findSt(b.sid);
+    if (!st) return send(res, 400, { error: 'תלמיד לא נמצא' });
+    const track = SYL.names[b.track] ? b.track : st.track;
+    const price = Math.round(+b.price || 0); if (price <= 0) return send(res, 400, { error: 'צריך מחיר' });
+    const a = { id: id(), num: 100 + db.agreements.length + 1, sid: st.id, track, trackName: SYL.names[track], lessons: (SYL[track] || []).length, sessionLen: track === 'private' ? 'שעתיים' : '3 שעות', price, payments: clean(b.payments, 60), start: clean(b.start, 60), extra: clean(b.extra, 2000), biz: Object.assign({}, db.biz), prefill: { name: st.name }, status: 'sent', sentAt: now() };
+    a.doc = agrDoc(a);
+    db.agreements.push(a); save();
+    toStudent(st.id, { title: '📝 הסכם הלימודים שלך מחכה לחתימה', body: `${a.trackName} · נכנסים לאזור האישי וחותמים`, url: '/area#home' });
+    return send(res, 200, { ok: true, id: a.id });
+  }
+  if ((m = p.match(/^\/api\/admin\/agreement\/(\d+)$/)) && M === 'DELETE') {
+    const a = db.agreements.find(x => x.id === m[1]); if (!a) return send(res, 404, { error: 'לא נמצא' });
+    if (a.status === 'signed') return send(res, 400, { error: 'אי אפשר למחוק הסכם חתום' });
+    a.status = 'void'; save(); return send(res, 200, { ok: true });
+  }
   if (p === '/api/admin/store-open' && M === 'POST') { const b = await readJSON(req); db.storeOpen = !!b.open; save(); return send(res, 200, { ok: true, open: db.storeOpen }); }
   if (p === '/api/admin/product' && M === 'POST') {
     const b = await readJSON(req);
@@ -944,7 +1009,7 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname.startsWith('/api/')) return await api(req, res, u.pathname, u.searchParams);
     if (req.method !== 'GET' && req.method !== 'HEAD') return notFound(res);
-    if (u.pathname === '/area' || u.pathname === '/admin' || u.pathname === '/teacher' || u.pathname === '/store') return serveStatic(req, res, u.pathname + '.html');
+    if (u.pathname === '/area' || u.pathname === '/admin' || u.pathname === '/teacher' || u.pathname === '/store' || u.pathname === '/agreement') return serveStatic(req, res, u.pathname + '.html');
     if (u.pathname === '/sw.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return fs.createReadStream(path.join(ROOT, 'sw.js')).pipe(res); }
     if (u.pathname === '/area.webmanifest' || u.pathname === '/admin.webmanifest' || u.pathname === '/teacher.webmanifest') {
       const adm = u.pathname.startsWith('/admin'), tch = u.pathname.startsWith('/teacher');

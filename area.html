@@ -311,6 +311,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
       <div class="muted" style="font-size:13px;margin-top:6px" id="lvlnext"></div>
     </div>
 
+    <div id="agrc"></div>
     <div id="introc"></div>
     <div class="nl" id="nextc">
       <div class="lab en" style="color:#fff;opacity:.8">NEXT LESSON</div>
@@ -382,6 +383,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div class="card"><div class="lab en">BADGES</div><div class="bgs" id="bgs"></div></div>
     <div class="card"><div class="lab en">SHARE</div><p style="margin:6px 0 12px">כרטיס מעוצב לסטורי, עם ההתקדמות שלך.</p><canvas id="cv" width="1080" height="1920" style="width:100%;border-radius:14px;display:block"></canvas><button class="btn" style="margin-top:12px" id="dl">📲 שמירה / שיתוף</button></div>
     <div class="card"><div class="lab en">TEACHER NOTES</div><div id="nts"></div></div>
+    <div class="card"><div class="lab en">MY DOCUMENTS · המסמכים שלי</div><div id="docs"></div></div>
     <div class="card"><div class="lab en">INVOICES</div><div id="inv"></div></div>
     <div class="card"><div class="lab en">MESSAGES</div><div id="msgs"></div></div>
     <div style="height:10px"></div>
@@ -433,7 +435,7 @@ function render(){
  $('pg').textContent=D.done+"/"+D.total;setTimeout(()=>$('rg').style.strokeDashoffset=352-352*D.done/D.total,80);
  if(D.graduated){$('wb').textContent='CERTIFIED DJ 🏆';$('cdn').textContent='✓';$('cdt').textContent='סיימת את הקורס! האזור נשאר שלך'}
  else{$('cdn').textContent=D.total-D.done;}
- renderNext();renderEvents();renderIntro();
+ renderNext();renderEvents();renderIntro();renderAgr();
  
  $('lastnote').innerHTML=D.notes[0]?`<div class="note"><b>${esc(D.notes[0].text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${D.notes[0].lesson?'אחרי שיעור '+D.notes[0].lesson+' · ':''}${dt(D.notes[0].at)}</div></div>`:'<div class="emp">ההערות מהמורה יופיעו כאן</div>';
  const days=['א','ב','ג','ד','ה','ו','ש'],td=new Date().getDay();
@@ -479,6 +481,12 @@ function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';r
 
 
 
+
+
+/* ----- agreements ----- */
+function renderAgr(){const L=D.agreements||[],pend=L.filter(a=>a.status==='sent');
+ $('agrc').innerHTML=pend.map(a=>`<a class="intro" style="display:block;text-decoration:none;margin-top:14px" href="/agreement?id=${encodeURIComponent(a.id)}"><div class="k">ACTION NEEDED</div><h2>📝 הסכם לימודים לחתימה</h2><p>${esc(a.trackName)} · ₪${Number(a.price).toLocaleString('he-IL')}. קוראים, ממלאים פרטים וחותמים באצבע. לוקח שתי דקות.</p><span class="btn" style="margin-top:12px">לקריאה וחתימה ←</span></a>`).join('');
+ $('docs').innerHTML=L.map(a=>`<div class="inv"><div><b>הסכם לימודים · ${esc(a.trackName)}</b><div class="muted" style="font-size:13px">${a.status==='signed'?'✓ נחתם '+dt(a.signedAt):'⏳ ממתין לחתימה שלך'}</div></div><a class="btn sm ${a.status==='signed'?'ghost':''}" href="/agreement?id=${encodeURIComponent(a.id)}">${a.status==='signed'?'צפייה':'חתימה'}</a></div>`).join('')||'<div class="emp">אין מסמכים</div>'}
 
 /* ----- course intro ----- */
 let RD={i:0,q:{}};

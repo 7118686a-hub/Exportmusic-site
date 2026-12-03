@@ -192,6 +192,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div class="flt" id="gf"></div>
     <div id="stl"></div>
     <div class="card"><div class="lab en">GROUPS · מועד קבוע לכל קבוצה</div><div class="muted" style="font-size:13px">התלמידים רואים במסך הבית את התאריך והשעה של המפגש הבא, ומורה הקבוצה רואה את המפגשים ביומן שלו.</div><div id="grl"></div><div class="row" style="margin-top:10px"><input id="ng" placeholder="שם קבוצה חדשה, למשל קבוצת רביעי ערב"><button class="btn sm" id="ngb" style="flex:none">הוספה</button></div></div>
+    <div class="card" id="bizc"></div>
     <a class="btn ghost" style="margin-top:14px" href="/api/admin/backup">💾 הורדת גיבוי של כל הנתונים</a>
     <div style="height:10px"></div>
   </div></section>
@@ -324,7 +325,7 @@ function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יו�
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
 function go(v){if(!$('v-'+v))v='st';document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
-function render(){renderSt();renderCal();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
+function render(){renderSt();renderBiz();renderCal();renderLs();renderLf();renderHw();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
 
 /* ----- students ----- */
 function renderSt(){
@@ -335,7 +336,7 @@ function renderSt(){
  document.querySelectorAll('#gf button').forEach(b=>b.onclick=()=>{gsel=b.textContent;renderSt()});
  const q=$('q').value.trim();
  const L=A.students.filter(s=>(gsel==='לא פעילים'?!s.active:s.active)&&(gsel==='הכול'||gsel==='לא פעילים'||(gsel==='פרטי / ללא קבוצה'?!s.group:s.group===gsel))&&(!q||s.name.includes(q)||s.phone.includes(q.replace(/\D/g,'')||'@@')));
- $('stl').innerHTML=L.map(s=>{const tot=A.totals[s.track];return `<button class="sr ${s.active?'':'off'}" data-s="${s.id}"><span class="av">${esc(s.name[0]||'?')}</span><span class="x"><b>${esc(s.name)}</b>${(A.forgot||[]).some(f=>f.id===s.id)?'<span class="dot">קוד</span>':''}<small>${esc(A.tracks[s.track])}${s.group?' · '+esc(s.group):''} · ${s.done>=tot?'🏆 בוגר':'שיעור '+s.done+'/'+tot}</small><div class="mini"><i style="width:${s.done/tot*100}%"></i></div></span><span class="muted">‹</span></button>`}).join('')||'<div class="emp">אין תלמידים כאן עדיין</div>';
+ $('stl').innerHTML=L.map(s=>{const tot=A.totals[s.track];return `<button class="sr ${s.active?'':'off'}" data-s="${s.id}"><span class="av">${esc(s.name[0]||'?')}</span><span class="x"><b>${esc(s.name)}</b>${(A.forgot||[]).some(f=>f.id===s.id)?'<span class="dot">קוד</span>':''}${(A.agreements||[]).some(a=>a.sid===s.id&&a.status==='sent')?'<span class="dot" style="background:#3a2a00;color:#ffd27a">📝 לא חתם</span>':''}<small>${esc(A.tracks[s.track])}${s.group?' · '+esc(s.group):''} · ${s.done>=tot?'🏆 בוגר':'שיעור '+s.done+'/'+tot}</small><div class="mini"><i style="width:${s.done/tot*100}%"></i></div></span><span class="muted">‹</span></button>`}).join('')||'<div class="emp">אין תלמידים כאן עדיין</div>';
  document.querySelectorAll('#stl .sr').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
  const WDN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
  $('grl').innerHTML=A.groups.map((g,gi)=>{const sc=(A.groupSched||{})[g]||[];const x=sc[0]||{wd:2,start:'18:00',end:'21:00'};
@@ -370,6 +371,7 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
  <div class="card"><div class="lab en">NOTE</div><textarea id="nt" rows="3" style="margin-top:8px" placeholder="למשל: מעברים מעולים, לתרגל עוד Hot Cue"></textarea>
   <label class="ck" style="border:0"><input type="checkbox" id="ni"><span>הערה פנימית (רק אתה רואה)</span></label><button class="btn" id="nsv">שמירת הערה</button>
   ${notes.map(n=>`<div class="note"><b>${n.internal?'🔒 ':''}${esc(n.text)}</b><div style="display:flex;justify-content:space-between" class="muted"><small>${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</small><button class="del" data-n="${n.id}">מחיקה</button></div></div>`).join('')}</div>
+ <div class="card"><div class="lab en">AGREEMENT · הסכם לימודים</div><div id="agl"></div><button class="btn ghost" style="margin-top:8px" id="agnew">📝 שליחת הסכם לימודים</button><div id="agf"></div></div>
  <div class="card"><div class="lab en">DETAILS</div>
   <span class="fl">שם</span><input id="en" value="${esc(s.name)}"><span class="fl">טלפון</span><input id="ep" dir="ltr" style="text-align:right" value="${esc(s.phone)}">
   <span class="fl">מסלול</span><select id="et">${trackOpts(s.track)}</select><span class="fl">קבוצה</span><select id="eg">${groupOpts(s.group)}</select>
@@ -382,6 +384,7 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
  <div class="card"><div class="lab en">ACCESS</div>
   <button class="btn ghost" id="rc">🔑 קוד חדש ושליחה בוואטסאפ</button><div id="rcr"></div>
   <button class="btn ghost" style="margin-top:10px" id="act">${s.active?'⛔ השבתת גישה':'✅ החזרת גישה'}</button></div>`);
+ renderAgrSt(s);
  $('nsv').onclick=async()=>{try{await post('/api/admin/note',{sid:id,text:$('nt').value,internal:$('ni').checked});await load();renderSt();openSt(id);toast($('ni')&&'✓ ההערה נשמרה')}catch(e){toast(e.message)}};
  document.querySelectorAll('#shi [data-n]').forEach(b=>b.onclick=async()=>{await del('/api/admin/note/'+b.dataset.n);await load();openSt(id)});
  document.querySelectorAll('#shi [data-v]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/invoice/'+b.dataset.v);await load();openSt(id)});
@@ -507,6 +510,38 @@ async function renderCg(){const cur=$('cg').value;$('cg').innerHTML=A.groups.map
 $('cg').onchange=renderCg;
 $('cgs').onclick=async()=>{const t=$('cgt').value.trim();if(!t)return;try{await post('/api/admin/chat',{group:$('cg').value,text:t});$('cgt').value='';renderCg();toast('✓ נשלח לכיתה')}catch(e){toast(e.message)}};
 
+
+
+/* ----- agreements (admin) ----- */
+const PRICE={group:5670,women:5670,private:7860};
+function renderAgrSt(st){const L=(A.agreements||[]).filter(a=>a.sid===st.id);
+ $('agl').innerHTML=L.map(a=>`<div class="inv"><div><b>#${a.num} · ${esc(a.trackName)} · ₪${Number(a.price).toLocaleString('he-IL')}</b><div class="muted" style="font-size:13px">${a.status==='signed'?'✓ נחתם '+dt(a.signedAt):'⏳ נשלח '+dt(a.sentAt)+', ממתין לחתימה'}</div></div><span style="display:flex;gap:6px"><a class="btn sm ghost" href="/agreement?id=${a.id}" target="_blank" rel="noopener">צפייה</a>${a.status!=='signed'?`<button class="del" data-agv="${a.id}">ביטול</button>`:''}</span></div>`).join('')||'<div class="muted" style="font-size:14px">עוד לא נשלח הסכם</div>';
+ document.querySelectorAll('#agl [data-agv]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/agreement/'+b.dataset.agv);await load();openSt(st.id)});
+ $('agnew').onclick=()=>{$('agnew').style.display='none';
+  $('agf').innerHTML=`${A.biz&&A.biz.sig?'':'<div class="muted" style="color:#ffd27a;font-size:13px;margin-top:6px">⚠️ עוד לא הוגדרה חתימת האקדמיה. אפשר לשלוח, אבל כדאי להגדיר קודם בלשונית תלמידים ← פרטי האקדמיה וחתימה.</div>'}
+  <span class="fl">מסלול</span><select id="agt">${trackOpts(st.track)}</select>
+  <div class="row"><div><span class="fl">מחיר כולל ₪</span><input id="agp" inputmode="numeric" value="${PRICE[st.track]||''}"></div><div><span class="fl">תשלומים</span><input id="agpay" value="10 תשלומים"></div></div>
+  <span class="fl">תחילת לימודים (לא חובה)</span><input id="ags" placeholder="למשל: 15.12.2026">
+  <span class="fl">תנאים נוספים (לא חובה, שורה לכל תנאי)</span><textarea id="age" rows="3" placeholder="למשל: התלמיד יקבל אוזניות DJ במתנה בתחילת הקורס"></textarea>
+  <div class="muted" style="font-size:13px;margin-top:6px">שם, ת.ז. וכתובת התלמיד ממלא בעצמו לפני החתימה.</div>
+  <button class="btn" style="margin-top:10px" id="agsend">📤 שליחה לאזור האישי של ${esc(st.name.split(' ')[0])}</button>`;
+  $('agt').onchange=()=>{$('agp').value=PRICE[$('agt').value]||''};
+  $('agsend').onclick=async()=>{try{await post('/api/admin/agreement',{sid:st.id,track:$('agt').value,price:$('agp').value,payments:$('agpay').value,start:$('ags').value,extra:$('age').value});await load();openSt(st.id);toast('📝 ההסכם נשלח. התלמיד קיבל התראה')}catch(e){toast(e.message)}}}}
+let bizPad=null;
+function renderBiz(){const b=A.biz||{};const unsigned=(A.agreements||[]).filter(a=>a.status==='sent').length,signed=(A.agreements||[]).filter(a=>a.status==='signed').length;
+ $('bizc').innerHTML=`<div class="lab en">AGREEMENTS · פרטי האקדמיה וחתימה</div><div class="muted" style="font-size:13px;margin:4px 0">${signed} הסכמים חתומים · ${unsigned} ממתינים לחתימה. הפרטים והחתימה כאן מופיעים אוטומטית בכל הסכם חדש.</div>
+ <span class="fl">שם העסק</span><input id="bzn" value="${esc(b.name||'')}"><div class="row"><div><span class="fl">ע.מ / ח.פ</span><input id="bzi" value="${esc(b.bizId||'')}" inputmode="numeric"></div><div><span class="fl">שם החותם</span><input id="bzs" value="${esc(b.signer||'')}"></div></div>
+ <span class="fl">כתובת</span><input id="bza" value="${esc(b.address||'')}">
+ <span class="fl">חתימת האקדמיה</span>${b.sig?`<img src="${b.sig}" alt="חתימה" style="height:80px;background:#fff;border-radius:10px;display:block;padding:4px" id="bzimg">`:''}
+ <div style="position:relative;height:150px;background:#fff;border-radius:12px;margin-top:6px;touch-action:none;display:${b.sig?'none':'block'}" id="bzpad"><canvas id="bzcv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+ <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="bzclr">${b.sig?'✍️ חתימה חדשה':'ניקוי'}</button><button class="btn sm" id="bzsv">💾 שמירה</button></div>`;
+ let dirty=false;const pad=$('bzpad'),cv=$('bzcv'),ctx=cv.getContext('2d');let dr=false,last=null;
+ const fit=()=>{const r=pad.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=Math.max(1,r.width*k);cv.height=Math.max(1,r.height*k);ctx.setTransform(k,0,0,k,0,0);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.strokeStyle='#0a1a6b';dirty=false};
+ if(!b.sig)setTimeout(fit,50);
+ const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{dr=true;last=pos(e);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;const p=pos(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p;dirty=true};cv.onpointerup=cv.onpointercancel=()=>dr=false;
+ $('bzclr').onclick=()=>{pad.style.display='block';if($('bzimg'))$('bzimg').style.display='none';$('bzclr').textContent='ניקוי';setTimeout(()=>{ctx.clearRect(0,0,cv.width,cv.height);fit()},30);b._new=true};
+ $('bzsv').onclick=async()=>{try{await post('/api/admin/biz',{name:$('bzn').value,bizId:$('bzi').value,address:$('bza').value,signer:$('bzs').value,sig:dirty?cv.toDataURL('image/png'):'',keepSig:!dirty&&!b._new});await load();renderBiz();toast('✓ נשמר')}catch(e){toast(e.message)}}}
 
 /* ----- calendar & bookings ----- */
 const DN=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
