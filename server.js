@@ -140,8 +140,9 @@ function bookBlock(st) {
 }
 function bookingView(b, forStudent) {
   const ch = b.change ? { start: b.change.start, end: b.change.end, when: whenText(Date.parse(b.change.start), Date.parse(b.change.end)) } : null;
-  if (forStudent) return { id: b.id, start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, reason: b.reason || '', at: b.at, change: ch };
-  return { id: b.id, sid: b.sid, tid: b.tid || '', teacher: tName(b.tid), start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, note: b.note || '', reason: b.reason || '', at: b.at, change: ch };
+  const replies = (b.replies || []).map(r => ({ by: r.by, text: r.text, at: r.at }));
+  if (forStudent) return { id: b.id, start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, reason: b.reason || '', at: b.at, change: ch, replies };
+  return { id: b.id, sid: b.sid, tid: b.tid || '', teacher: tName(b.tid), start: b.start, end: b.end, when: whenText(Date.parse(b.start), Date.parse(b.end)), status: b.status, note: b.note || '', reason: b.reason || '', at: b.at, change: ch, replies };
 }
 let gcalStatus = { ok: false, error: 'בודק…' };
 async function refreshGcal() { gcalStatus = GCAL.enabled() ? await GCAL.check() : { ok: false, error: 'לא הוגדר חיבור ליומן גוגל' }; }
@@ -653,6 +654,15 @@ async function api(req, res, p, q) {
       toAdmins({ title: `🔁 ${st.name} מבקש/ת לשנות מועד`, body: `מ${whenText(Date.parse(bk.start), Date.parse(bk.end))} ל${whenText(start, start + LESSON_MIN * 60e3)}`.replace(/[\u2066\u2069]/g, ''), url: '/admin#ls' });
       return send(res, 200, studentView(st));
     }
+    if ((m = p.match(/^\/api\/book\/(\d+)\/reply$/)) && M === 'POST') {
+      const bk = db.bookings.find(x => x.id === m[1] && x.sid === st.id && x.status !== 'cancelled');
+      if (!bk) return send(res, 404, { error: 'לא נמצא' });
+      const b = await readJSON(req); const t = clean(b.text, 500); if (!t) return send(res, 400, { error: 'הודעה ריקה' });
+      bk.replies = bk.replies || []; if (bk.replies.length >= 50) return send(res, 400, { error: 'יותר מדי הודעות. כתבו לנו בוואטסאפ' });
+      bk.replies.push({ by: 'st', text: t, at: now() }); save();
+      toAdmins({ title: `💬 ${st.name} הגיב/ה על בקשת השיעור`, body: t.slice(0, 120), url: '/admin#ls' });
+      return send(res, 200, studentView(st));
+    }
     if ((m = p.match(/^\/api\/book\/(\d+)\/cancel$/)) && M === 'POST') {
       const bk = db.bookings.find(x => x.id === m[1] && x.sid === st.id);
       if (!bk || bk.status !== 'pending') return send(res, 400, { error: 'אפשר לבטל רק בקשה שעוד לא אושרה. לביטול שיעור מאושר כתוב לנו בוואטסאפ' });
@@ -797,6 +807,13 @@ async function api(req, res, p, q) {
     const r = db.mixes.find(x => x.id === m[1]); if (r) { fs.unlink(path.join(FILES, r.fid), () => { }); db.mixes = db.mixes.filter(x => x !== r); save(); }
     return send(res, 200, { ok: true });
   }
+  if ((m = p.match(/^\/api\/admin\/book\/(\d+)\/reply$/)) && M === 'POST') {
+    const bk = db.bookings.find(x => x.id === m[1]); if (!bk) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req); const t = clean(b.text, 500); if (!t) return send(res, 400, { error: 'הודעה ריקה' });
+    bk.replies = bk.replies || []; bk.replies.push({ by: 'admin', text: t, at: now() }); save();
+    toStudent(bk.sid, { title: '💬 תגובה על בקשת השיעור שלך', body: t.slice(0, 140), url: '/area#bk' });
+    return send(res, 200, { ok: true });
+  }
   if ((m = p.match(/^\/api\/admin\/book\/(\d+)\/free$/)) && M === 'GET') {
     const bk = db.bookings.find(x => x.id === m[1]); if (!bk) return send(res, 404, { error: 'לא נמצא' });
     const useCh = q.get('change') === '1' && bk.change;
@@ -821,9 +838,10 @@ async function api(req, res, p, q) {
         } catch (e) { return send(res, 502, { error: 'לא הצלחתי ליצור אירוע ביומן גוגל: ' + e.message }); }
       }
       bk.status = 'approved'; bk.decidedAt = now();
+      const note0 = clean(b.note, 500); if (note0) { bk.replies = bk.replies || []; bk.replies.push({ by: 'admin', text: note0, at: now() }); }
       if (st) st.nextLesson = when;
       save();
-      toStudent(bk.sid, { title: 'השיעור אושר! ✅', body: `${when} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+      toStudent(bk.sid, { title: 'השיעור אושר! ✅', body: `${when}${note0 ? ' · ' + note0.slice(0, 100) : ' · בן יהודה 34, מגדל העיר'}`, url: '/area#bk' });
       toTeacher(bk.tid, { title: 'שיעור חדש ביומן שלך 🎧', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
       return send(res, 200, { ok: true });
     }
