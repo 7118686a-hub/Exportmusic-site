@@ -28,7 +28,7 @@ input,textarea,select{font:inherit;color:#fff;background:var(--c2);border:1px so
 .logo{font-size:26px;color:#fff;text-decoration:none}.logo b{color:var(--r)}
 .chip{font-size:13px;background:var(--c2);border:1px solid var(--l);padding:6px 12px;border-radius:99px}
 .card{background:var(--c);border:1px solid #222;border-radius:18px;padding:18px;margin-top:14px}
-.lab{font-size:13px;color:var(--r);letter-spacing:.12em}
+.lab{font-size:13px;color:var(--r);font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--r);color:#fff;font-weight:700;padding:13px 18px;border-radius:12px;width:100%;font-size:17px}
 .btn.ghost{background:transparent;border:1px solid var(--l)}
 .btn.sm{width:auto;padding:9px 14px;font-size:15px}
@@ -283,12 +283,33 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .qz .qq p{font-weight:700;font-size:18px}
 .qz .qq button{display:block;width:100%;text-align:right;padding:11px 12px;margin-top:8px;border-radius:12px;background:#1f1f1f;border:1px solid #333;font-size:16px}
 .qz .qq button.ok{background:#0f3d1a;border-color:#1fa64a}.qz .qq button.no{background:#3d0f0f;border-color:var(--r)}
+.pts{margin-top:14px;border-radius:22px;padding:18px;background:#141414;border:1px solid #2a2a2a;position:relative;overflow:hidden}
+.pts .hd2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pts .num{font-family:"Bebas Neue",Impact;font-size:64px;line-height:.85;color:#fff}
+.pts .num small{font-family:Heebo;font-size:15px;color:#aaa;font-weight:500;margin-right:6px}
+.ptrack{position:relative;height:14px;background:#262626;border-radius:99px;margin:24px 18px 10px}
+.ptrack>i{position:absolute;inset:0 0 0 auto;border-radius:99px;background:linear-gradient(270deg,#E10600,#ff5a3c)}
+.ptrack .mk{position:absolute;top:50%;transform:translate(50%,-50%);text-align:center;width:0}
+.ptrack .mk b{display:flex;width:34px;height:34px;margin-right:-17px;border-radius:50%;background:#1a1a1a;border:3px solid #444;align-items:center;justify-content:center;font-size:16px}
+.ptrack .mk.on b{background:#E10600;border-color:#fff}
+.ptrack .mk span{display:none}
+.plg{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#aaa;margin-bottom:14px}.plg b{color:#fff}.plg .on{color:#7dffa8}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtns .btn{font-size:15px;padding:11px 8px}
+.rw{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#E10600,#7a0300);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.rw .e{font-size:34px}.rw b{display:block;font-size:17px}
+.ways{display:grid;gap:8px;margin-top:10px}
+.way{display:flex;gap:12px;align-items:center;background:#151515;border:1px solid #262626;border-radius:14px;padding:12px}
+.way .e{font-size:28px;flex:none}.way .x{flex:1}.way .x small{display:block;color:#aaa;font-size:13px}
+.way .p{direction:ltr;flex:none;font-family:"Bebas Neue",Impact;font-size:26px;color:#E10600;line-height:1;text-align:center}.way .p small{display:block;font-family:Heebo;font-size:11px;color:#888}
+.way.hot{border-color:#E10600;background:#1d0504}
+.clm{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #222;font-size:14px}
 </style>
 </head>
 <body>
 
 <div id="login">
-  <div class="en" style="text-align:center;color:var(--r);font-size:18px">EXPORT MUSIC · MY AREA</div>
+  <div style="text-align:center;color:var(--r);font-size:16px;font-weight:700">Export Music · האזור האישי</div>
   <h1>האזור האישי</h1>
   <p class="muted" style="text-align:center;margin-top:6px">ההתקדמות שלך, השיעורים, המיקסים והרמיקסים.</p>
   <form id="lf" style="margin-top:24px">
@@ -306,7 +327,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view on" id="v-home"><div class="wrap">
     <div class="hero hero2">
-      <div class="hrow"><div><div class="en muted" style="font-size:14px" id="wb">WELCOME BACK</div><h1>היי <span id="nm"></span></h1></div><span class="badge en" id="lvl"></span></div>
+      <div class="hrow"><div><div class="muted" style="font-size:14px" id="wb">ברוכים השבים</div><h1>היי <span id="nm"></span></h1></div><span class="badge" id="lvl" style="font-weight:900"></span></div>
       <div class="xp"><i id="xpb" style="width:0"></i></div>
       <div class="muted" style="font-size:13px;margin-top:6px" id="lvlnext"></div>
     </div>
@@ -314,23 +335,24 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div id="agrc"></div>
     <div id="introc"></div>
     <div class="nl" id="nextc">
-      <div class="lab en" style="color:#fff;opacity:.8">NEXT LESSON</div>
+      <div class="lab" style="color:#fff;opacity:.8">השיעור הבא</div>
       <div class="nlb" id="nlb"></div>
       <div class="nlt" id="nxt"></div>
       <div class="nla" id="nla"></div>
     </div>
 
-    <div class="card" id="evc" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab en">UPCOMING EVENTS</div><small class="muted" id="evn"></small></div><div class="evs" id="evl"></div></div>
+    <div class="pts" id="ptsc"></div>
+    <div class="card" id="evc" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">אירועים קרובים</div><small class="muted" id="evn"></small></div><div class="evs" id="evl"></div></div>
 
     <div class="row">
       <div class="stat sm2"><div class="ring rs2"><svg width="96" height="96" viewBox="0 0 130 130"><circle cx="65" cy="65" r="56" stroke="#262626" stroke-width="12" fill="none"/><circle id="rg" cx="65" cy="65" r="56" stroke="#E10600" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" style="transition:stroke-dashoffset 1s"/></svg><div class="t"><b class="en" id="pg"></b></div></div><small class="muted">שיעורים שהושלמו</small></div>
       <div class="stat sm2"><b class="en" style="font-size:52px;color:var(--r);line-height:1" id="cdn"></b><small class="muted" id="cdt">שיעורים עד המבחן המעשי</small><span class="en muted" id="cdl" style="display:none"></span></div>
     </div>
 
-    <div class="card" id="hwc"><div class="lab en">HOMEWORK</div><div id="hwh"></div></div>
-    <div class="card"><div class="lab en">FROM YOUR TEACHER</div><div id="lastnote"></div></div>
+    <div class="card" id="hwc"><div class="lab">שיעורי בית</div><div id="hwh"></div></div>
+    <div class="card"><div class="lab">מהמורה שלך</div><div id="lastnote"></div></div>
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center"><div class="lab en">PRACTICE STREAK</div><span class="muted en">+10 XP</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">רצף אימונים</div><span class="muted">+1 נקודה ליום</span></div>
       <h3 style="font-size:28px;margin-top:6px"><span id="stk">0</span> ימים ברצף 🔥</h3>
       <div class="streak" id="sk"></div>
       <button class="btn" id="prac">🎚️ התאמנתי היום</button>
@@ -348,7 +370,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
   </div></section>
 
   <section class="view" id="v-rx"><div class="wrap">
-    <div class="drop"><div class="en" style="font-size:16px;opacity:.85">WEEKLY DROP <span id="dno"></span></div><h2>רמיקסים חמים 🔥</h2><div style="opacity:.9" id="dsub"></div>
+    <div class="drop"><div style="font-size:15px;opacity:.9;font-weight:700">הדרופ השבועי <span id="dno" class="en"></span></div><h2>רמיקסים חמים 🔥</h2><div style="opacity:.9" id="dsub"></div>
       <div class="eq"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.3s"></i></div></div>
     <div class="flt" id="flt"></div>
     <div id="rxl"></div>
@@ -368,7 +390,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div class="muted">בוחרים יום ושעה ושולחים בקשה. כשנאשר את השיעור, תקבל התראה.</div>
     <div class="card" id="mybk"></div>
     <div class="card" id="blk" style="display:none"></div>
-    <div class="card" id="dcard" style="display:none"><div class="lab en">1 · DAY</div><div class="days" id="days"></div><div class="lab en" style="margin-top:10px">2 · TIME</div><div class="times" id="times"></div><div class="muted" id="tnote" style="font-size:13px;margin-top:8px"></div></div>
+    <div class="card" id="dcard" style="display:none"><div class="lab">1 · בוחרים יום</div><div class="days" id="days"></div><div class="lab" style="margin-top:10px">2 · בוחרים שעה</div><div class="times" id="times"></div><div class="muted" id="tnote" style="font-size:13px;margin-top:8px"></div></div>
     <div style="height:10px"></div>
   </div></section>
   <section class="view" id="v-mx"><div class="wrap">
@@ -380,12 +402,12 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
   <section class="view" id="v-me"><div class="wrap">
     <h2 style="font-size:46px;margin-top:18px">הפרופיל שלי</h2>
-    <div class="card"><div class="lab en">BADGES</div><div class="bgs" id="bgs"></div></div>
-    <div class="card"><div class="lab en">SHARE</div><p style="margin:6px 0 12px">כרטיס מעוצב לסטורי, עם ההתקדמות שלך.</p><canvas id="cv" width="1080" height="1920" style="width:100%;border-radius:14px;display:block"></canvas><button class="btn" style="margin-top:12px" id="dl">📲 שמירה / שיתוף</button></div>
-    <div class="card"><div class="lab en">TEACHER NOTES</div><div id="nts"></div></div>
-    <div class="card"><div class="lab en">MY DOCUMENTS · המסמכים שלי</div><div id="docs"></div></div>
-    <div class="card"><div class="lab en">INVOICES</div><div id="inv"></div></div>
-    <div class="card"><div class="lab en">MESSAGES</div><div id="msgs"></div></div>
+    <div class="card"><div class="lab">התגים שלי</div><div class="bgs" id="bgs"></div></div>
+    <div class="card"><div class="lab">שיתוף</div><p style="margin:6px 0 12px">כרטיס מעוצב לסטורי, עם ההתקדמות שלך.</p><canvas id="cv" width="1080" height="1920" style="width:100%;border-radius:14px;display:block"></canvas><button class="btn" style="margin-top:12px" id="dl">📲 שמירה / שיתוף</button></div>
+    <div class="card"><div class="lab">הערות מהמורה</div><div id="nts"></div></div>
+    <div class="card"><div class="lab">המסמכים שלי</div><div id="docs"></div></div>
+    <div class="card"><div class="lab">חשבוניות</div><div id="inv"></div></div>
+    <div class="card"><div class="lab">הודעות</div><div id="msgs"></div></div>
     <div style="height:10px"></div>
   </div></section>
 
@@ -409,8 +431,8 @@ async function call(url,opt){const r=await fetch(url,Object.assign({credentials:
 const post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
 const ICON={pdf:'📄',mp3:'🎵',wav:'🎵',m4a:'🎵',aac:'🎵',mp4:'🎬',mov:'🎬',m4v:'🎬',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',zip:'🗜️'};
 const mb=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.ceil(b/1024)+'KB';
-const files=l=>(l.files||[]).length?`<div class="lab en" style="margin-top:12px">LESSON FILES</div>`+l.files.map(f=>`<a class="lfi" href="/api/file/${encodeURIComponent(f.f)}" target="_blank" rel="noopener">${ICON[f.ext]||'📎'}<span dir="auto">${esc(f.name)}</span><small>${mb(f.size)}</small></a>`).join(''):'';
-const LV=[[0,"BEDROOM DJ"],[150,"WARM-UP"],[350,"CLUB DJ"],[600,"HEADLINER"],[900,"LEGEND"]];
+const files=l=>(l.files||[]).length?`<div class="lab" style="margin-top:12px">קבצי השיעור</div>`+l.files.map(f=>`<a class="lfi" href="/api/file/${encodeURIComponent(f.f)}" target="_blank" rel="noopener">${ICON[f.ext]||'📎'}<span dir="auto">${esc(f.name)}</span><small>${mb(f.size)}</small></a>`).join(''):'';
+const LV=[[0,"מתחיל"],[20,"מתחמם"],[50,"דיג׳יי מועדונים"],[80,"הדליינר"],[100,"אגדה"]];
 let D=null,flt='הכול',playing=null,fav={};
 try{fav=JSON.parse(localStorage.getItem('em-fav'))||{}}catch(e){}
 
@@ -430,12 +452,12 @@ function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1]
 
 function render(){
  const lv=level();$('nm').textContent=D.name.split(' ')[0];$('lvl').textContent=lv.name;
- $('lvlnext').textContent=(lv.next?`עוד ${lv.next[0]-D.xp} XP ל־${lv.next[1]}`:'הדרגה הגבוהה ביותר 👑')+` · ${D.xp} XP`;
+ $('lvlnext').textContent=`${D.xp} נקודות · `+(lv.next?`עוד ${lv.next[0]-D.xp} לדרגת ${lv.next[1]}`:'הדרגה הגבוהה ביותר 👑');
  setTimeout(()=>$('xpb').style.width=lv.pct+'%',80);
  $('pg').textContent=D.done+"/"+D.total;setTimeout(()=>$('rg').style.strokeDashoffset=352-352*D.done/D.total,80);
- if(D.graduated){$('wb').textContent='CERTIFIED DJ 🏆';$('cdn').textContent='✓';$('cdt').textContent='סיימת את הקורס! האזור נשאר שלך'}
+ if(D.graduated){$('wb').textContent='דיג׳יי מוסמך 🏆';$('cdn').textContent='✓';$('cdt').textContent='סיימת את הקורס! האזור נשאר שלך'}
  else{$('cdn').textContent=D.total-D.done;}
- renderNext();renderEvents();renderIntro();renderAgr();
+ renderNext();renderEvents();renderIntro();renderAgr();renderPts();
  
  $('lastnote').innerHTML=D.notes[0]?`<div class="note"><b>${esc(D.notes[0].text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${D.notes[0].lesson?'אחרי שיעור '+D.notes[0].lesson+' · ':''}${dt(D.notes[0].at)}</div></div>`:'<div class="emp">ההערות מהמורה יופיעו כאן</div>';
  const days=['א','ב','ג','ד','ה','ו','ש'],td=new Date().getDay();
@@ -444,11 +466,11 @@ function render(){
  $('trk').textContent=D.trackName+(D.group?' · '+D.group:'');
  const g=D.graduated;
  $('lsl').innerHTML=`<div class="rmap"><i class="prog-line" id="pline" style="height:0"></i>`+D.lessons.map((l,i)=>{const st=i<D.done?'done':i===D.done?'cur':'lock';
-  return `<details class="rs ${st}" ${st==='cur'?'open':''}><summary><span class="dt">${i<D.done?'✓':i+1}</span><span class="tl"><small class="en">LESSON ${i+1}${st==='cur'?' · NEXT':st==='done'?' · DONE':''}</small>${esc(l.t)}</span><span class="pl2">${st==='lock'?'🔒':'+'}</span></summary>
+  return `<details class="rs ${st}" ${st==='cur'?'open':''}><summary><span class="dt">${i<D.done?'✓':i+1}</span><span class="tl"><small>שיעור ${i+1}${st==='cur'?' · הבא בתור':st==='done'?' · הושלם':''}</small>${esc(l.t)}</span><span class="pl2">${st==='lock'?'🔒':'+'}</span></summary>
   <div class="bdy"><ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${files(l)}${st==='done'?hwBlock(l,i)+(l.q?`<button class="btn sm ghost" data-i="${i}">בוחן קצר ←</button>`:''):st==='cur'?'<div class="muted" style="margin-top:8px;font-size:14px">⏭️ זה השיעור הבא שלך</div>':''}</div></details>`}).join('')+
   (/מבחן/.test(D.lessons[D.lessons.length-1].t)?'':`<div class="fin ${g?'on':''}"><span class="dt2">🏆</span><div><b>מבחן מעשי והסמכה</b>${g?'עברת! ברוך הבא למשפחת הבוגרים':'בסוף המסלול, 1 על 1 מול המדריך'}</div></div>`)+`</div>
   <div class="stamp ${g?'on':''}">עבר בהצלחה!</div><div class="crt ${g?'on':''}">תעודת דיג'יי + מסיבת סיום</div>
-  <div class="youron ${g?'on':''}"><b dir="ltr">YOU'RE ON.</b><div>השתלבות בשוק העבודה</div><ul><li>מועדונים</li><li>ברים</li><li>אירועים</li><li>מסיבות פרטיות</li></ul></div>`;
+  <div class="youron ${g?'on':''}"><b dir="ltr">אתה על העמדה.</b><div>השתלבות בשוק העבודה</div><ul><li>מועדונים</li><li>ברים</li><li>אירועים</li><li>מסיבות פרטיות</li></ul></div>`;
  document.querySelectorAll('#lsl .rs').forEach(d=>d.addEventListener('toggle',()=>setTimeout(drawLine,10)));
  document.querySelectorAll('#lsl .bdy button.btn').forEach(b=>b.onclick=e=>{e.preventDefault();openLesson(+b.dataset.i)});
  setTimeout(drawLine,120);
@@ -462,9 +484,9 @@ function render(){
 
 function hwBlock(l,i){const h=l.hw;let st;
  if(!h)st='<span class="st">📹 עוד לא הוגש</span>';else if(h.grade==null)st='<span class="st wait">⏳ הוגש, ממתין לציון</span>';else st='<span class="st ok">✓ נבדק</span>';
- return `<div class="hw"><div class="lab en">HOMEWORK · LESSON ${i+1}</div><b>${esc(l.mission||'לצלם סרטון קצר של תרגול החומר מהשיעור')}</b><div>${st}</div>
+ return `<div class="hw"><div class="lab">שיעורי בית · שיעור ${i+1}</div><b>${esc(l.mission||'לצלם סרטון קצר של תרגול החומר מהשיעור')}</b><div>${st}</div>
   ${h&&h.grade!=null?`<div class="grade"><b>${h.grade}</b><div><div style="font-weight:700">הציון שלך</div><small class="muted">${dt(h.at)}</small></div></div>`:''}
-  ${h&&h.feedback?`<div class="fb"><div class="lab en">FEEDBACK · הערות לשיפור</div>${esc(h.feedback)}</div>`:''}
+  ${h&&h.feedback?`<div class="fb"><div class="lab">הערות לשיפור</div>${esc(h.feedback)}</div>`:''}
   ${h?`<video src="/api/file/${encodeURIComponent(h.f)}" controls playsinline preload="metadata"></video>`:''}
   <label class="btn ${h?'ghost':''}" style="margin-top:10px">${h?'🔁 הגשה מחדש':'📹 צילום / העלאת סרטון'}<input type="file" accept="video/*" hidden data-hw="${i}"></label>
   <div class="prog"><i></i></div></div>`}
@@ -473,7 +495,7 @@ function bindHw(root){root.querySelectorAll('input[data-hw]').forEach(inp=>inp.o
  const pr=inp.closest('.hw').querySelector('.prog');pr.style.display='block';const x=new XMLHttpRequest();
  x.open('POST','/api/homework?lesson='+inp.dataset.hw);x.setRequestHeader('X-Name',encodeURIComponent(f.name||'video.mov'));
  x.upload.onprogress=ev=>{if(ev.lengthComputable)pr.firstChild.style.width=(ev.loaded/ev.total*100)+'%'};
- x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200){D=j;closeSh();render();toast('📹 הסרטון הוגש! +40 XP')}else{pr.style.display='none';toast(j.error||'ההעלאה נכשלה')}};
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200){D=j;closeSh();render();toast(`📹 הסרטון הוגש! +${D.ptsRules.homework} נקודות`)}else{pr.style.display='none';toast(j.error||'ההעלאה נכשלה')}};
  x.onerror=()=>{pr.style.display='none';toast('ההעלאה נכשלה, בדוק את החיבור')};x.send(f)})}
 function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';return}$('hwc').style.display='';
  const pend=D.lessons.slice(0,D.done).map((l,k)=>[l,k]).filter(([l])=>!l.hw).length;
@@ -483,9 +505,45 @@ function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';r
 
 
 
+
+/* ----- points & rewards ----- */
+const CLBL={story:'סטורי של האקדמיה',review:'ביקורת בגוגל',referral:'חבר שנרשם'};
+function renderPts(){const P=D.pts||{total:0},R=D.rewards||[],t=P.total,max=100;
+ const ready=R.filter(r=>t>=r.tier&&!r.claim),req=R.filter(r=>r.claim==='requested'),got=R.filter(r=>r.claim==='given');
+ $('ptsc').innerHTML=`<div class="hd2"><div><div class="lab">הנקודות שלי · פרסים</div><div class="num en">${t}<small>/ ${max}</small></div></div><button class="chip" id="pway">איך צוברים?</button></div>
+  <div class="ptrack"><i style="width:${Math.min(100,t/max*100)}%"></i>${R.map(r=>`<div class="mk ${t>=r.tier?'on':''}" style="right:${r.tier/max*100}%"><b>${r.icon}</b><span>${r.tier} · ${esc(r.name)}</span></div>`).join('')}</div>
+  <div class="plg">${R.map(r=>`<span class="${t>=r.tier?'on':''}">${r.icon} <b class="en">${r.tier}</b> · ${esc(r.name)}</span>`).join('')}</div>
+  ${ready.map(r=>`<div class="rw"><span class="e">${r.icon}</span><div style="flex:1"><b>הגעת ל־${r.tier} נקודות!</b>מגיע לך ${esc(r.name)} 🎉</div><button class="btn" style="width:auto;background:#fff;color:#000;padding:10px 14px" data-rw="${r.tier}">למימוש</button></div>`).join('')}
+  ${req.map(r=>`<div class="muted" style="font-size:14px;margin-bottom:8px">⏳ ביקשת לממש ${esc(r.name)}. נעדכן כשהוא מחכה לך באקדמיה</div>`).join('')}
+  ${got.map(r=>`<div style="font-size:14px;margin-bottom:8px;color:#7dffa8">✓ ${esc(r.name)} מחכה לך באקדמיה 🎁</div>`).join('')}
+  <div class="pbtns"><label class="btn">📲 העלאת סטורי<input type="file" accept="image/*" hidden data-cl="story"></label><button class="btn ghost" id="pmore">עוד דרכים ←</button></div>`;
+ $('pway').onclick=$('pmore').onclick=waysSheet;
+ $('ptsc').querySelectorAll('[data-rw]').forEach(b=>b.onclick=async()=>{try{D=await post('/api/reward',{tier:+b.dataset.rw});render();toast('🎁 הבקשה נשלחה! נעדכן כשהפרס מחכה לך')}catch(e){toast(e.message)}});
+ bindClaims($('ptsc'))}
+function bindClaims(root){root.querySelectorAll('input[data-cl]').forEach(inp=>inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;const type=inp.dataset.cl;
+ toast('מעלה…');const x=new XMLHttpRequest();x.open('POST','/api/claim?type='+type);x.setRequestHeader('X-Name',encodeURIComponent(f.name||'img.jpg'));
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200){D=j;closeSh();render();toast('✓ נשלח לאישור! הנקודות ייכנסו אחרי שנאשר')}else toast(j.error||'ההעלאה נכשלה')};x.onerror=()=>toast('ההעלאה נכשלה');x.send(f)})}
+function waysSheet(){const r=D.ptsRules,P=D.pts;
+ $('shi').innerHTML=`<div class="lab">הנקודות שלי</div><h2>איך צוברים נקודות</h2><div class="muted">ב־80 נקודות מקבלים <b style="color:#fff">סטנד למחשב 💻</b>, וב־100 <b style="color:#fff">ערכת די־ג׳יי 🎛️</b>.</div>
+ <div class="ways">
+  <div class="way hot"><span class="e">📲</span><div class="x"><b>סטורי שמתייג את האקדמיה</b><small>מעלים צילום מסך של הסטורי. עד ${r.storyWeekMax} בשבוע</small></div><div class="p">+${r.story}<small>לסטורי</small></div></div>
+  <div class="way hot"><span class="e">🤝</span><div class="x"><b>חבר שנרשם לקורס</b><small>כותבים את השם שלו, ואנחנו מאשרים כשנרשם</small></div><div class="p">+${r.referral}<small>לחבר</small></div></div>
+  <div class="way hot"><span class="e">⭐</span><div class="x"><b>ביקורת על האקדמיה בגוגל</b><small>מעלים צילום מסך של הביקורת. פעם אחת</small></div><div class="p">+${r.review}<small>פעם אחת</small></div></div>
+  <div class="way"><span class="e">📹</span><div class="x"><b>סרטון אימון לכל שיעור</b><small>שיעורי הבית, בלשונית השיעורים</small></div><div class="p">+${r.homework}<small>לשיעור</small></div></div>
+  <div class="way"><span class="e">🎚️</span><div class="x"><b>אימון יומי</b><small>לוחצים "התאמנתי היום". עד ${r.practiceWeekMax} בשבוע</small></div><div class="p">+${r.practice}<small>ליום</small></div></div>
+ </div>
+ <div class="pbtns" style="margin-top:12px"><label class="btn">📲 סטורי<input type="file" accept="image/*" hidden data-cl="story"></label><label class="btn ghost">⭐ ביקורת<input type="file" accept="image/*" hidden data-cl="review"></label></div>
+ <div class="row" style="margin-top:8px"><input id="refn" placeholder="שם החבר/ה שנרשם/ה"><button class="btn sm" style="flex:none" id="refb">🤝 שליחה</button></div>
+ <div class="card"><div class="lab">הפירוט שלי</div>
+  ${[['סטוריז',P.story],['חברים',P.referral],['ביקורת',P.review],['סרטוני אימון',P.homework],['ימי אימון',P.practice],['בונוס מהצוות',P.bonus]].filter(x=>x[1]).map(x=>`<div class="clm"><span>${x[0]}</span><b class="en">+${x[1]}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות. הסטורי הראשון שווה '+r.story+'!</div>'}
+  ${(D.claims||[]).slice(0,10).map(c=>`<div class="clm"><span>${CLBL[c.type]}${c.text?' · '+esc(c.text):''}</span><span class="muted">${c.status==='pending'?'⏳ ממתין':c.status==='approved'?'✓ אושר':'✗ לא אושר'}</span></div>`).join('')}</div>
+ <button class="btn ghost" style="margin-top:12px" id="shx">סגירה</button>`;
+ $('sh').classList.add('on');$('shx').onclick=closeSh;bindClaims($('shi'));
+ $('refb').onclick=async()=>{const n=$('refn').value.trim();if(n.length<2){toast('צריך שם');return}try{const r2=await fetch('/api/claim?type=referral',{method:'POST',credentials:'same-origin',headers:{'X-Text':encodeURIComponent(n)}});const j=await r2.json();if(!r2.ok)throw new Error(j.error);D=j;closeSh();render();toast('🤝 נשלח! הנקודות ייכנסו כשהחבר יירשם')}catch(e){toast(e.message)}}}
+
 /* ----- agreements ----- */
 function renderAgr(){const L=D.agreements||[],pend=L.filter(a=>a.status==='sent');
- $('agrc').innerHTML=pend.map(a=>`<a class="intro" style="display:block;text-decoration:none;margin-top:14px" href="/agreement?id=${encodeURIComponent(a.id)}"><div class="k">ACTION NEEDED</div><h2>📝 הסכם לימודים לחתימה</h2><p>${esc(a.trackName)} · ₪${Number(a.price).toLocaleString('he-IL')}. קוראים, ממלאים פרטים וחותמים באצבע. לוקח שתי דקות.</p><span class="btn" style="margin-top:12px">לקריאה וחתימה ←</span></a>`).join('');
+ $('agrc').innerHTML=pend.map(a=>`<a class="intro" style="display:block;text-decoration:none;margin-top:14px" href="/agreement?id=${encodeURIComponent(a.id)}"><div class="k">ממתין לחתימה שלך</div><h2>📝 הסכם לימודים לחתימה</h2><p>${esc(a.trackName)} · ₪${Number(a.price).toLocaleString('he-IL')}. קוראים, ממלאים פרטים וחותמים באצבע. לוקח שתי דקות.</p><span class="btn" style="margin-top:12px">לקריאה וחתימה ←</span></a>`).join('');
  $('docs').innerHTML=L.map(a=>`<div class="inv"><div><b>הסכם לימודים · ${esc(a.trackName)}</b><div class="muted" style="font-size:13px">${a.status==='signed'?'✓ נחתם '+dt(a.signedAt):'⏳ ממתין לחתימה שלך'}</div></div><a class="btn sm ${a.status==='signed'?'ghost':''}" href="/agreement?id=${encodeURIComponent(a.id)}">${a.status==='signed'?'צפייה':'חתימה'}</a></div>`).join('')||'<div class="emp">אין מסמכים</div>'}
 
 /* ----- course intro ----- */
@@ -494,7 +552,7 @@ const introSeen=()=>{try{return JSON.parse(localStorage.getItem('em-intro'))||[]
 const markSeen=i=>{const a=introSeen();if(!a.includes(i)){a.push(i);try{localStorage.setItem('em-intro',JSON.stringify(a))}catch(e){}}};
 function renderIntro(){const c=$('introc');if(!D.intro||!D.intro.length){c.innerHTML='';return}
  const seen=introSeen().filter(i=>i<D.intro.length).length,N=D.intro.length;
- if(!D.introDone&&D.done===0){c.innerHTML=`<div class="intro"><div class="k">BEFORE WE START · ${N} CHAPTERS</div><h2>הקדמה לקורס</h2><p>לפני השיעור הראשון: כמה דקות קריאה על הציוד, הקצב והמושגים של עולם התקלוט, וחידון קצר בסוף. +50 XP למי שמסיים.</p><div class="pb"><i style="width:${seen/N*100}%"></i></div><button class="btn" id="introGo">${seen?`להמשיך לקרוא (${seen}/${N}) ←`:'להתחיל לקרוא ←'}</button></div>`;
+ if(!D.introDone&&D.done===0){c.innerHTML=`<div class="intro"><div class="k">לפני שמתחילים · ${N} פרקים</div><h2>הקדמה לקורס</h2><p>לפני השיעור הראשון: כמה דקות קריאה על הציוד, הקצב והמושגים של עולם התקלוט, וחידון קצר בסוף.</p><div class="pb"><i style="width:${seen/N*100}%"></i></div><button class="btn" id="introGo">${seen?`להמשיך לקרוא (${seen}/${N}) ←`:'להתחיל לקרוא ←'}</button></div>`;
   $('introGo').onclick=()=>openReader(Math.min(seen,N-1))}
  else if(D.done===0){c.innerHTML='<button class="introS" id="introGo"><span style="font-size:26px">📖</span><b>חזרה על המושגים לפני השיעור</b><span class="muted">‹</span></button>';$('introGo').onclick=()=>openReader(0)}
  else c.innerHTML=''}
@@ -507,18 +565,18 @@ function drawReader(){const N=D.intro.length,i=RD.i,quiz=i===N;
   $('rdb').innerHTML=`<div class="wrap"><div class="chn">${String(i+1).padStart(2,'0')}</div><div class="chk">${esc(c.k)}</div><div class="cht">${esc(c.t)}</div><div class="chl">${esc(c.lead)}</div>
    ${c.terms.map(([t,d])=>{const p=t.split(' · ');return `<div class="term">${p.length>1?`<div class="en2">${esc(p[0])}</div><div class="he">${esc(p[1])}</div>`:`<div class="he">${esc(t)}</div>`}<p>${esc(d)}</p></div>`}).join('')}</div>`}
  else{const Q=D.introQuiz||[];const ans=Object.keys(RD.q).length,ok=Q.filter((q,k)=>RD.q[k]===q[2]).length;
-  $('rdb').innerHTML=`<div class="wrap"><div class="chn">QZ</div><div class="chk">QUICK QUIZ</div><div class="cht">בואו נראה מה נשאר</div><div class="chl">5 שאלות קצרות על מה שקראתם. אין לחץ, זה בשביל הכיף.</div><div class="qz">
+  $('rdb').innerHTML=`<div class="wrap"><div class="chn">?</div><div class="chk">חידון קצר</div><div class="cht">בואו נראה מה נשאר</div><div class="chl">5 שאלות קצרות על מה שקראתם. אין לחץ, זה בשביל הכיף.</div><div class="qz">
    ${Q.map((q,k)=>`<div class="qq"><p>${k+1}. ${esc(q[0])}</p>${q[1].map((o,j)=>`<button data-q="${k}|${j}" class="${RD.q[k]!==undefined?(j===q[2]?'ok':j===RD.q[k]?'no':''):''}">${esc(o)}</button>`).join('')}</div>`).join('')}</div>
    ${ans===Q.length?`<div class="mission" style="margin-top:14px;text-align:center"><div class="en" style="font-size:44px;color:var(--r)">${ok}/${Q.length}</div><b>${ok===Q.length?'מושלם! אתם מוכנים לשיעור הראשון 🔥':ok>=3?'יפה מאוד! נתרגל את השאר בשיעורים':'לא נורא, בשביל זה יש קורס 😉'}</b></div>`:''}</div>`;
   $('rdb').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.q.split('|').map(Number);if(RD.q[k]!==undefined)return;RD.q[k]=j;const y=$('rdb').scrollTop;drawReader();$('rdb').scrollTop=y})}
  $('rdb').scrollTop=0;
  $('rdp').style.visibility=i===0?'hidden':'visible';
  const Q=D.introQuiz||[],allAns=Object.keys(RD.q).length===Q.length;
- $('rdn').textContent=quiz?(D.introDone?'סגירה':allAns?'סיימתי ✓ +50 XP':'ענו על כל השאלות'):(i===N-1?'לחידון ←':'הבא ←');
+ $('rdn').textContent=quiz?(D.introDone?'סגירה':allAns?'סיימתי ✓':'ענו על כל השאלות'):(i===N-1?'לחידון ←':'הבא ←');
  $('rdn').disabled=quiz&&!allAns&&!D.introDone}
 $('rdp').onclick=()=>{if(RD.i>0){RD.i--;drawReader()}};
 $('rdn').onclick=async()=>{const N=D.intro.length;if(RD.i<N){RD.i++;drawReader();$('rdb').scrollTop=0;return}
- if(!D.introDone){try{D=await post('/api/intro');render();toast('🎧 מוכנים לשיעור הראשון! +50 XP')}catch(e){toast(e.message);return}}closeReader()};
+ if(!D.introDone){try{D=await post('/api/intro');render();toast('🎧 מוכנים לשיעור הראשון!')}catch(e){toast(e.message);return}}closeReader()};
 
 /* ----- next lesson card ----- */
 const TZO={timeZone:'Asia/Jerusalem'};
@@ -554,7 +612,7 @@ function openEvent(id){const e=(D.events||[]).find(x=>x.id===id);if(!e)return;
   else if(e.mine==='declined')act='<div class="mission"><b>הפעם לא נמצא מקום</b><div class="muted" style="margin-top:4px">יהיו עוד אירועים, שווה לעקוב.</div></div>';
   else if(D.graduated)act='<button class="btn" id="evj">🎧 בקשה להצטרף לאירוע</button>';
   else act=`<div class="mission"><b>🔒 פתוח לבוגרים בלבד</b><div class="muted" style="margin-top:4px">אפשר לבקש להצטרף לאירועים של הצוות אחרי שמסיימים את הקורס ועוברים את המבחן המעשי בהצלחה. נשארו לך ${D.total-D.done} שיעורים.</div></div>`}
- $('shi').innerHTML=`<div class="lab en">${e.kind==='gig'?'TEAM EVENT':'EVENT'}</div><h2>${esc(e.title)}</h2>
+ $('shi').innerHTML=`<div class="lab">${e.kind==='gig'?'אירוע של הצוות':'אירוע'}</div><h2>${esc(e.title)}</h2>
   <div class="card" style="margin-top:4px"><div class="evd">${hm(e.start)}${e.end?' – '+hm(e.end):''}</div><div style="font-weight:700;margin-top:4px">${evWhen(e).split(' · ')[0]}</div>${e.place?`<div class="muted">📍 ${esc(e.place)}</div>`:''}${e.kind==='gig'&&e.need?`<div class="muted" style="margin-top:4px">🎧 צריך ${e.need} דיג'ייז · אושרו ${e.taken}</div>`:''}</div>
   ${e.desc?`<p style="margin:12px 0;white-space:pre-wrap">${esc(e.desc)}</p>`:''}${act}<button class="btn ghost" style="margin-top:10px" id="shx">סגירה</button>`;
  $('sh').classList.add('on');$('shx').onclick=closeSh;
@@ -584,7 +642,7 @@ let BK={days:[],day:-1,change:null};
 const HD=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const hm=iso=>new Date(iso).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'});
 function renderMyBk(){const L=D.bookings||[];
- $('mybk').innerHTML='<div class="lab en">MY LESSONS</div>'+(L.map(b=>{const d=new Date(b.start);const dd=d.toLocaleDateString('he-IL',{day:'2-digit',timeZone:'Asia/Jerusalem'}),mm=d.toLocaleDateString('he-IL',{month:'2-digit',timeZone:'Asia/Jerusalem'});
+ $('mybk').innerHTML='<div class="lab">השיעורים שלי</div>'+(L.map(b=>{const d=new Date(b.start);const dd=d.toLocaleDateString('he-IL',{day:'2-digit',timeZone:'Asia/Jerusalem'}),mm=d.toLocaleDateString('he-IL',{month:'2-digit',timeZone:'Asia/Jerusalem'});
   const cls=b.status==='approved'?'':b.status==='pending'?'pend':'dec';
   const pill=b.status==='approved'?(Date.parse(b.end)<Date.now()?'<span class="pill2 ok">✓ התקיים</span>':'<span class="pill2 ok">✓ מאושר</span>'):b.status==='pending'?'<span class="pill2 wait">⏳ ממתין לאישור</span>':'<span class="pill2 no">לא אושר</span>';
   return `<div class="bk ${cls}"><div class="d"><b>${dd}</b><small>${mm}</small></div><div class="x"><b>${esc(b.when).replace(/\u2066(.*?)\u2069/,'<span style="white-space:nowrap;direction:ltr;unicode-bidi:isolate">$1</span>')}</b><div class="muted" style="font-size:14px">בן יהודה 34, מגדל העיר</div>${pill}${b.reason?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(b.reason)}</div>`:''}${b.change?`<div class="pill2 wait" style="display:block;width:max-content;margin-top:6px">🔁 ביקשת להעביר ל־${esc(b.change.when).replace(/[\u2066\u2069]/g,'')}</div><button class="del" data-cc="${b.id}" style="color:#ff6b62;font-size:13px;padding:4px 0">ביטול בקשת השינוי</button>`:(b.status==='approved'&&Date.parse(b.start)>Date.now()+12*36e5?`<button class="btn sm ghost" style="margin-top:8px" data-ch="${b.id}">🔁 בקשת שינוי מועד</button>`:'')}</div>${b.status==='pending'?`<button class="del" data-cb="${b.id}" style="color:#ff6b62;font-size:14px">ביטול</button>`:''}</div>`}).join('')||'<div class="emp">עוד אין שיעורים שנקבעו</div>');
@@ -608,7 +666,7 @@ function renderDays(){$('days').innerHTML=BK.days.map((d,i)=>{const [y,m,dd]=d.d
  const d=BK.days[BK.day];$('times').innerHTML=d&&d.slots.length?d.slots.map(s=>`<button data-s="${s}">${hm(s)}</button>`).join(''):(d&&d.weekFull?'<div class="muted" style="grid-column:1/-1">כבר יש לך שיעור בשבוע הזה. אפשר שיעור אחד בשבוע, בחר יום בשבוע אחר</div>':'<div class="muted" style="grid-column:1/-1">אין זמנים פנויים ביום הזה. נסה יום אחר</div>');
  $('times').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>askBook(b.dataset.s))}
 function askBook(start){const d=BK.days[BK.day];const [y,m,dd]=d.date.split('-');const end=new Date(Date.parse(start)+120*60e3).toISOString();
- $('shi').innerHTML=`<div class="lab en">CONFIRM</div><h2>${BK.change?'בקשה לשינוי מועד':'שליחת בקשה לשיעור'}</h2>
+ $('shi').innerHTML=`<div class="lab">אישור</div><h2>${BK.change?'בקשה לשינוי מועד':'שליחת בקשה לשיעור'}</h2>
   <div class="card" style="margin-top:6px"><div style="font-size:22px;font-weight:700">יום ${['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][d.wd]} ${dd}.${m}</div><div class="en" style="font-size:34px;color:var(--r)">${hm(start)} – ${hm(end)}</div><div>בן יהודה 34, מגדל העיר</div></div>
   <textarea id="bkn" rows="2" style="margin-top:12px" placeholder="הערה (לא חובה), למשל: רוצה להתמקד במעברים"></textarea>
   <button class="btn" style="margin-top:12px" id="bkgo">📅 שליחת בקשה לאישור</button><button class="btn ghost" style="margin-top:8px" id="shx">ביטול</button>`;
@@ -643,13 +701,13 @@ function chatLoop(){clearTimeout(chT);const on=$('v-ch').classList.contains('on'
 function drawLine(){const rs=document.querySelectorAll('#lsl .rs'),pl=$('pline');if(!pl||!rs.length||!D)return;const k=Math.min(D.done,rs.length-1);pl.style.height=Math.max(0,rs[k].offsetTop-rs[0].offsetTop+(D.graduated?80:0))+'px'}
 function openLesson(i){const l=D.lessons[i];if(i>D.done){toast('🔒 נפתח אחרי שיעור '+i);return}
  const done=i<D.done;let qz='';
- if(l.q){const a=l.ans;qz=`<div class="q"><div class="lab en" style="margin-top:14px">QUICK QUIZ · +20 XP</div><p>${esc(l.q[0])}</p>${l.q[1].map((o,k)=>`<button data-k="${k}" class="${a!==undefined?(k===l.correct?'ok':k===a?'no':''):''}">${esc(o)}</button>`).join('')}</div>`}
- $('shi').innerHTML=`<div class="lab en">LESSON ${i+1} ${done?'· COMPLETED ✓':'· NEXT'}</div><h2>${esc(l.t)}</h2>${done?'':'<div class="muted">זה מה שמחכה לך בשיעור:</div>'}<ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${files(l)}${done&&l.mission?`<div class="mission"><div class="lab en">PRACTICE MISSION</div><b>${esc(l.mission)}</b></div>`:''}${qz}<button class="btn ghost" style="margin-top:16px" id="shx">סגירה</button>`;
+ if(l.q){const a=l.ans;qz=`<div class="q"><div class="lab" style="margin-top:14px">חידון קצר</div><p>${esc(l.q[0])}</p>${l.q[1].map((o,k)=>`<button data-k="${k}" class="${a!==undefined?(k===l.correct?'ok':k===a?'no':''):''}">${esc(o)}</button>`).join('')}</div>`}
+ $('shi').innerHTML=`<div class="lab">שיעור ${i+1} ${done?'· הושלם ✓':'· הבא בתור'}</div><h2>${esc(l.t)}</h2>${done?'':'<div class="muted">זה מה שמחכה לך בשיעור:</div>'}<ul>${l.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${files(l)}${done&&l.mission?`<div class="mission"><div class="lab">משימת אימון</div><b>${esc(l.mission)}</b></div>`:''}${qz}<button class="btn ghost" style="margin-top:16px" id="shx">סגירה</button>`;
  $('sh').classList.add('on');$('shx').onclick=closeSh;
- document.querySelectorAll('#shi .q button').forEach(b=>b.onclick=async()=>{if(l.ans!==undefined)return;try{D=await post('/api/quiz',{lesson:i,answer:+b.dataset.k});const L2=D.lessons[i];toast(L2.ans===L2.correct?'✓ נכון! +20 XP':'כמעט… התשובה הנכונה מסומנת');render();openLesson(i)}catch(e){toast(e.message)}})}
+ document.querySelectorAll('#shi .q button').forEach(b=>b.onclick=async()=>{if(l.ans!==undefined)return;try{D=await post('/api/quiz',{lesson:i,answer:+b.dataset.k});const L2=D.lessons[i];toast(L2.ans===L2.correct?'✓ נכון!':'כמעט… התשובה הנכונה מסומנת');render();openLesson(i)}catch(e){toast(e.message)}})}
 function closeSh(){$('sh').classList.remove('on')}
 $('sh').onclick=e=>{if(e.target.id==='sh')closeSh()};
-$('prac').onclick=async()=>{if(D.practicedToday)return;try{D=await post('/api/practice');render();toast('🔥 +10 XP. ממשיכים ככה!')}catch(e){toast(e.message)}};
+$('prac').onclick=async()=>{if(D.practicedToday)return;try{D=await post('/api/practice');render();toast('🔥 +1 נקודה. ממשיכים ככה!')}catch(e){toast(e.message)}};
 
 function bars(seed){let b='';for(let i=0;i<60;i++)b+=`<i style="height:${20+Math.abs(Math.sin(i*.7+seed)*Math.cos(i*.23))*80}%"></i>`;return b}
 function renderMixes(){
@@ -671,7 +729,7 @@ $('au').onended=()=>{playing=null;renderRx()};
 $('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>150*1024*1024){toast('הקובץ גדול מ־150MB');return}
  const x=new XMLHttpRequest();x.open('POST','/api/mix');x.setRequestHeader('X-Name',encodeURIComponent(f.name));
  $('mprog').style.display='block';x.upload.onprogress=ev=>{if(ev.lengthComputable)$('mprog').firstChild.style.width=(ev.loaded/ev.total*100)+'%'};
- x.onload=()=>{$('mprog').style.display='none';$('mf').value='';let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200){D=j;render();toast('🎧 המיקס עלה! +30 XP')}else toast(j.error||'ההעלאה נכשלה')};
+ x.onload=()=>{$('mprog').style.display='none';$('mf').value='';let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200){D=j;render();toast('🎧 המיקס עלה!')}else toast(j.error||'ההעלאה נכשלה')};
  x.onerror=()=>{$('mprog').style.display='none';toast('ההעלאה נכשלה, בדוק את החיבור')};x.send(f)};
 
 function renderRx(){if(!D)return;const R=D.remixes;const top=R.length?Math.max(...R.map(r=>r.drop||1)):0;
@@ -681,7 +739,7 @@ function renderRx(){if(!D)return;const R=D.remixes;const top=R.length?Math.max(.
  $('flt').innerHTML=gs.map(g=>`<button class="${g===flt?'on':''}">${esc(g)}</button>`).join('');
  document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{flt=b.textContent;renderRx()});
  const L=R.filter(r=>flt==='הכול'||(flt==='השבוע'?r.drop===top:flt==='❤️ שמורים'?fav[r.id]:r.genre===flt));
- $('rxl').innerHTML=L.map(r=>`<div class="tr ${playing===r.f?'play':''}"><button class="pl" data-f="${esc(r.f)}">${playing===r.f&&!$('au').paused?'❚❚':'▶'}</button><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted" dir="auto">${esc(r.artist||'')}</small><div>${r.drop===top?'<span class="tg new en">NEW</span>':''}${r.bpm?`<span class="tg en">${r.bpm} BPM</span>`:''}${r.genre?`<span class="tg en">${esc(r.genre)}</span>`:''}</div></div><button class="hv" data-v="${r.id}">${fav[r.id]?'❤️':'🤍'}</button><a class="hv" href="/api/file/${encodeURIComponent(r.f)}?dl=1" target="_blank" rel="noopener" aria-label="הורדה">⬇</a></div>`).join('')||'<div class="emp">אין כאן טרקים עדיין</div>';
+ $('rxl').innerHTML=L.map(r=>`<div class="tr ${playing===r.f?'play':''}"><button class="pl" data-f="${esc(r.f)}">${playing===r.f&&!$('au').paused?'❚❚':'▶'}</button><div class="x"><b dir="auto" style="text-align:right">${esc(r.name)}</b><small class="muted" dir="auto">${esc(r.artist||'')}</small><div>${r.drop===top?'<span class="tg new">חדש</span>':''}${r.bpm?`<span class="tg en">${r.bpm} BPM</span>`:''}${r.genre?`<span class="tg en">${esc(r.genre)}</span>`:''}</div></div><button class="hv" data-v="${r.id}">${fav[r.id]?'❤️':'🤍'}</button><a class="hv" href="/api/file/${encodeURIComponent(r.f)}?dl=1" target="_blank" rel="noopener" aria-label="הורדה">⬇</a></div>`).join('')||'<div class="emp">אין כאן טרקים עדיין</div>';
  document.querySelectorAll('#rxl .pl').forEach(b=>b.onclick=()=>play(b.dataset.f,0));
  document.querySelectorAll('#rxl [data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;fav[k]=!fav[k];try{localStorage.setItem('em-fav',JSON.stringify(fav))}catch(e){}renderRx()})}
 
@@ -690,7 +748,7 @@ function drawCard(){if(!D)return;const c=$('cv'),x=c.getContext('2d');const g=x.
  x.fillStyle='#fff';x.font='80px "Bebas Neue",Impact';x.fillText('EXPORT MUSIC',540,200);
  x.fillStyle='#E10600';x.font='300px "Bebas Neue",Impact';x.fillText(D.graduated?'DJ':D.done+'/'+D.total,540,760,960);
  x.fillStyle='#fff';x.font='bold 120px Karantina,Heebo';x.direction='rtl';x.fillText(D.graduated?'סיימתי את הקורס! 🏆':'שיעורים הושלמו',540,920,960);
- x.font='96px "Bebas Neue",Impact';x.direction='ltr';const ln=level().name;const w=Math.min(900,x.measureText(ln).width+120);x.fillStyle='#E10600';x.fillRect(540-w/2,1040,w,140);x.fillStyle='#fff';x.fillText(ln,540,1145);
+ x.font='bold 84px Heebo';x.direction='rtl';const ln=level().name;const w=Math.min(900,x.measureText(ln).width+120);x.fillStyle='#E10600';x.fillRect(540-w/2,1040,w,140);x.fillStyle='#fff';x.fillText(ln,540,1145);
  x.direction='rtl';x.font='bold 90px Karantina,Heebo';x.fillText('לומדים לתקלט ב־Export Music',540,1420,960);x.font='56px Heebo';x.fillStyle='#bbb';x.fillText('ירושלים · '+location.host,540,1520,960);
  x.fillStyle='#E10600';for(let i=0;i<40;i++){const h=40+Math.abs(Math.sin(i*.6))*160;x.fillRect(80+i*23.5,1780-h,14,h)}}
 $('dl').onclick=()=>{drawCard();$('cv').toBlob(async b=>{const f=new File([b],'export-music.png',{type:'image/png'});

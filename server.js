@@ -169,6 +169,24 @@ if (!db.products) db.products = [
 db.orders = db.orders || [];
 /* ---------- הסכמי לימודים ---------- */
 db.agreements = db.agreements || [];
+/* ---------- נקודות ופרסים ---------- */
+db.claims = db.claims || [];   // {id,sid,type:'story'|'review'|'referral',fid,text,status,at}
+db.rewardClaims = db.rewardClaims || []; // {id,sid,tier,status:'requested'|'given',at}
+const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20 };
+const REWARDS = [{ tier: 80, name: 'סטנד למחשב', icon: '💻' }, { tier: 100, name: 'ערכת די־ג׳יי', icon: '🎛️' }];
+function pointsOf(st) {
+  const wk = {}; (st.practice || []).forEach(d => { const k = weekKey(Date.parse(d + 'T12:00:00Z')); wk[k] = (wk[k] || 0) + 1; });
+  const practice = Object.values(wk).reduce((a, n) => a + Math.min(n, PTS.practiceWeekMax), 0) * PTS.practice;
+  const hwLessons = new Set(db.homework.filter(h => h.sid === st.id).map(h => h.lesson));
+  const homework = hwLessons.size * PTS.homework;
+  const ok = db.claims.filter(c => c.sid === st.id && c.status === 'approved');
+  const sw = {}; ok.filter(c => c.type === 'story').forEach(c => { const k = weekKey(Date.parse(c.at)); sw[k] = (sw[k] || 0) + 1; });
+  const story = Object.values(sw).reduce((a, n) => a + Math.min(n, PTS.storyWeekMax), 0) * PTS.story;
+  const review = ok.some(c => c.type === 'review') ? PTS.review : 0;
+  const referral = ok.filter(c => c.type === 'referral').length * PTS.referral;
+  const bonus = (st.bonus || []).reduce((a, b) => a + b.pts, 0);
+  return { total: practice + homework + story + review + referral + bonus, practice, homework, story, review, referral, bonus };
+}
 db.biz = db.biz || { name: 'Export Music', bizId: '', address: 'בן יהודה 34, מגדל העיר, ירושלים', signer: '', sig: '' };
 function validIsraeliId(v) { const s = String(v || '').replace(/\D/g, ''); if (s.length < 5 || s.length > 9) return false; const id = s.padStart(9, '0'); let sum = 0; for (let i = 0; i < 9; i++) { let d = +id[i] * ((i % 2) + 1); if (d > 9) d -= 9; sum += d; } return sum % 10 === 0; }
 function agrDoc(a) {
@@ -271,7 +289,7 @@ function studentView(st) {
   const hwLast = i => hws.filter(h => h.lesson === i).sort((a, b) => b.at.localeCompare(a.at))[0];
   const hwLessons = new Set(hws.map(h => h.lesson));
   const hwBonus = hws.filter(h => h.grade != null).reduce((a, h) => a + (h.grade >= 90 ? 30 : h.grade >= 75 ? 15 : 0), 0);
-  const xp = (st.introDone ? 50 : 0) + done * 50 + prac.length * 10 + quizOk * 20 + mixes.length * 30 + hwLessons.size * 40 + hwBonus;
+  const pts = pointsOf(st), xp = pts.total;
   return {
     id: st.id, name: st.name, phone: st.phone, track: st.track, trackName: SYL.names[st.track], group: st.group,
     nextLesson: st.nextLesson || '',
@@ -279,7 +297,7 @@ function studentView(st) {
       if (st.track === 'private') { const b = db.bookings.filter(x => x.sid === st.id && x.status === 'approved' && Date.parse(x.end) > Date.now()).sort((a, c) => a.start.localeCompare(c.start))[0]; return b ? { start: b.start, end: b.end, id: b.id, change: b.change ? { start: b.change.start, end: b.change.end } : null } : null; }
       return st.group ? nextGroupLesson(st.group) : null;
     })(),
-    done, total: syl.length, xp, streak, week, practicedToday: prac.includes(today),
+    done, total: syl.length, xp, pts, ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today),
     graduated: done >= syl.length,
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
@@ -314,6 +332,9 @@ function adminView() {
     storeOpen: !!db.storeOpen,
     agreements: db.agreements.filter(a => a.status !== 'void').map(a => agrView(a)),
     biz: db.biz,
+    claims: db.claims.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200).map(c => ({ id: c.id, sid: c.sid, type: c.type, f: c.fid, text: c.text, status: c.status, at: c.at })),
+    rewardClaims: db.rewardClaims.map(r => Object.assign({}, r, { name: (REWARDS.find(x => x.tier === r.tier) || {}).name })),
+    points: Object.fromEntries(db.students.map(x => [x.id, pointsOf(x)])),
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
@@ -466,6 +487,8 @@ async function api(req, res, p, q) {
     if (r) return serveFile(req, res, fid, dl ? r.name + path.extname(fid) : null);
     const m = db.mixes.find(x => x.fid === fid);
     if (m && (S.role === 'admin' || m.sid === S.st.id)) return serveFile(req, res, fid, dl ? m.name + path.extname(fid) : null);
+    const cl = db.claims.find(x => x.fid === fid);
+    if (cl && (S.role === 'admin' || (S.role === 'st' && cl.sid === S.st.id))) return serveFile(req, res, fid, null);
     const hw = db.homework.find(x => x.fid === fid);
     if (hw && (S.role === 'admin' || hw.sid === S.st.id)) return serveFile(req, res, fid, dl ? 'homework' + path.extname(fid) : null);
     const lf = db.lessonFiles.find(x => x.fid === fid);
@@ -534,6 +557,32 @@ async function api(req, res, p, q) {
       a.hash = crypto.createHash('sha256').update(JSON.stringify({ doc: a.doc, price: a.price, signer: a.signer, sig: a.sig, signedAt: a.signedAt })).digest('hex');
       save();
       toAdmins({ title: `📝 ${st.name} חתם/ה על הסכם הלימודים`, body: `${a.trackName} · ₪${Number(a.price).toLocaleString('he-IL')}`, url: '/admin#st' });
+      return send(res, 200, studentView(st));
+    }
+    if (p === '/api/claim' && M === 'POST') {
+      const type = ['story', 'review', 'referral'].includes(q.get('type')) ? q.get('type') : '';
+      if (!type) return send(res, 400, { error: 'סוג לא תקין' });
+      if (db.claims.filter(c => c.sid === st.id && c.status === 'pending').length >= 5) return send(res, 400, { error: 'יש לך כבר 5 בקשות שממתינות לאישור' });
+      if (type === 'review' && db.claims.some(c => c.sid === st.id && c.type === 'review' && c.status !== 'rejected')) return send(res, 400, { error: 'כבר שלחת ביקורת בגוגל' });
+      let fid = '', text = clean(decodeURIComponent(req.headers['x-text'] || ''), 120);
+      if (type === 'referral') { if (text.length < 2) return send(res, 400, { error: 'צריך את שם החבר/ה שנרשם/ה' }); req.resume(); }
+      else {
+        const name = clean(decodeURIComponent(req.headers['x-name'] || 'img.jpg'), 80);
+        const ext = ['.jpg', '.jpeg', '.png', '.webp', '.heic'].includes(path.extname(name).toLowerCase()) ? path.extname(name).toLowerCase() : '.jpg';
+        try { fid = (await saveUpload(req, 12, ext)).fid; } catch (e) { return send(res, 413, { error: 'התמונה גדולה מדי' }); }
+      }
+      db.claims.push({ id: id(), sid: st.id, type, fid, text, status: 'pending', at: now() }); save();
+      const lbl = { story: 'סטורי של האקדמיה 📲', review: 'ביקורת בגוגל ⭐', referral: `חבר שנרשם: ${text} 🤝` }[type];
+      toAdmins({ title: `${st.name} שלח/ה לאישור נקודות`, body: lbl, url: '/admin#mx' });
+      return send(res, 200, studentView(st));
+    }
+    if (p === '/api/reward' && M === 'POST') {
+      const b = await readJSON(req); const r = REWARDS.find(x => x.tier === +b.tier);
+      if (!r) return send(res, 400, { error: 'פרס לא קיים' });
+      if (pointsOf(st).total < r.tier) return send(res, 400, { error: 'עוד לא הגעת לניקוד הזה' });
+      if (db.rewardClaims.some(c => c.sid === st.id && c.tier === r.tier)) return send(res, 400, { error: 'כבר ביקשת את הפרס הזה' });
+      db.rewardClaims.push({ id: id(), sid: st.id, tier: r.tier, status: 'requested', at: now() }); save();
+      toAdmins({ title: `🎁 ${st.name} הגיע/ה ל־${r.tier} נקודות!`, body: `מבקש/ת לממש: ${r.name}`, url: '/admin#mx' });
       return send(res, 200, studentView(st));
     }
     if (p === '/api/intro' && M === 'POST') { if (!st.introDone) { st.introDone = now(); save(); } return send(res, 200, studentView(st)); }
@@ -880,6 +929,31 @@ async function api(req, res, p, q) {
     const code = newCode(); tc.phone = ph; tc.salt = crypto.randomBytes(8).toString('hex'); tc.codeHash = hash(code, tc.salt);
     for (const k in db.sessions) if (db.sessions[k].role === 'teacher' && db.sessions[k].sid === tc.id) delete db.sessions[k];
     save(); return send(res, 200, { ok: true, code, phone: ph });
+  }
+  if ((m = p.match(/^\/api\/admin\/claim\/(\d+)$/)) && M === 'POST') {
+    const c = db.claims.find(x => x.id === m[1]); if (!c) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req); const st = findSt(c.sid);
+    const before = st ? pointsOf(st).total : 0;
+    c.status = b.action === 'approve' ? 'approved' : 'rejected'; c.decidedAt = now(); save();
+    if (st) {
+      const after = pointsOf(st).total, got = after - before;
+      toStudent(st.id, c.status === 'approved' ? { title: got > 0 ? `+${got} נקודות! 🔥` : 'אושר ✓', body: `${{ story: 'הסטורי', review: 'הביקורת בגוגל', referral: 'ההמלצה על חבר' }[c.type]} אושר/ה. יש לך עכשיו ${after} נקודות`, url: '/area#me' } : { title: 'הבקשה לנקודות לא אושרה', body: clean(b.reason, 120) || 'אפשר לשלוח שוב', url: '/area#me' });
+    }
+    return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/reward\/(\d+)$/)) && M === 'POST') {
+    const r = db.rewardClaims.find(x => x.id === m[1]); if (!r) return send(res, 404, { error: 'לא נמצא' });
+    r.status = 'given'; r.givenAt = now(); save();
+    toStudent(r.sid, { title: 'הפרס שלך מחכה לך! 🎁', body: `${(REWARDS.find(x => x.tier === r.tier) || {}).name} · אפשר לאסוף באקדמיה`, url: '/area#me' });
+    return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/student\/(\d+)\/bonus$/)) && M === 'POST') {
+    const st = findSt(m[1]); if (!st) return send(res, 404, { error: 'לא נמצא' });
+    const b = await readJSON(req); const pts = Math.round(+b.pts || 0);
+    if (!pts || Math.abs(pts) > 100) return send(res, 400, { error: 'מספר נקודות לא תקין' });
+    st.bonus = st.bonus || []; st.bonus.push({ pts, reason: clean(b.reason, 100), at: now() }); save();
+    if (pts > 0) toStudent(st.id, { title: `+${pts} נקודות בונוס! 🎁`, body: clean(b.reason, 100) || 'מהצוות של Export Music', url: '/area#me' });
+    return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/biz' && M === 'POST') {
     const b = await readJSON(req, 600000);
