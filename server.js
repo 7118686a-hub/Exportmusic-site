@@ -54,6 +54,7 @@ db.pushSubs = db.pushSubs || [];
 if (!db.vapid) { db.vapid = PUSH.makeVapid(); }
 const PUSH_SUBJECT = 'mailto:exportmusic4@gmail.com';
 async function notify(match, data) {
+  data = Object.assign({}, data, { title: String(data.title || '').replace(/[\u2066\u2069]/g, ''), body: String(data.body || '').replace(/[\u2066\u2069]/g, '') });
   const subs = db.pushSubs.filter(match);
   let dead = [];
   await Promise.all(subs.map(async s => { const st = await PUSH.sendPush(s.sub, data, db.vapid, PUSH_SUBJECT); if (st === 404 || st === 410) dead.push(s.sub.endpoint); }));
@@ -252,7 +253,7 @@ function studentView(st) {
   const hwLast = i => hws.filter(h => h.lesson === i).sort((a, b) => b.at.localeCompare(a.at))[0];
   const hwLessons = new Set(hws.map(h => h.lesson));
   const hwBonus = hws.filter(h => h.grade != null).reduce((a, h) => a + (h.grade >= 90 ? 30 : h.grade >= 75 ? 15 : 0), 0);
-  const xp = done * 50 + prac.length * 10 + quizOk * 20 + mixes.length * 30 + hwLessons.size * 40 + hwBonus;
+  const xp = (st.introDone ? 50 : 0) + done * 50 + prac.length * 10 + quizOk * 20 + mixes.length * 30 + hwLessons.size * 40 + hwBonus;
   return {
     id: st.id, name: st.name, phone: st.phone, track: st.track, trackName: SYL.names[st.track], group: st.group,
     nextLesson: st.nextLesson || '',
@@ -268,6 +269,7 @@ function studentView(st) {
     invoices: db.invoices.filter(v => v.sid === st.id).map(v => ({ id: v.id, f: v.fid, name: v.name, at: v.at })).sort((a, b) => b.at.localeCompare(a.at)),
     messages: db.messages.filter(m => !m.group || m.group === st.group || (m.group === '__track_' + st.track)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30),
     isPrivate: st.track === 'private',
+    intro: SYL.intro, introQuiz: (SYL.introQuiz || []).map(q => [q[0], q[1], q[2]]), introDone: !!st.introDone,
     canBook: st.track === 'private' ? bookBlock(st) : 'no',
     bookings: db.bookings.filter(b => b.sid === st.id && b.status !== 'cancelled' && (b.status !== 'declined' || Date.now() - Date.parse(b.at) < 14 * 864e5) && Date.parse(b.end) > Date.now() - 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(b => bookingView(b, true)),
     vapid: db.vapid.pub,
@@ -490,6 +492,7 @@ async function api(req, res, p, q) {
   if (S.role === 'st') {
     const st = S.st;
     if (p === '/api/me' && M === 'GET') return send(res, 200, studentView(st));
+    if (p === '/api/intro' && M === 'POST') { if (!st.introDone) { st.introDone = now(); save(); } return send(res, 200, studentView(st)); }
     if (p === '/api/practice' && M === 'POST') {
       const k = dayKey(new Date());
       st.practice = st.practice || [];
@@ -526,7 +529,7 @@ async function api(req, res, p, q) {
       if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה לא פנוי, או שכבר יש לך שיעור באותו שבוע' });
       const bk = { id: id(), sid: st.id, tid: '', start: new Date(start).toISOString(), end: new Date(start + LESSON_MIN * 60e3).toISOString(), status: 'pending', note: clean(b.note, 300), at: now() };
       db.bookings.push(bk); save();
-      toAdmins({ title: 'בקשה חדשה לשיעור פרטי 📅', body: `${st.name} · ${whenText(start, start + LESSON_MIN * 60e3)}`, url: '/admin#ls' });
+      toAdmins({ title: `📅 ${st.name} מבקש/ת לקבוע שיעור פרטי`, body: `${whenText(start, start + LESSON_MIN * 60e3)} · לאישור ושיבוץ מורה`.replace(/[\u2066\u2069]/g, ''), url: '/admin#ls' });
       return send(res, 200, studentView(st));
     }
     if ((m = p.match(/^\/api\/events\/(\d+)\/join$/)) && M === 'POST') {
@@ -541,7 +544,7 @@ async function api(req, res, p, q) {
       if (b.cancel) { if (ex && ex.status === 'pending') ev.requests = ev.requests.filter(r => r !== ex); save(); return send(res, 200, studentView(st)); }
       if (ex) return send(res, 400, { error: 'כבר שלחת בקשה לאירוע הזה' });
       ev.requests.push({ sid: st.id, status: 'pending', at: now() }); save();
-      toAdmins({ title: 'בקשה להצטרף לאירוע 🎉', body: `${st.name} · ${ev.title}`, url: '/admin#ms' });
+      toAdmins({ title: `🎉 ${st.name} רוצה להצטרף לאירוע`, body: ev.title, url: '/admin#ms' });
       return send(res, 200, studentView(st));
     }
     if ((m = p.match(/^\/api\/book\/(\d+)\/change$/)) && M === 'POST') {
@@ -554,14 +557,14 @@ async function api(req, res, p, q) {
       const { days } = await studentSlots(st, bk.id);
       if (!days.some(d => d.slots.includes(new Date(start).toISOString()))) return send(res, 409, { error: 'המועד הזה לא פנוי, או שכבר יש לך שיעור באותו שבוע' });
       bk.change = { start: new Date(start).toISOString(), end: new Date(start + LESSON_MIN * 60e3).toISOString(), at: now() }; save();
-      toAdmins({ title: 'בקשה לשינוי מועד 🔁', body: `${st.name}: ${whenText(Date.parse(bk.start), Date.parse(bk.end))} ← ${whenText(start, start + LESSON_MIN * 60e3)}`, url: '/admin#ls' });
+      toAdmins({ title: `🔁 ${st.name} מבקש/ת לשנות מועד`, body: `מ${whenText(Date.parse(bk.start), Date.parse(bk.end))} ל${whenText(start, start + LESSON_MIN * 60e3)}`.replace(/[\u2066\u2069]/g, ''), url: '/admin#ls' });
       return send(res, 200, studentView(st));
     }
     if ((m = p.match(/^\/api\/book\/(\d+)\/cancel$/)) && M === 'POST') {
       const bk = db.bookings.find(x => x.id === m[1] && x.sid === st.id);
       if (!bk || bk.status !== 'pending') return send(res, 400, { error: 'אפשר לבטל רק בקשה שעוד לא אושרה. לביטול שיעור מאושר כתוב לנו בוואטסאפ' });
       bk.status = 'cancelled'; save();
-      toAdmins({ title: 'בקשה בוטלה', body: `${st.name} ביטל את הבקשה ל־${whenText(Date.parse(bk.start), Date.parse(bk.end))}`, url: '/admin#ls' });
+      toAdmins({ title: `${st.name} ביטל/ה בקשה לשיעור`, body: whenText(Date.parse(bk.start), Date.parse(bk.end)).replace(/[\u2066\u2069]/g, ''), url: '/admin#ls' });
       return send(res, 200, studentView(st));
     }
     if (p === '/api/chat' && M === 'GET') {
