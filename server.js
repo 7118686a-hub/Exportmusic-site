@@ -174,7 +174,7 @@ db.agreements = db.agreements || [];
 /* ---------- נקודות ופרסים ---------- */
 db.claims = db.claims || [];   // {id,sid,type:'story'|'review'|'referral',fid,text,status,at}
 db.rewardClaims = db.rewardClaims || []; // {id,sid,tier,status:'requested'|'given',at}
-const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20, game: 1, gameManual: 2, gameDayMax: 5 };
+const PTS = { practice: 1, practiceWeekMax: 5, homework: 3, story: 5, storyWeekMax: 2, review: 10, referral: 20, game: 1, gameManual: 2, gameDayMax: 5, key: 1, keyDayMax: 5, beat: 2 };
 const REWARDS = [{ tier: 80, name: 'סטנד למחשב', icon: '💻' }, { tier: 100, name: 'ערכת די־ג׳יי', icon: '🎛️' }];
 function pointsOf(st, from, to) {
   const inR = ms => (from == null || ms >= from) && (to == null || ms < to);
@@ -188,7 +188,7 @@ function pointsOf(st, from, to) {
   const review = ok.some(c => c.type === 'review') ? PTS.review : 0;
   const referral = ok.filter(c => c.type === 'referral').length * PTS.referral;
   const bonus = (st.bonus || []).filter(b => inR(Date.parse(b.at))).reduce((a, b) => a + b.pts, 0);
-  const game = Object.values(st.game || {}).filter(g => g.ok && g.pts && inR(Date.parse(g.at))).reduce((a, g) => a + g.pts, 0);
+  const game = [st.game, st.gkey, st.gbeat].reduce((t, G) => t + Object.values(G || {}).filter(g => g.pts && inR(Date.parse(g.at))).reduce((a, g) => a + g.pts, 0), 0);
   return { total: practice + homework + story + review + referral + bonus + game, practice, homework, story, review, referral, bonus, game };
 }
 // משחק BPM
@@ -197,6 +197,12 @@ function gameState(st) {
   const todayPts = L.filter(x => x.ok && x.pts && GCAL.local(Date.parse(x.at)).date === today).reduce((a, x) => a + x.pts, 0);
   return { total: GAME.TRACKS.length, ok: L.filter(x => x.ok).length, miss: L.filter(x => !x.ok).length, todayPts, dayMax: PTS.gameDayMax, map: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.ok ? 1 : 0])) };
 }
+function keyState(st) {
+  const g = st.gkey || {}, today = GCAL.local(Date.now()).date, L = Object.values(g);
+  return { total: GAME.ROUNDS.length, ok: L.filter(x => x.ok).length, miss: L.filter(x => !x.ok).length, todayPts: L.filter(x => x.pts && GCAL.local(Date.parse(x.at)).date === today).reduce((a, x) => a + x.pts, 0), dayMax: PTS.keyDayMax, map: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.ok ? 1 : 0])) };
+}
+const keyRound = r => ({ id: r.id, bpm: r.bpm, a: r.a, cands: r.cands });
+const beatState = st => ({ total: GAME.BEATS.length, done: Object.keys(st.gbeat || {}).length, map: Object.fromEntries(Object.keys(st.gbeat || {}).map(k => [k, 1])) });
 const gameTrack = (tr, st) => ({ id: tr.id, bpm: tr.bpm, style: tr.style, seed: tr.seed, opts: GAME.options(tr, +st.id || 1) });
 // אלופי החודש: נקודות שנצברו בחודש הנוכחי (שעון ישראל)
 function monthRange(offset) {
@@ -356,7 +362,7 @@ function studentView(st) {
     done, total: syl.length, xp, pts,
     avatar: avatarUrl(st),
     refCode: refCodeOf(st), refDiscount: db.refDiscount, lbHide: !!st.lbHide,
-    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id, avatar: (r.hide && r.sid !== st.id) ? '' : avatarUrl(findSt(r.sid)) })), prize: prizeFor(0).name, winner: (() => { const w = winnerView(); return w ? Object.assign(w, { me: w.sid === st.id }) : null; })(), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today), game: gameState(st),
+    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id, avatar: (r.hide && r.sid !== st.id) ? '' : avatarUrl(findSt(r.sid)) })), prize: prizeFor(0).name, winner: (() => { const w = winnerView(); return w ? Object.assign(w, { me: w.sid === st.id }) : null; })(), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today), game: Object.assign(gameState(st), { key: keyState(st), beat: beatState(st) }),
     graduated: done >= syl.length,
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
@@ -663,6 +669,34 @@ async function api(req, res, p, q) {
       if (gs.todayPts >= gs.dayMax) return send(res, 200, { state: gs, track: null, capped: true });
       const skip = +q.get('skip') || 0, pool = left.length > 1 ? left.filter(t => t.id !== skip) : left;
       return send(res, 200, { state: gs, track: gameTrack(pool[crypto.randomInt(pool.length)], st) });
+    }
+    if (p === '/api/game/key' && M === 'GET') {
+      const ks = keyState(st), q = new URL(req.url, 'http://x').searchParams;
+      if (q.get('practice')) return send(res, 200, { state: ks, round: keyRound(GAME.ROUNDS[crypto.randomInt(GAME.ROUNDS.length)]), practice: true });
+      const left = GAME.ROUNDS.filter(r => !(st.gkey || {})[r.id]);
+      if (!left.length) return send(res, 200, { state: ks, round: null, done: true });
+      if (ks.todayPts >= ks.dayMax) return send(res, 200, { state: ks, round: null, capped: true });
+      const skip = +q.get('skip') || 0, pool = left.length > 1 ? left.filter(r => r.id !== skip) : left;
+      return send(res, 200, { state: ks, round: keyRound(pool[crypto.randomInt(pool.length)]) });
+    }
+    if (p === '/api/game/key/answer' && M === 'POST') {
+      const b = await readJSON(req), r = GAME.ROUNDS.find(x => x.id === +b.id); if (!r) return send(res, 400, { error: 'סבב לא קיים' });
+      const pr = !!b.practice, ok = +b.idx === r.good;
+      if (!pr) {
+        st.gkey = st.gkey || {}; if (st.gkey[r.id]) return send(res, 400, { error: 'כבר ענית על הסבב הזה' });
+        const ks = keyState(st); if (ks.todayPts >= ks.dayMax) return send(res, 400, { error: 'הגעת למקסימום הנקודות להיום מהמשחק' });
+        st.gkey[r.id] = { ok, pts: ok ? PTS.key : 0, at: now() }; save();
+      }
+      return send(res, 200, { ok, good: r.good, why: r.why, me: pr ? undefined : studentView(st) });
+    }
+    if (p === '/api/game/beat' && M === 'GET') return send(res, 200, { missions: GAME.BEATS, state: beatState(st) });
+    if (p === '/api/game/beat' && M === 'POST') {
+      const b = await readJSON(req), ms = GAME.BEATS.find(x => x.id === b.id); if (!ms) return send(res, 400, { error: 'משימה לא קיימת' });
+      const pat = {}; for (const r of ['k', 's', 'c', 'h', 'o', 'b']) pat[r] = Array.from({ length: 16 }, (_, i) => !!(b.pat && Array.isArray(b.pat[r]) && b.pat[r][i]));
+      if (!ms.rules.every(x => GAME.ruleOk(pat, x))) return send(res, 400, { error: 'הביט עוד לא עומד בכל הכללים' });
+      st.gbeat = st.gbeat || {}; let pts = 0;
+      if (!st.gbeat[ms.id]) { pts = ms.pts; st.gbeat[ms.id] = { pts, at: now(), pat }; save(); }
+      return send(res, 200, { ok: true, pts, me: studentView(st) });
     }
     if (p === '/api/game/answer' && M === 'POST') {
       const b = await readJSON(req), tr = GAME.TRACKS.find(t => t.id === +b.id); if (!tr) return send(res, 400, { error: 'רצועה לא קיימת' });

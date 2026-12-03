@@ -348,6 +348,39 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .gman{margin-top:16px;padding-top:14px;border-top:1px solid #2a2a2a}.gmi{display:flex;gap:8px;margin-top:8px}.gmi input{flex:1;min-width:0;background:#0d0d0d;border:2px solid #333;border-radius:14px;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:34px;text-align:center;padding:8px}.gmi .btn{width:auto;flex:none;padding:0 22px}
 .gres{text-align:center;margin-top:14px;font-size:18px;font-weight:700}
 .gtip{font-size:14px;line-height:1.7;color:#ccc}.gtip table{width:100%;border-collapse:collapse;margin-top:8px}.gtip td{padding:6px 4px;border-bottom:1px solid #222}.gtip td:last-child{direction:ltr;text-align:left;font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff}
+.gtabs{display:flex;gap:4px;margin-top:16px;background:#151515;border:1px solid #222;border-radius:14px;padding:4px}
+.gtabs button{flex:1;padding:11px 2px;border-radius:10px;font-size:14px;font-weight:700;color:#9a9a9a;white-space:nowrap}
+.gtabs button.on{background:#E10600;color:#fff}
+.bms{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.bms button{flex:none;padding:9px 14px;border-radius:99px;background:#1f1f1f;border:1px solid #333;font-size:14px;color:#ddd;white-space:nowrap}
+.bms button.dn{border-color:#2ecc71;color:#7dffb0}.bms button.on{background:#E10600;border-color:#E10600;color:#fff}
+.brl{margin:10px 0 0;padding:0}.brl li{list-style:none;padding:5px 0;font-size:14px;color:#bbb;display:flex;gap:8px}
+.brl li:before{content:'○';color:#666;flex:none}.brl li.ok{color:#7dffb0}.brl li.ok:before{content:'✓';color:#2ecc71;font-weight:800}
+.bgrid{margin-top:14px;direction:ltr}
+.brow{display:flex;align-items:center;gap:2px;margin-bottom:5px}
+.brow b{width:46px;flex:none;font-size:11px;color:#ccc;font-weight:700;direction:rtl;text-align:left;padding-right:4px}
+.brow i{flex:1;height:36px;background:#1d1d1d;border-radius:5px;transition:transform .08s}
+.brow i.bq{background:#2c2c2c}.brow i:nth-of-type(4n){margin-right:3px}
+.brow i.ph{outline:2px solid #fff;outline-offset:-2px}
+.brow i.on.k{background:#E10600}.brow i.on.s{background:#ff8a00}.brow i.on.c{background:#ffd000}.brow i.on.h{background:#2ecc71}.brow i.on.o{background:#19c3c3}.brow i.on.b{background:#9b59ff}
+.bnum{display:flex;gap:2px;margin-bottom:4px;padding-left:48px}.bnum span{flex:1;font-size:10px;color:#666;text-align:center}.bnum span:nth-of-type(4n){margin-right:3px}
+.bact{display:flex;gap:8px;margin-top:14px}.bact .btn{flex:1;font-size:15px;padding:12px 6px}
+.kd{grid-template-columns:repeat(20,1fr);gap:3px}
+.kA{display:flex;align-items:center;gap:14px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:16px;padding:14px;margin-top:10px;text-align:right}
+.kbad{font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1;background:#E10600;color:#fff;border-radius:12px;padding:8px 10px;min-width:70px;text-align:center}
+.kbad.u{background:#2a2a2a;color:#888}.kbad.g{background:#1d8a4a}.kbad.r{background:#6b0b0b}
+.kA .x{flex:1}.kA .x b{display:block;font-size:17px}.kA .x small{color:#9a9a9a;font-size:13px}
+.kA .pb{flex:none;width:46px;height:46px;border-radius:50%;background:#E10600;color:#fff;font-size:18px}
+.kcand{background:#151515;border:2px solid #2a2a2a;border-radius:16px;padding:12px;margin-top:10px}
+.kcand.sel{border-color:#fff}.kcand.good{border-color:#2ecc71;background:#0f2a1a}.kcand.bad{border-color:#5a1010}
+.kcand .t{display:flex;align-items:center;gap:10px}.kcand .t b{flex:1;font-size:17px;text-align:right}
+.kcand .bt{display:flex;gap:6px;margin-top:10px}.kcand .bt button{flex:1;padding:10px 4px;border-radius:10px;background:#242424;color:#fff;font-size:14px;font-weight:700}
+.kcand .bt button.pr{background:#E10600}
+.kcand .bt button.pl{outline:2px solid #fff}
+.krule{background:#0d0d0d;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}.krule b{color:#fff;margin-left:6px}
+.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.gtile{background:rgba(0,0,0,.35);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gtile .e{font-size:30px}.gtile b{font-size:14px}.gtile small{font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -378,7 +411,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 
     <div id="agrc"></div>
     <div id="introc"></div>
-    <button class="gmh" id="gmhc" onclick="go('gm')"></button>
+    <button class="gmh" id="gmhc"></button>
     <div class="nl" id="nextc">
       <div class="lab" style="color:#fff;opacity:.8">השיעור הבא</div>
       <div class="nlb" id="nlb"></div>
@@ -442,7 +475,9 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div style="height:10px"></div>
   </div></section>
   <section class="view" id="v-gm"><div class="wrap">
-    <h2 style="font-size:46px;margin-top:18px">כמה BPM? 🎯</h2>
+    <div class="gtabs" id="gtabs"><button data-gt="bpm">🎯 כמה BPM?</button><button data-gt="beat">🥁 הרכב ביט</button><button data-gt="key">🎹 סולמות</button></div>
+    <div class="gp" id="gp-bpm">
+    <h2 style="font-size:46px;margin-top:14px">כמה BPM? 🎯</h2>
     <div class="muted">שומעים קצב ומזהים את ה־BPM המדויק. בחירה נכונה מ־4 אפשרויות = <b style="color:#fff" dir="ltr">+1</b>, הקלדה ידנית מדויקת = <b style="color:#fff" dir="ltr">+2</b>. יש ניסיון אחד לכל רצועה, ועד 5 נקודות ביום.</div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">ההתקדמות שלי</div><small class="muted" id="gmst"></small></div><div class="gdots" id="gmdots"></div></div>
     <div class="card" id="gmc" style="text-align:center"></div>
@@ -451,6 +486,26 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
       סופרים את הקיקים (הבום של התוף) במשך 15 שניות, ומכפילים ב־4. עוד טריק: כל ז׳אנר חי בטווח משלו.
       <table><tr><td>היפ־הופ</td><td>84–98</td></tr><tr><td>רגאטון / אפרו</td><td>92–106</td></tr><tr><td>נו־דיסקו</td><td>108–118</td></tr><tr><td>האוס</td><td>118–126</td></tr><tr><td>טכנו</td><td>127–138</td></tr><tr><td>טראפ (מרגיש חצי מהירות)</td><td>138–150</td></tr><tr><td>דראם אנד בייס</td><td>166–176</td></tr></table>
       <div class="muted" style="font-size:13px;margin-top:8px">אין קול באייפון? בדקו שהמתג בצד הטלפון לא על שקט.</div>
+    </div>
+    </div>
+    <div class="gp" id="gp-beat" style="display:none">
+      <h2 style="font-size:46px;margin-top:14px">הרכב את הביט 🥁</h2>
+      <div class="muted">בוחרים משימה, לוחצים על המשבצות ובונים ביט לפי הכללים. כל משימה שמושלמת = <b style="color:#fff" dir="ltr">+2</b> <b style="color:#fff">נקודות</b>.</div>
+      <div class="bms" id="bms"></div>
+      <div class="card" id="bmc"></div>
+      <div class="card gtip"><div class="lab">איך קוראים את הלוח</div>כל שורה היא כלי, וכל משבצת היא צעד. 16 צעדים = תיבה אחת = 4 פעימות. הצעדים 1, 5, 9, 13 (המודגשים) הם הפעימות עצמן, ושם בדרך כלל נופל הקיק.</div>
+    </div>
+    <div class="gp" id="gp-key" style="display:none">
+      <h2 style="font-size:46px;margin-top:14px">סולמות 🎹</h2>
+      <div class="muted">מיקס הרמוני: מתנגן טרק בסולם מסוים, ומתוך 3 טרקים צריך למצוא את זה שיישב איתו בלי לזייף. שומעים כל אחד יחד עם הטרק המקורי ובוחרים. תשובה נכונה = <b style="color:#fff" dir="ltr">+1</b>, עד 5 ביום. 100 סבבים.</div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">ההתקדמות שלי</div><small class="muted" id="kst"></small></div><div class="gdots kd" id="kdots"></div></div>
+      <div class="card" id="kc"></div>
+      <button class="btn ghost" style="margin-top:12px" id="kpr">🎧 אימון חופשי (בלי נקודות)</button>
+      <div class="card gtip"><div class="lab">גלגל קמלוט: מה מתאים למה</div>
+        לכל סולם יש קוד: מספר (1–12) ואות. A = מינור, B = מז׳ור. מהטרק שמתנגן עכשיו אפשר לעבור בלי לזייף ל:
+        <div class="krule"><b>אותו קוד</b>· למשל <span dir="ltr">8A → 8A</span></div><div class="krule"><b>מספר אחד קדימה או אחורה</b>· <span dir="ltr">8A → 9A</span> או <span dir="ltr">8A → 7A</span></div><div class="krule"><b>אותו מספר, אות אחרת</b>· <span dir="ltr">8A → 8B</span></div>
+        <div id="kwheel" style="margin-top:10px"></div>
+      </div>
     </div>
     <div style="height:10px"></div>
   </div></section>
@@ -511,7 +566,7 @@ async function boot(){D=await call('/api/me');setTimeout(()=>{const g=$('glos');
 function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['gm','🎯','משחק'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmOpen,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
+function go(v){if(!$('v-'+v))v='home';if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmHub,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -573,12 +628,11 @@ function renderHwHome(){const i=D.done-1;if(i<0){$('hwc').style.display='none';r
 
 /* ----- points & rewards ----- */
 const CLBL={story:'סטורי של האקדמיה',review:'ביקורת בגוגל',referral:'חבר שנרשם'};
-function renderGmHome(){const g=D.game;if(!g)return;const left=g.total-g.ok-g.miss,cap=g.todayPts>=g.dayMax;
- $('gmhc').innerHTML=`<span class="tg">🎧 משחק · ${left?(cap?'סיימת להיום':`+${g.dayMax-g.todayPts} נקודות פתוחות היום`):'הושלם 🏆'}</span>
- <h3>כמה BPM?</h3><div class="sb">שומעים ביט, מזהים את הקצב המדויק, מקבלים נקודה</div>
+function renderGmHome(){const g=D.game;if(!g)return;const k=g.key||{ok:0,total:100},bt=g.beat||{done:0,total:12};
+ $('gmhc').innerHTML=`<span class="tg">🎮 צוברים נקודות תוך כדי משחק</span>
+ <h3>משחקים</h3><div class="sb">מאמנים את האוזן של הדי־ג׳יי</div>
  <div class="eq2">${'<i></i>'.repeat(13)}</div>
- <span class="go2">${left?(cap?'🎧 אימון חופשי':'▶ שחק עכשיו'):'🎧 אימון חופשי'}</span>
- <div class="gbar"><i style="width:${(g.ok+g.miss)/g.total*100}%"></i></div><div class="ft"><span>${g.ok} נכונות</span><span>${g.ok+g.miss}/${g.total} רצועות</span></div>`}
+ <div class="gtiles"><span class="gtile" data-gt="bpm"><span class="e">🎯</span><b>כמה BPM?</b><small>${g.ok+g.miss}/${g.total}</small></span><span class="gtile" data-gt="beat"><span class="e">🥁</span><b>הרכב ביט</b><small>${bt.done}/${bt.total}</small></span><span class="gtile" data-gt="key"><span class="e">🎹</span><b>סולמות</b><small>${k.ok+k.miss}/${k.total}</small></span></div>`}
 function renderPts(){renderGmHome();const P=D.pts||{total:0},R=D.rewards||[],t=P.total,max=100;
  const ready=R.filter(r=>t>=r.tier&&!r.claim),req=R.filter(r=>r.claim==='requested'),got=R.filter(r=>r.claim==='given');
  $('ptsc').innerHTML=`<div class="hd2"><div><div class="lab">הנקודות שלי · פרסים</div><div class="num en">${t}<small>/ ${max}</small></div></div><button class="chip" id="pway">איך צוברים?</button></div>
@@ -602,12 +656,14 @@ function waysSheet(){const r=D.ptsRules,P=D.pts;
   <div class="way hot"><span class="e">⭐</span><div class="x"><b>ביקורת על האקדמיה בגוגל</b><small>מעלים צילום מסך של הביקורת. פעם אחת</small></div><div class="p">+${r.review}<small>פעם אחת</small></div></div>
   <div class="way"><span class="e">📹</span><div class="x"><b>סרטון אימון לכל שיעור</b><small>שיעורי הבית, בלשונית השיעורים</small></div><div class="p">+${r.homework}<small>לשיעור</small></div></div>
   <div class="way"><span class="e">🎯</span><div class="x"><b>משחק זיהוי BPM</b><small>בחירה נכונה = ${r.game}, הקלדה מדויקת = ${r.gameManual}. עד ${r.gameDayMax} ביום</small></div><div class="p">+${r.gameManual}<small>עד</small></div></div>
+  <div class="way"><span class="e">🥁</span><div class="x"><b>משחק הרכב ביט</b><small>כל משימה שמושלמת. 12 משימות</small></div><div class="p">+${r.beat}<small>למשימה</small></div></div>
+  <div class="way"><span class="e">🎹</span><div class="x"><b>משחק סולמות</b><small>תשובה נכונה. עד ${r.keyDayMax} ביום</small></div><div class="p">+${r.key}<small>לתשובה</small></div></div>
   <div class="way"><span class="e">🎚️</span><div class="x"><b>אימון יומי</b><small>לוחצים "התאמנתי היום". עד ${r.practiceWeekMax} בשבוע</small></div><div class="p">+${r.practice}<small>ליום</small></div></div>
  </div>
  <div class="pbtns" style="margin-top:12px"><label class="btn">📲 סטורי<input type="file" accept="image/*" hidden data-cl="story"></label><label class="btn ghost">⭐ ביקורת<input type="file" accept="image/*" hidden data-cl="review"></label></div>
  <div class="row" style="margin-top:8px"><input id="refn" placeholder="שם החבר/ה שנרשם/ה"><button class="btn sm" style="flex:none" id="refb">🤝 שליחה</button></div>
  <div class="card"><div class="lab">הפירוט שלי</div>
-  ${[['סטוריז',P.story],['חברים',P.referral],['ביקורת',P.review],['סרטוני אימון',P.homework],['ימי אימון',P.practice],['משחק BPM',P.game],['בונוס מהצוות',P.bonus]].filter(x=>x[1]).map(x=>`<div class="clm"><span>${x[0]}</span><b class="en">+${x[1]}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות. הסטורי הראשון שווה '+r.story+'!</div>'}
+  ${[['סטוריז',P.story],['חברים',P.referral],['ביקורת',P.review],['סרטוני אימון',P.homework],['ימי אימון',P.practice],['משחקים',P.game],['בונוס מהצוות',P.bonus]].filter(x=>x[1]).map(x=>`<div class="clm"><span>${x[0]}</span><b class="en">+${x[1]}</b></div>`).join('')||'<div class="muted" style="font-size:14px">עוד אין נקודות. הסטורי הראשון שווה '+r.story+'!</div>'}
   ${(D.claims||[]).slice(0,10).map(c=>`<div class="clm"><span>${CLBL[c.type]}${c.text?' · '+esc(c.text):''}</span><span class="muted">${c.status==='pending'?'⏳ ממתין':c.status==='approved'?'✓ אושר':'✗ לא אושר'}</span></div>`).join('')}</div>
  <button class="btn ghost" style="margin-top:12px" id="shx">סגירה</button>`;
  $('sh').classList.add('on');$('shx').onclick=closeSh;bindClaims($('shi'));
@@ -938,7 +994,7 @@ const GSTY={
 function gmPlay(tr){gmStop();const c=gmCtx(),S=gmSong(tr),B=gmBus(tr.bpm),st=60/tr.bpm/4,f=GSTY[tr.style];let step=0,next=c.currentTime+.1;
  GM.bus=B;const tick=()=>{while(next<c.currentTime+.15){let t=next;if(tr.style==='hiphop'&&step%2)t+=st*.2;try{f(B,S,step,t,st)}catch(e){}next+=st;step++}};
  tick();GM.timer=setInterval(tick,25);gmUI(true)}
-function gmStop(){if(GM.timer){clearInterval(GM.timer);GM.timer=null}if(GM.bus&&GM.ctx){const g=GM.bus.out.gain,t=GM.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.08);const o=GM.bus.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},400);GM.bus=null}gmUI(false)}
+function gmStop(){if(GM.timer){clearInterval(GM.timer);GM.timer=null}if(GM.bus&&GM.ctx){const g=GM.bus.out.gain,t=GM.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.08);const o=GM.bus.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},400);GM.bus=null}gmUI(false);if(GM.onStop){const f=GM.onStop;GM.onStop=null;f()}}
 function gmUI(on){const p=$('gmpl'),q=$('gmeq');if(p){p.classList.toggle('on',on);p.textContent=on?'❚❚':'▶'}if(q)q.classList.toggle('on',on)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gmStop()});
 
@@ -971,6 +1027,98 @@ async function gmAnswer(v,manual){if(GM.busy||!GM.cur||GM.cur.done)return;GM.bus
  $('gmnb').onclick=()=>gmOpen(GM.practice,tr.id)}
 const GSTN={hiphop:'היפ־הופ',reggaeton:'רגאטון / אפרו',disco:'נו־דיסקו',house:'האוס',techno:'טכנו',trap:'טראפ',dnb:'דראם אנד בייס'};
 $('gmpr').onclick=()=>gmOpen(!GM.practice);
+
+/* ----- אזור המשחקים: לשוניות ----- */
+GM.tab='bpm';
+function gmHub(){document.querySelectorAll('#gtabs [data-gt]').forEach(b=>b.classList.toggle('on',b.dataset.gt===GM.tab));
+ ['bpm','beat','key'].forEach(t=>$('gp-'+t).style.display=t===GM.tab?'':'none');gmStop();
+ if(GM.tab==='bpm')gmOpen();else if(GM.tab==='beat')beatOpen();else keyOpen()}
+document.querySelectorAll('#gtabs [data-gt]').forEach(b=>b.onclick=()=>{GM.tab=b.dataset.gt;gmHub()});
+$('gmhc').onclick=e=>{const t=e.target.closest('[data-gt]');if(t)GM.tab=t.dataset.gt;go('gm')};
+
+/* ----- הרכב את הביט ----- */
+const BROWS=[['k','קיק'],['s','סנר'],['c','קלאפ'],['h','הייהט'],['o','פתוח'],['b','באס']];
+const BT={list:[],state:null,ms:null,pat:null,saved:{}};
+const emptyPat=()=>Object.fromEntries(BROWS.map(r=>[r[0],Array(16).fill(false)]));
+function bRowSteps(p,r){const o=new Set();for(const ch of r)(p[ch]||[]).forEach((v,i)=>{if(v)o.add(i)});return o}
+function bRule(p,x){const S=bRowSteps(p,x.r);if(x.t==='has')return x.s.every(i=>S.has(i));if(x.t==='not')return x.s.every(i=>!S.has(i));if(x.t==='only')return x.s.every(i=>S.has(i))&&S.size===x.s.length;if(x.t==='min')return S.size>=x.n;if(x.t==='max')return S.size<=x.n;return false}
+async function beatOpen(){if(!BT.list.length){try{const r=await call('/api/game/beat');BT.list=r.missions;BT.state=r.state}catch(e){toast(e.message);return}}
+ if(!BT.ms)BT.ms=BT.list.find(m=>!BT.state.map[m.id])||BT.list[0];renderBms();renderBm()}
+function renderBms(){$('bms').innerHTML=BT.list.map((m,i)=>`<button data-bm="${m.id}" class="${m.id===BT.ms.id?'on':''} ${BT.state.map[m.id]?'dn':''}">${BT.state.map[m.id]?'✓ ':''}${i+1}. ${esc(m.name)}</button>`).join('');
+ $('bms').querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{gmStop();BT.ms=BT.list.find(m=>m.id===b.dataset.bm);renderBms();renderBm()});
+ const on=$('bms').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+function renderBm(){const m=BT.ms;BT.pat=BT.saved[m.id]||(BT.saved[m.id]=emptyPat());const done=BT.state.map[m.id];
+ $('bmc').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lab">משימה ${BT.list.indexOf(m)+1} מתוך ${BT.list.length}${done?' · ✓ הושלמה':''}</div><h3 style="font-size:26px">${esc(m.name)}</h3></div><span class="kbad" style="font-size:26px;min-width:0" dir="ltr">${m.bpm}<small style="font-size:12px;display:block">BPM</small></span></div>
+  <div class="muted" style="font-size:14px">${esc(m.desc)}</div>
+  <ul class="brl">${m.rules.map((x,i)=>`<li id="brl${i}">${esc(x.txt)}</li>`).join('')}</ul>
+  <div class="bgrid"><div class="bnum">${Array.from({length:16},(_,i)=>`<span>${i%4===0?i+1:''}</span>`).join('')}</div>
+  ${BROWS.map(([r,n])=>`<div class="brow"><b>${n}</b>${Array.from({length:16},(_,i)=>`<i data-r="${r}" data-i="${i}" class="${r} ${i%4===0?'bq':''} ${BT.pat[r][i]?'on':''}"></i>`).join('')}</div>`).join('')}</div>
+  <div class="bact"><button class="btn" id="bpl">▶ נגן</button><button class="btn ghost" id="bcl">🧹 ניקוי</button></div>
+  <button class="btn" style="margin-top:8px;background:#1d8a4a" id="bsb">✓ הגשה</button>`;
+ $('bmc').querySelectorAll('.brow i').forEach(c=>c.onclick=()=>{const r=c.dataset.r,i=+c.dataset.i;BT.pat[r][i]=!BT.pat[r][i];c.classList.toggle('on',BT.pat[r][i]);
+  if(BT.pat[r][i]&&!GM.timer){try{gmCtx();const B=gmBus(m.bpm);bHit(B,r,GM.ctx.currentTime+.01,60/m.bpm/4,m);setTimeout(()=>{try{B.out.disconnect()}catch(e){}},1500)}catch(e){}}bCheck()});
+ $('bpl').onclick=()=>GM.timer?gmStop():beatPlay();
+ $('bcl').onclick=()=>{BT.saved[m.id]=emptyPat();gmStop();renderBm()};
+ $('bsb').onclick=beatSubmit;bCheck()}
+function bCheck(){const m=BT.ms;let all=true;m.rules.forEach((x,i)=>{const ok=bRule(BT.pat,x);if(!ok)all=false;const e=$('brl'+i);if(e)e.classList.toggle('ok',ok)});const b=$('bsb');if(b){b.disabled=!all;b.style.opacity=all?1:.4}}
+function bHit(B,r,t,st,m){if(r==='k')kick(B,t,1);else if(r==='s')snare(B,t,.45);else if(r==='c')clap(B,t,.45);else if(r==='h')hat(B,t,.13);else if(r==='o')ohat(B,t,.12);
+ else if(r==='b'){if(m.id==='b5')syn(B,t,mf(45),st*3,{type:'sine',cut:600,v:.35,rel:.15,glide:mf(50)});else syn(B,t,mf(45),st*1.6,{type:'sawtooth',cut:500,fenv:1600,v:.16,res:3})}}
+function beatPlay(){gmStop();const m=BT.ms,c=gmCtx(),B=gmBus(m.bpm),st=60/m.bpm/4;let step=0,next=c.currentTime+.08;GM.bus=B;
+ const tick=()=>{while(next<c.currentTime+.15){const s=step%16,t=next+(m.id==='b4'&&s%2?st*.18:0);BROWS.forEach(([r])=>{if(BT.pat[r][s])bHit(B,r,t,st,m)});
+   const d=Math.max(0,(next-c.currentTime)*1000);setTimeout(()=>{if(!GM.timer)return;document.querySelectorAll('.brow i.ph').forEach(x=>x.classList.remove('ph'));document.querySelectorAll(`.brow i[data-i="${s}"]`).forEach(x=>x.classList.add('ph'))},d);next+=st;step++}};
+ tick();GM.timer=setInterval(tick,25);const b=$('bpl');if(b)b.textContent='❚❚ עצור';
+ GM.onStop=()=>{const b=$('bpl');if(b)b.textContent='▶ נגן';document.querySelectorAll('.brow i.ph').forEach(x=>x.classList.remove('ph'))}}
+async function beatSubmit(){const m=BT.ms;try{const r=await post('/api/game/beat',{id:m.id,pat:BT.pat});D=r.me;BT.state=D.game.beat;render();
+ toast(r.pts?`🔥 משימה הושלמה! +${r.pts} נקודות`:'✓ נכון! (המשימה כבר הושלמה בעבר)');
+ const nx=BT.list.find(x=>!BT.state.map[x.id]);renderBms();if(nx&&r.pts){setTimeout(()=>{gmStop();BT.ms=nx;renderBms();renderBm()},1400)}}catch(e){toast(e.message)}}
+
+/* ----- סולמות ----- */
+const KG={r:null,practice:false,sel:null,done:false,playing:null};
+const K_SC={min:[0,2,3,5,7,8,10],maj:[0,2,4,5,7,9,11]};
+function kSong(K,seed){const R=gmRng(seed),pick=a=>a[Math.floor(R()*a.length)],sc=K.minor?K_SC.min:K_SC.maj;let root=48+K.pc;if(root>53)root-=12;
+ const deg=(d,o)=>{const n=7,oc=Math.floor(d/n);return root+sc[((d%n)+n)%n]+12*(oc+(o||0))};
+ const prog=K.minor?pick([[0,5,2,6],[0,3,4,0],[0,6,5,6],[0,3,6,4],[0,5,3,4]]):pick([[0,4,5,3],[0,5,3,4],[0,3,4,4],[0,5,1,4],[0,3,0,4]]);
+ const mel=Array.from({length:16},()=>R()<.55?pick([0,2,4,4,0,7,6,5,3,1]):null);
+ return {deg,prog,mel,bassS:pick([[0,6,8,14],[0,3,8,11],[0,8],[0,2,8,10]])}}
+function kStep(B,S,step,t,st,o){const s=step%16,bar=Math.floor(step/16)%4,c=S.prog[bar];
+ if(s===0)[0,2,4].forEach(k=>syn(B,t,mf(S.deg(c+k,1)),st*15.6,{det:8,cut:1400,v:o.lead?.022:.03,atk:.05,rel:.3,send:.15}));
+ if(S.bassS.includes(s))syn(B,t,mf(S.deg(c,-1)),st*2,{type:o.lead?'triangle':'sawtooth',cut:500,fenv:1000,v:.13});
+ const d=S.mel[s];if(d!=null)syn(B,t,mf(S.deg(d,o.lead?2:1)),st*.95,{type:o.lead?'triangle':'square',cut:2400,v:o.lead?.07:.045,send:.25});
+ if(o.drums){if(s%4===0)kick(B,t,.9);if(s%4===2)hat(B,t,.1);if(s===4||s===12)clap(B,t,.3)}}
+function kPlay(list,tag){gmStop();const r=KG.r,c=gmCtx(),B=gmBus(r.bpm),st=60/r.bpm/4,L=list.map(x=>({S:kSong(x.K,x.K.seed),o:x.o}));let step=0,next=c.currentTime+.08;GM.bus=B;
+ const tick=()=>{while(next<c.currentTime+.15){L.forEach(x=>{try{kStep(B,x.S,step,next,st,x.o)}catch(e){}});next+=st;step++}};
+ tick();GM.timer=setInterval(tick,25);KG.playing=tag;kMark();GM.onStop=()=>{KG.playing=null;kMark()}}
+function kMark(){document.querySelectorAll('#kc [data-pl]').forEach(b=>{const on=b.dataset.pl===KG.playing;b.classList.toggle('pl',on);b.textContent=on?'❚❚ עצור':b.dataset.lb})}
+function kDots(g){$('kst').textContent=`${g.ok} נכונות · ${g.miss} פספוסים · ${g.total-g.ok-g.miss} נשארו`;$('kdots').innerHTML=Array.from({length:g.total},(_,i)=>{const v=g.map[i+1];return `<i class="${v===1?'ok':v===0?'no':''}"></i>`}).join('')}
+function kWheel(hl){hl=hl||{};const W=300,C=150,seg=(n)=>((n-12)*30-90)*Math.PI/180;let o=`<svg viewBox="0 0 ${W} ${W}" width="100%" style="max-width:300px;display:block;margin:auto" direction="ltr"><circle cx="${C}" cy="${C}" r="146" fill="#101010" stroke="#2a2a2a"/><circle cx="${C}" cy="${C}" r="92" fill="#0b0b0b" stroke="#2a2a2a"/><circle cx="${C}" cy="${C}" r="40" fill="#151515" stroke="#2a2a2a"/>`;
+ for(let n=1;n<=12;n++){const a=seg(n);[['B',120],['A',66]].forEach(([l,r])=>{const x=C+r*Math.cos(a),y=C+r*Math.sin(a),k=n+l,col=hl[k]||'';o+=`${col?`<circle cx="${x}" cy="${y}" r="${l==='B'?20:17}" fill="${col}"/>`:''}<text x="${x}" y="${y+6}" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="${l==='B'?20:17}" fill="${col?'#fff':l==='B'?'#ddd':'#999'}">${k}</text>`})}
+ return o+`<text x="${C}" y="${C-3}" text-anchor="middle" font-size="11" fill="#999" font-family="Heebo">B מז׳ור</text><text x="${C}" y="${C+12}" text-anchor="middle" font-size="11" fill="#999" font-family="Heebo">A מינור</text></svg>`}
+const kCompat=K=>{const o=K.l==='A'?'B':'A';return [K.n+K.l,(K.n%12+1)+K.l,((K.n+10)%12+1)+K.l,K.n+o]};
+async function keyOpen(practice,skip){gmStop();KG.practice=practice===true;KG.sel=null;KG.done=false;$('kpr').textContent=KG.practice?'🎹 חזרה למשחק על נקודות':'🎧 אימון חופשי (בלי נקודות)';
+ let r;try{r=await call('/api/game/key'+(KG.practice?'?practice=1':skip?'?skip='+skip:''))}catch(e){toast(e.message);return}
+ kDots(r.state);KG.r=r.round;const c=$('kc'),g=r.state;
+ if(!r.round){c.innerHTML=r.done?`<div style="text-align:center"><div style="font-size:50px">🏆</div><h3 style="font-size:28px">סיימת את כל 100 הסבבים!</h3><div class="muted">${g.ok} תשובות נכונות.</div></div>`:`<div style="text-align:center"><div style="font-size:50px">✅</div><h3 style="font-size:28px">סיימת את הנקודות של היום</h3><div class="muted">מחר נפתחות עוד ${g.dayMax}. בינתיים אפשר להתאמן באימון החופשי.</div></div>`;$('kwheel').innerHTML=kWheel();return}
+ const R=r.round;$('kwheel').innerHTML=kWheel({[R.a.name]:'#E10600'});
+ c.innerHTML=`<div class="lab">${KG.practice?'אימון חופשי · בלי נקודות':`סבב ${g.ok+g.miss+1} מתוך ${g.total} · היום ${g.todayPts}/${g.dayMax} נקודות`}</div>
+  <div class="kA"><span class="kbad">${R.a.name}</span><div class="x"><b>הטרק שמתנגן עכשיו</b><small>${esc(R.a.he)} · <span dir="ltr">${R.bpm} BPM</span></small></div><button class="pb" data-pl="a" data-lb="▶">▶</button></div>
+  <div style="font-weight:700;margin-top:14px">איזה טרק הבא יישב עליו הרמונית?</div>
+  <div class="muted" style="font-size:13px">לוחצים "נסה עם הטרק" ושומעים את שניהם יחד. מה שנשמע מזייף, לא מתאים.</div>
+  ${R.cands.map((k,i)=>`<div class="kcand" id="kc${i}"><div class="t"><span class="kbad u" id="kb${i}">?</span><b>טרק ${i+1}</b></div><div class="bt"><button class="pr" data-pl="m${i}" data-lb="🎧 נסה עם הטרק">🎧 נסה עם הטרק</button><button data-pl="s${i}" data-lb="▶ לבד">▶ לבד</button><button data-ks="${i}">בחירה</button></div></div>`).join('')}
+  <div class="gres" id="kres"></div><div id="knx"></div>`;
+ c.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const t=b.dataset.pl;if(KG.playing===t){gmStop();return}
+  if(t==='a')kPlay([{K:R.a,o:{drums:true}}],t);else{const i=+t.slice(1),K=R.cands[i];kPlay(t[0]==='m'?[{K:R.a,o:{drums:true}},{K,o:{lead:true}}]:[{K,o:{drums:true}}],t)}});
+ c.querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>kAnswer(+b.dataset.ks))}
+async function kAnswer(i){if(KG.done||KG.busy)return;KG.busy=true;const R=KG.r;let r;
+ try{r=await post('/api/game/key/answer',{id:R.id,idx:i,practice:KG.practice});if(r.me){D=r.me;render()}}catch(e){KG.busy=false;toast(e.message);return}
+ KG.busy=false;KG.done=true;
+ R.cands.forEach((k,j)=>{const b=$('kb'+j);b.textContent=k.name;b.className='kbad '+(j===r.good?'g':'r');$('kc'+j).classList.add(j===r.good?'good':j===i?'bad':'x');$('kc'+j).querySelector('[data-ks]').disabled=true;
+  $('kc'+j).querySelector('.t b').innerHTML=`טרק ${j+1} <small class="muted" style="font-weight:400">· ${esc(k.he)}</small>`});
+ const G=R.cands[r.good],hl={};kCompat(R.a).forEach(k=>hl[k]='#1d8a4a');hl[R.a.name]='#E10600';$('kwheel').innerHTML=kWheel(hl);
+ $('kres').innerHTML=(r.ok?`<span style="color:#2ecc71">🔥 נכון!${KG.practice?'':' <span dir="ltr">+1</span> נקודה'}</span>`:`<span style="color:#ff6b6b">לא הפעם. התשובה: טרק ${r.good+1}</span>`)+`<div class="muted" style="font-size:14px;font-weight:400;margin-top:4px"><span dir="ltr">${R.a.name} → ${G.name}</span>: ${esc(r.why)}. בגלגל למטה מסומן בירוק כל מה שמתאים ל־${R.a.name}.</div>`;
+ $('knx').innerHTML=`<button class="btn" style="margin-top:14px" id="knb">${KG.practice?'עוד סבב לאימון ←':'לסבב הבא ←'}</button>`;$('knb').onclick=()=>keyOpen(KG.practice,R.id);
+ if(D.game)kDotsFromD()}
+function kDotsFromD(){if(!KG.practice&&D.game&&D.game.key)kDots(D.game.key)}
+$('kpr').onclick=()=>keyOpen(!KG.practice);
 }
 </script>
 </body>
