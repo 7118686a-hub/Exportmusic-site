@@ -179,6 +179,31 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .lva i{position:absolute;bottom:0;left:0;width:12px;height:12px;border-radius:50%;background:#2ecc71;border:2px solid #151515}
 .lvf{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #1d1d1d;font-size:14px}.lvf .tm{color:#777;font-size:12px;flex:none;width:44px;direction:ltr;text-align:left;padding-top:2px}
 .lvf.v{opacity:.55;font-size:13px}.lvf b{color:#fff}
+/* folders */
+.srch{position:relative;margin-top:14px}.srch input{font-size:18px;padding:16px 46px 16px 14px;border-radius:16px}.srch:before{content:'🔍';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.7}
+.folds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fd{background:var(--c);border:1px solid #222;border-radius:16px;padding:16px 14px;text-align:right;display:flex;flex-direction:column;gap:4px}
+.fd .e{font-size:28px}.fd b{font-size:16px}.fd small{color:var(--m);font-size:13px}
+.fdh{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+/* calendar */
+.calh{display:flex;align-items:center;gap:8px;margin-top:8px}.calh b{flex:1;font-size:22px}
+.calh button{width:40px;height:40px;border-radius:12px;background:var(--c2);border:1px solid #2a2a2a;font-size:18px;color:#fff}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calw{margin-top:10px}.calw span{text-align:center;font-size:12px;color:var(--m)}
+.calg{margin-top:4px}.cd{aspect-ratio:1/1.05;border-radius:10px;background:#141414;border:1px solid #1f1f1f;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;gap:3px;font-size:14px;color:#ddd}
+.cd.ot{opacity:.35}.cd.td{border-color:var(--r)}.cd.on{background:var(--r);border-color:var(--r);color:#fff}
+.cd i{font-style:normal;font-size:11px;font-weight:800;background:#2a2a2a;color:#fff;border-radius:99px;padding:0 6px;min-width:18px}.cd.on i{background:#fff;color:var(--r)}.cd i.w{background:#ffb020;color:#000}
+.lsn{background:var(--c);border:1px solid #222;border-radius:16px;padding:14px;margin-top:10px}
+.lsn .tm{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1}.lsn .bd{font-size:12px;border-radius:99px;padding:2px 10px;font-weight:700}
+.bd.pv{background:#3a0b0b;color:#ff8a80}.bd.gp{background:#0b2a3a;color:#7fd3ff}
+.lsr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #1f1f1f}.lsr .nm{flex:1;min-width:0;text-align:right;font-weight:700}
+.atb{padding:8px 10px;border-radius:10px;background:#222;border:1px solid #333;font-size:13px;font-weight:700;color:#ccc;white-space:nowrap}
+.atb.y.on{background:#1d8a4a;border-color:#2ecc71;color:#fff}.atb.n.on{background:#8a1d1d;border-color:#E10600;color:#fff}
+.atp{font-size:12px;border-radius:99px;padding:2px 9px;font-weight:700;white-space:nowrap}.atp.y{background:#0f3d22;color:#7dffb0}.atp.n{background:#3d0b0b;color:#ff8a80}.atp.u{background:#3a2c08;color:#ffd27a}.atp.f{background:#1f1f1f;color:#aaa}
+.pay{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1f1f1f}.pay:last-child{border:0}.pay .x{flex:1;min-width:0}.pay .am{font-family:'Bebas Neue',sans-serif;font-size:26px}
+.pay.od .am{color:#ff6b6b}.pay.pd{opacity:.5}
+.hst{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #1f1f1f;font-size:14px}.hst:last-child{border:0}.hst .d{width:58px;flex:none;color:#aaa;font-size:12px;line-height:1.3}.hst .x{flex:1;min-width:0}
+.agr{display:flex;gap:10px;align-items:center;background:var(--c);border:1px solid #222;border-radius:14px;padding:12px;margin-top:8px}.agr .x{flex:1;min-width:0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.kpi div{background:var(--c);border:1px solid #222;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-family:'Bebas Neue',sans-serif;font-size:30px;color:#fff}.kpi small{color:var(--m);font-size:12px}
 </style>
 </head>
 <body>
@@ -200,8 +225,9 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div style="display:flex;justify-content:space-between;align-items:end;margin-top:18px"><h2 style="font-size:46px">תלמידים</h2><button class="btn sm" id="add">➕ תלמיד חדש</button></div>
     <button class="card lvb" id="lvb" onclick="go('lv')"></button>
     <div id="fgt"></div>
-    <input id="q" placeholder="חיפוש לפי שם או טלפון" style="margin-top:12px">
-    <div class="flt" id="gf"></div>
+    <div id="payb"></div>
+    <div class="srch"><input id="q" placeholder="חיפוש תלמיד לפי שם או טלפון" autocomplete="off"></div>
+    <div id="gf"></div>
     <div id="stl"></div>
     <div class="card"><div class="lab en">GROUPS · מועד קבוע לכל קבוצה</div><div class="muted" style="font-size:13px">התלמידים רואים במסך הבית את התאריך והשעה של המפגש הבא, ומורה הקבוצה רואה את המפגשים ביומן שלו.</div><div id="grl"></div><div class="row" style="margin-top:10px"><input id="ng" placeholder="שם קבוצה חדשה, למשל קבוצת רביעי ערב"><button class="btn sm" id="ngb" style="flex:none">הוספה</button></div></div>
     <div class="card" id="bizc"></div>
@@ -209,6 +235,15 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div style="height:10px"></div>
   </div></section>
 
+  <section class="view" id="v-ag"><div class="wrap">
+    <h2 style="font-size:46px;margin-top:18px">טפסים חתומים</h2>
+    <div class="muted">כל הסכמי הלימודים: מי חתם, מתי, על איזה מסלול ובאיזה סכום.</div>
+    <div class="kpi" id="agk"></div>
+    <div class="flt" id="agfl"></div>
+    <div class="srch"><input id="agq" placeholder="חיפוש לפי שם או מספר הסכם" autocomplete="off"></div>
+    <div id="agall"></div>
+    <div style="height:10px"></div>
+  </div></section>
   <section class="view" id="v-lv"><div class="wrap">
     <button class="muted" style="margin-top:16px;font-size:15px" onclick="go('st')">→ חזרה לתלמידים</button>
     <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="lvdot"></span><h2 style="font-size:46px">לייב</h2></div>
@@ -221,7 +256,13 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div style="height:10px"></div>
   </div></section>
   <section class="view" id="v-ls"><div class="wrap">
-    <h2 style="font-size:46px;margin-top:18px">יומן ושיעורים</h2>
+    <div style="display:flex;justify-content:space-between;align-items:end;margin-top:18px"><h2 style="font-size:46px">יומן</h2><button class="btn sm" id="cadd">➕ שיעור</button></div>
+    <div id="calopen"></div>
+    <div class="card"><div class="calh"><button id="cprev">›</button><b id="cmon"></b><button class="chip" style="width:auto;height:auto" id="ctoday">היום</button><button id="cnext">‹</button></div>
+      <div class="calw"><span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span><span>ו׳</span><span>ש׳</span></div><div class="calg" id="cgrid"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:end;margin-top:18px"><h3 style="font-size:24px" id="cdayh"></h3><small class="muted" id="cdayn"></small></div>
+    <div id="cday"></div>
+    <h2 style="font-size:38px;margin-top:28px">בקשות וחיבור ליומן גוגל</h2>
     <div class="card" id="sysc"></div>
     <div class="card"><div class="lab en">REQUESTS · בקשות לשיעור פרטי</div><div id="reql"></div></div>
     <div class="card"><div class="lab en">UPCOMING · שיעורים פרטיים קרובים</div><div id="upl"></div></div>
@@ -340,7 +381,7 @@ const post=(u,b,m)=>call(u,{method:m||'POST',headers:{'Content-Type':'applicatio
 const del=u=>call(u,{method:'DELETE'});
 function upload(url,file,headers,onp){return new Promise((ok,bad)=>{const x=new XMLHttpRequest();x.open('POST',url);for(const k in headers)x.setRequestHeader(k,headers[k]);
  x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j):bad(new Error(j.error||'ההעלאה נכשלה'))};x.onerror=()=>bad(new Error('ההעלאה נכשלה'));x.send(file)})}
-let A=null,gsel='הכול';
+let A=null,gsel=null;
 const stName=id=>{const s=A.students.find(x=>x.id===id);return s?s.name:'?'};
 const intl=p=>'972'+String(p).replace(/\D/g,'').replace(/^0/,'');
 
@@ -349,23 +390,29 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{await
 $('out').onclick=async()=>{try{await post('/api/logout')}catch(e){}showLogin()};
 async function load(){A=await call('/api/admin/state')}
 async function boot(){await load();$('login').style.display='none';$('app').style.display='block';buildNav();render();go(location.hash.slice(1)||'st');call('/api/admin/live').then(r=>lvBar(r.online.length,r.todayCount)).catch(()=>{})}
-function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יומן'],['lf','📁','קבצים'],['mx','📝','בדיקה'],['rx','🔥','רמיקסים'],['ms','📣','הודעות'],['sh','🛒','חנות']];
+function buildNav(){const it=[['st','👥','תלמידים'],['ls','📅','יומן'],['ag','✍️','טפסים'],['lf','📁','קבצים'],['mx','📝','בדיקה'],['rx','🔥','רמיקסים'],['ms','📣','הודעות'],['sh','🛒','חנות']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='st';if(v==='lv')setTimeout(liveLoad,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
-function render(){renderSt();renderBiz();renderCal();renderLs();renderLf();renderHw();renderClaims();renderLbAdm();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
+function go(v){let pre=null;if(/^cal-\d{4}-\d{2}-\d{2}$/.test(v)){CAL.date=v.slice(4);v='ls'}else if(/^st-\d+$/.test(v)){pre=v.slice(3);v='st'}if(pre)setTimeout(()=>openSt(pre),50);if(v==='ls')setTimeout(calLoad,0);if(!$('v-'+v))v='st';if(v==='lv')setTimeout(liveLoad,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
+function render(){renderAgAll();renderSt();renderBiz();renderCal();renderLs();renderLf();renderHw();renderClaims();renderLbAdm();renderMx();renderRx();renderMs();renderEv();renderCg();renderShop()}
 
 /* ----- students ----- */
 function renderSt(){
  const fg=A.forgot||[];$('fgt').innerHTML=fg.length?`<div class="card" style="border-color:var(--r)"><b>🔑 ביקשו קוד חדש:</b> ${fg.map(f=>`<button class="chip" style="margin:6px 0 0 6px" data-s="${f.id}">${esc(stName(f.id))}</button>`).join('')}</div>`:'';
  document.querySelectorAll('#fgt [data-s]').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
- const gs=['הכול',...A.groups,'פרטי / ללא קבוצה','לא פעילים'];
- $('gf').innerHTML=gs.map(g=>`<button class="${g===gsel?'on':''}">${esc(g)}</button>`).join('');
- document.querySelectorAll('#gf button').forEach(b=>b.onclick=()=>{gsel=b.textContent;renderSt()});
- const q=$('q').value.trim();
- const L=A.students.filter(s=>(gsel==='לא פעילים'?!s.active:s.active)&&(gsel==='הכול'||gsel==='לא פעילים'||(gsel==='פרטי / ללא קבוצה'?!s.group:s.group===gsel))&&(!q||s.name.includes(q)||s.phone.includes(q.replace(/\D/g,'')||'@@')));
+ const q=$('q').value.trim(),act=A.students.filter(s=>s.active);
+ const F=[...A.groups.map(g=>({k:g,e:'📁',n:act.filter(s=>s.group===g).length})),{k:'פרטיים',e:'🎧',n:act.filter(s=>!s.group).length},{k:'כל התלמידים',e:'👥',n:act.length},{k:'לא פעילים',e:'⛔',n:A.students.length-act.length}];
+ if(q){gsel=null;$('gf').innerHTML=''}
+ else if(!gsel||!F.some(f=>f.k===gsel)){gsel=null;$('gf').innerHTML=`<div class="folds">${F.map(f=>`<button class="fd" data-f="${esc(f.k)}"><span class="e">${f.e}</span><b>${esc(f.k)}</b><small>${f.n} תלמידים</small></button>`).join('')}</div>`;$('stl').innerHTML='';
+  document.querySelectorAll('#gf [data-f]').forEach(b=>b.onclick=()=>{gsel=b.dataset.f;renderSt();scrollTo(0,$('gf').offsetTop-70)});}
+ else $('gf').innerHTML=`<div class="fdh"><b style="font-size:20px">📂 ${esc(gsel)}</b><button class="chip" id="fdb">→ כל התיקיות</button></div>`;
+ if($('fdb'))$('fdb').onclick=()=>{gsel=null;renderSt()};
+ (()=>{if(!q&&!gsel)return;
+ const L=A.students.filter(s=>q?(s.name.includes(q)||s.phone.includes(q.replace(/\D/g,'')||'@@')):(gsel==='לא פעילים'?!s.active:s.active&&(gsel==='כל התלמידים'||(gsel==='פרטיים'?!s.group:s.group===gsel))));
+ if(q&&!L.length){$('stl').innerHTML='<div class="muted" style="padding:16px 4px">לא נמצא תלמיד בשם הזה</div>';return}
  $('stl').innerHTML=L.map(s=>{const tot=A.totals[s.track];return `<button class="sr ${s.active?'':'off'}" data-s="${s.id}"><span class="av">${esc(s.name[0]||'?')}</span><span class="x"><b>${esc(s.name)}</b>${(A.forgot||[]).some(f=>f.id===s.id)?'<span class="dot">קוד</span>':''}${(A.agreements||[]).some(a=>a.sid===s.id&&a.status==='sent')?'<span class="dot" style="background:#3a2a00;color:#ffd27a">📝 לא חתם</span>':''}<small>${esc(A.tracks[s.track])}${s.group?' · '+esc(s.group):''} · ${s.done>=tot?'🏆 בוגר':'שיעור '+s.done+'/'+tot} · ${((A.points||{})[s.id]||{}).total||0} נק׳</small><div class="mini"><i style="width:${s.done/tot*100}%"></i></div></span><span class="muted">‹</span></button>`}).join('')||'<div class="emp">אין תלמידים כאן עדיין</div>';
- document.querySelectorAll('#stl .sr').forEach(b=>b.onclick=()=>openSt(b.dataset.s));
+ document.querySelectorAll('#stl .sr').forEach(b=>b.onclick=()=>openSt(b.dataset.s));})();
+ renderPayB();
  const WDN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
  $('grl').innerHTML=A.groups.map((g,gi)=>{const sc=(A.groupSched||{})[g]||[];const x=sc[0]||{wd:2,start:'18:00',end:'21:00'};
   return `<div class="inv" style="flex-wrap:wrap"><span>${esc(g)} <small class="muted">· ${A.students.filter(s=>s.group===g&&s.active).length} תלמידים${sc.length?' · יום '+WDN[x.wd]+' \u2066'+x.start+'–'+x.end+'\u2069':' · <b style=\'color:#ffd27a\'>אין מועד קבוע</b>'}</small></span><button class="del" data-g="${esc(g)}">מחיקה</button>
@@ -397,6 +444,11 @@ $('add').onclick=()=>{sheet(`<div class="lab en">NEW STUDENT</div><h2>תלמיד
 function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot=A.totals[s.track];
  const notes=A.notes.filter(n=>n.sid===id),inv=A.invoices.filter(v=>v.sid===id);
  sheet(`<div class="lab en">STUDENT</div><h2>${esc(s.name)}</h2><div class="muted">${esc(s.phone)} · כניסה אחרונה: ${dt(s.lastLogin)} · קוד חבר: <b class="en">${esc((A.refCodes||{})[id]||"")}</b></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">שיעורים ונוכחות</div><button class="btn sm" id="sbk" style="flex:none">➕ קביעת שיעור</button></div><div id="shist" class="muted" style="font-size:14px">טוען…</div></div>
+ <div class="card"><div class="lab">תשלומים</div><div id="spay" class="muted" style="font-size:14px">טוען…</div>
+  <div class="row" style="margin-top:10px"><input id="pam" inputmode="numeric" placeholder="סכום ₪" dir="ltr" style="flex:.7"><input id="pdu" type="date"></div>
+  <input id="pnt" placeholder="על מה? למשל: תשלום 3 מתוך 10" style="margin-top:8px"><button class="btn" style="margin-top:8px" id="padd2">💰 הוספת תשלום לתזכורת</button>
+  <div class="muted" style="font-size:12px;margin-top:6px">תקבל התראה יום לפני, ביום עצמו, ופעם בשבוע אם לא סומן ששולם.</div></div>
  <div class="card"><div class="lab en">NOTE</div><textarea id="nt" rows="3" style="margin-top:8px" placeholder="למשל: מעברים מעולים, לתרגל עוד Hot Cue"></textarea>
   <label class="ck" style="border:0"><input type="checkbox" id="ni"><span>הערה פנימית (רק אתה רואה)</span></label><button class="btn" id="nsv">שמירת הערה</button>
   ${notes.map(n=>`<div class="note"><b>${n.internal?'🔒 ':''}${esc(n.text)}</b><div style="display:flex;justify-content:space-between" class="muted"><small>${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</small><button class="del" data-n="${n.id}">מחיקה</button></div></div>`).join('')}</div>
@@ -409,9 +461,11 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
   <span class="fl">שיעורים שהושלמו (מתוך ${tot})</span><input id="ed" type="number" min="0" max="${tot}" value="${s.done}" inputmode="numeric">
   <span class="fl">השיעור הבא</span><input id="ex" value="${esc(s.nextLesson)}" placeholder="יום ג׳ 15.12 · 18:00–21:00">
   <button class="btn" style="margin-top:12px" id="esv">שמירת שינויים</button></div>
- <div class="card"><div class="lab en">INVOICES</div>
-  <label class="up" style="padding:14px;margin-top:8px"><input type="file" accept="application/pdf" hidden id="ivf"><b>🧾 העלאת חשבונית PDF</b><div class="muted" style="font-size:13px">מתוכנת החשבוניות שלך</div></label><div class="prog" id="iprog"><i></i></div>
-  ${inv.map(v=>`<div class="inv"><a href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener"><b>${esc(v.name)}</b> <small class="muted">${dt(v.at)}</small></a><button class="del" data-v="${v.id}">מחיקה</button></div>`).join('')}</div>
+ <div class="card"><div class="lab">מסמכים וקבלות</div>
+  <div class="muted" style="font-size:13px">מה שמעלים כאן מופיע לתלמיד באזור האישי, והוא מקבל התראה.</div>
+  <div class="flt" id="ivk" style="margin-top:8px">${['קבלה','חשבונית','מסמך'].map((k,i)=>`<button class="${i===0?'on':''}" data-k="${k}">${k}</button>`).join('')}</div>
+  <label class="up" style="padding:14px;margin-top:8px"><input type="file" accept="application/pdf,image/*" hidden id="ivf"><b>📤 שליחת קובץ לתלמיד</b><div class="muted" style="font-size:13px">PDF או תמונה, עד 10MB</div></label><div class="prog" id="iprog"><i></i></div>
+  ${inv.map(v=>`<div class="inv"><a href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener"><span class="atp f">${esc(v.kind)}</span> <b>${esc(v.name)}</b> <small class="muted">${dt(v.at)}</small></a><button class="del" data-v="${v.id}">מחיקה</button></div>`).join('')}</div>
  <div class="card"><div class="lab en">ACTIVITY · פעילות אחרונה</div><div id="sact" class="muted" style="font-size:14px">טוען…</div></div>
  <div class="card"><div class="lab en">ACCESS</div>
   <button class="btn ghost" id="rc">🔑 קוד חדש ושליחה בוואטסאפ</button><div id="rcr"></div>
@@ -423,14 +477,17 @@ function openSt(id){const s=A.students.find(x=>x.id===id);if(!s)return;const tot
    <div class="muted" style="font-size:13px;margin-bottom:6px">לאישור, הקלד את השם המלא: <b>${esc(s.name)}</b></div>
    <input type="text" id="sdeln" autocomplete="off" style="width:100%">
    <button class="btn" style="margin-top:10px;background:#E10600" id="sdelok">מחק לצמיתות</button></div></div>`);
- renderAgrSt(s);loadStAct(s.id);
+ renderAgrSt(s);loadStAct(s.id);loadHist(s.id);
+ $('sbk').onclick=()=>bookSheet({sid:s.id});
+ document.querySelectorAll('#ivk button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#ivk button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('padd2').onclick=async()=>{try{await post('/api/admin/payment',{sid:s.id,amount:$('pam').value,due:$('pdu').value,note:$('pnt').value});$('pam').value='';$('pnt').value='';await load();renderSt();loadHist(s.id);toast('✓ התשלום נוסף לתזכורות')}catch(e){toast(e.message)}};
  $('bsv').onclick=async()=>{try{await post('/api/admin/student/'+id+'/bonus',{pts:+$('bpt').value,reason:$('bre').value});await load();openSt(id);toast('✓ הנקודות נוספו')}catch(e){toast(e.message)}};
  $('nsv').onclick=async()=>{try{await post('/api/admin/note',{sid:id,text:$('nt').value,internal:$('ni').checked});await load();renderSt();openSt(id);toast($('ni')&&'✓ ההערה נשמרה')}catch(e){toast(e.message)}};
  document.querySelectorAll('#shi [data-n]').forEach(b=>b.onclick=async()=>{await del('/api/admin/note/'+b.dataset.n);await load();openSt(id)});
  document.querySelectorAll('#shi [data-v]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/invoice/'+b.dataset.v);await load();openSt(id)});
  $('esv').onclick=async()=>{try{await post('/api/admin/student/'+id,{name:$('en').value,phone:$('ep').value,track:$('et').value,group:$('eg').value,done:+$('ed').value,nextLesson:$('ex').value},'PUT');await load();render();openSt(id);toast('✓ נשמר')}catch(e){toast(e.message)}};
  $('ivf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('iprog').style.display='block';
-  try{await upload('/api/admin/invoice?sid='+id,f,{'X-Name':encodeURIComponent(f.name)},p=>$('iprog').firstChild.style.width=p*100+'%');await load();openSt(id);toast('✓ החשבונית מופיעה אצל התלמיד')}catch(x){toast(x.message);$('iprog').style.display='none'}};
+  const kd=(document.querySelector('#ivk button.on')||{}).dataset?.k||'מסמך';try{await upload('/api/admin/invoice?sid='+id,f,{'X-Name':encodeURIComponent(f.name),'X-Kind':encodeURIComponent(kd)},p=>$('iprog').firstChild.style.width=p*100+'%');await load();openSt(id);toast('✓ נשלח לתלמיד: '+kd)}catch(x){toast(x.message);$('iprog').style.display='none'}};
  $('rc').onclick=async()=>{try{const r=await post('/api/admin/student/'+id,{resetCode:true},'PUT');$('rc').style.display='none';$('rcr').innerHTML=showCode(s.name,r.phone,r.code,false);await load();renderSt()}catch(e){toast(e.message)}};
  $('sdel').onclick=()=>{$('sdelb').style.display='block';$('sdel').style.display='none';$('sdeln').focus()};
  $('sdelok').onclick=async()=>{if($('sdeln').value.trim()!==s.name){toast('השם לא תואם');return}try{await post('/api/admin/student/'+id,{confirm:s.name},'DELETE');closeSh();await load();renderSt();toast('🗑️ '+s.name+' נמחק/ה לצמיתות')}catch(e){toast(e.message)}};
@@ -734,6 +791,81 @@ async function loadStAct(sid){try{const r=await call('/api/admin/live?sid='+sid)
  const b=$('sactall');if(b)b.onclick=()=>{closeSh();$('lvsel').value=sid;go('lv')}}catch(e){}}
 lvBar(A?A.onlineNow||0:0,null);
 setInterval(()=>{if(document.hidden||!A)return;if($('v-lv').classList.contains('on'))liveLoad();else if($('v-st').classList.contains('on'))call('/api/admin/live').then(r=>lvBar(r.online.length,r.todayCount)).catch(()=>{})},8000);
+
+/* ----- יומן מלא ----- */
+const TZ='Asia/Jerusalem';
+const ymd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
+const hmT=iso=>new Date(iso).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const HEBM=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],HEBD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const CAL={date:ymd(Date.now()),range:null,lessons:[],open:[]};
+const utcN=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
+const addD=(s,n)=>new Date(utcN(s).getTime()+n*864e5).toISOString().slice(0,10);
+function calRange(){const d=utcN(CAL.date),first=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1,12)),from=new Date(first.getTime()-first.getUTCDay()*864e5).toISOString().slice(0,10);return {from,to:addD(from,41),y:d.getUTCFullYear(),m:d.getUTCMonth()}}
+async function calLoad(){const R=calRange();try{const r=await call(`/api/admin/cal?from=${R.from}&to=${R.to}`);CAL.lessons=r.lessons;CAL.open=r.open;CAL.range=R}catch(e){toast(e.message);return}calRender()}
+function calRender(){const R=CAL.range;if(!R)return;const by={};CAL.lessons.forEach(L=>{const k=ymd(L.start);(by[k]=by[k]||[]).push(L)});
+ $('cmon').textContent=`${HEBM[R.m]} ${R.y}`;const today=ymd(Date.now());
+ $('cgrid').innerHTML=Array.from({length:42},(_,i)=>{const k=addD(R.from,i),d=utcN(k),L=by[k]||[],w=L.some(x=>Date.parse(x.start)<=Date.now()&&x.students.some(s=>!s.att));
+  return `<button class="cd ${d.getUTCMonth()!==R.m?'ot':''} ${k===today?'td':''} ${k===CAL.date?'on':''}" data-d="${k}">${d.getUTCDate()}${L.length?`<i class="${w?'w':''}">${L.length}</i>`:''}</button>`}).join('');
+ $('cgrid').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{CAL.date=b.dataset.d;const R2=calRange();if(R2.m!==R.m)calLoad();else calRender()});
+ $('calopen').innerHTML=CAL.open.length?`<div class="card" style="border-color:#ffb020;background:#1d1606"><b>⏳ ${CAL.open.length} שיעורים מחכים לסימון נוכחות</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${CAL.open.slice(0,8).map(o=>`<button class="chip" data-od="${ymd(o.start)}">${new Date(o.start).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',timeZone:TZ})} · ${esc(o.title)}</button>`).join('')}</div></div>`:'';
+ $('calopen').querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{CAL.date=b.dataset.od;calLoad();setTimeout(()=>$('cdayh').scrollIntoView({behavior:'smooth'}),300)});
+ calDay(by[CAL.date]||[])}
+function attBtns(L,x){const started=Date.parse(L.start)<=Date.now()+15*60e3;
+ if(!started)return `<span class="atp f">${x.att==='y'?'✓ הגיע':x.att==='n'?'✗ לא הגיע':'עוד לא התחיל'}</span>`;
+ return `<button class="atb y ${x.att==='y'?'on':''}" data-k="${esc(L.key)}" data-s="${x.sid}" data-v="${x.att==='y'?'':'y'}">✓ הגיע</button><button class="atb n ${x.att==='n'?'on':''}" data-k="${esc(L.key)}" data-s="${x.sid}" data-v="${x.att==='n'?'':'n'}">✗ לא</button>`}
+function calDay(L){const d=utcN(CAL.date);$('cdayh').textContent=`יום ${HEBD[d.getUTCDay()]} ${d.getUTCDate()}.${d.getUTCMonth()+1}`;
+ const n=L.reduce((a,x)=>a+x.students.length,0);$('cdayn').textContent=L.length?`${L.length} שיעורים · ${n} תלמידים`:'';
+ $('cday').innerHTML=L.map(x=>{const came=x.students.filter(s=>s.att==='y').length;return `<div class="lsn"><div style="display:flex;align-items:center;gap:10px"><span class="tm">⁦${hmT(x.start)}–${hmT(x.end)}⁩</span><span class="bd ${x.kind==='group'?'gp':'pv'}">${x.kind==='group'?'קבוצה':'פרטי'}</span><span style="flex:1"></span>${Date.parse(x.start)<=Date.now()?`<small class="muted">${came}/${x.students.length} הגיעו</small>`:''}</div>
+  <div style="font-size:18px;font-weight:800;margin-top:6px">${esc(x.title)}</div><div class="muted" style="font-size:13px">${esc(x.sub||'')}${x.teacher?' · מורה: '+esc(x.teacher):''}${x.note?' · '+esc(x.note):''}</div>
+  ${x.students.map(s=>`<div class="lsr"><button class="nm" data-o="${s.sid}">${esc(s.name)}</button>${attBtns(x,s)}</div>`).join('')||'<div class="muted" style="font-size:13px;margin-top:8px">אין תלמידים בקבוצה</div>'}
+  ${x.kind==='group'&&x.students.length>1&&Date.parse(x.start)<=Date.now()+15*60e3?`<button class="btn ghost sm" style="margin-top:8px" data-all="${esc(x.key)}">✓ כולם הגיעו</button>`:''}</div>`}).join('')||`<div class="muted card" style="text-align:center">אין שיעורים ביום הזה</div>`;
+ $('cday').querySelectorAll('.atb').forEach(b=>b.onclick=()=>setAtt(b.dataset.k,b.dataset.s,b.dataset.v));
+ $('cday').querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>setAtt(b.dataset.all,null,'y',true));
+ $('cday').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openSt(b.dataset.o))}
+async function setAtt(key,sid,v,all){try{await post('/api/admin/att',{key,sid,v,all});await calLoad();if(v==='y'){await load();renderSt()}}catch(e){toast(e.message)}}
+$('cprev').onclick=()=>{const d=utcN(CAL.date);CAL.date=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1,12)).toISOString().slice(0,10);calLoad()};
+$('cnext').onclick=()=>{const d=utcN(CAL.date);CAL.date=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1,12)).toISOString().slice(0,10);calLoad()};
+$('ctoday').onclick=()=>{CAL.date=ymd(Date.now());calLoad()};
+$('cadd').onclick=()=>bookSheet({date:CAL.date});
+function bookSheet(o){const sts=A.students.filter(s=>s.active).sort((a,b)=>(!!a.group-!!b.group)||a.name.localeCompare(b.name,'he'));
+ sheet(`<div class="lab en">NEW LESSON</div><h2>קביעת שיעור</h2>
+  <span class="fl">תלמיד</span><select id="bks">${sts.map(s=>`<option value="${s.id}" ${s.id===o.sid?'selected':''}>${esc(s.name)}${s.group?' · '+esc(s.group):' · פרטי'}</option>`).join('')}</select>
+  <div class="row"><div><span class="fl">תאריך</span><input type="date" id="bkd" value="${o.date||ymd(Date.now())}"></div><div><span class="fl">שעה</span><input type="time" id="bkt" value="18:00"></div></div>
+  <div class="row"><div><span class="fl">משך (דקות)</span><input id="bkm" inputmode="numeric" value="120"></div><div><span class="fl">מורה</span><select id="bkr"><option value="">בלי מורה</option>${(A.teachers||[]).filter(t=>t.active!==false).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div></div>
+  <span class="fl">הערה (לא חובה)</span><input id="bkn">
+  <label class="ck" style="border:0"><input type="checkbox" id="bkp" checked><span>לשלוח לתלמיד התראה שנקבע לו שיעור</span></label>
+  <button class="btn" style="margin-top:12px" id="bkgo">📅 קביעה ביומן</button>`);
+ $('bkgo').onclick=async()=>{try{await post('/api/admin/book-direct',{sid:$('bks').value,date:$('bkd').value,time:$('bkt').value,dur:+$('bkm').value,tid:$('bkr').value,note:$('bkn').value,notify:$('bkp').checked});const d=$('bkd').value,sid=$('bks').value;closeSh();toast('✓ השיעור נקבע');CAL.date=d;await load();render();if(o.sid)openSt(sid);else{go('ls')}}catch(e){toast(e.message)}}}
+
+/* ----- כרטיס תלמיד: היסטוריית שיעורים ותשלומים ----- */
+const dShort=iso=>new Date(iso).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric',timeZone:TZ});
+async function loadHist(sid){let r;try{r=await call('/api/admin/student/'+sid+'/history')}catch(e){return}const H=$('shist'),P=$('spay');if(!H)return;
+ const nowT=Date.now();
+ H.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><span class="atp y">✓ הגיע ${r.came}</span><span class="atp n">✗ לא הגיע ${r.missed}</span>${r.unmarked?`<span class="atp u">⏳ לא סומן ${r.unmarked}</span>`:''}</div>`+
+  (r.history.map(x=>{const fut=Date.parse(x.start)>nowT;return `<div class="hst"><span class="d">${dShort(x.start)}<br>⁦${hmT(x.start)}⁩</span><span class="x"><b>${esc(x.title)}</b><small class="muted" style="display:block;font-size:12px">${esc(x.sub||'')}${x.teacher?' · '+esc(x.teacher):''}</small></span>${fut?'<span class="atp f">קרוב</span>':`<span style="display:flex;gap:4px">${attBtns(x,{sid,att:x.att}).replace(/class="atb/g,'style="padding:6px 8px" class="atb')}</span>`}</div>`}).join('')||'<div class="muted">אין עדיין שיעורים ביומן</div>');
+ H.querySelectorAll('.atb').forEach(b=>b.onclick=async()=>{try{await post('/api/admin/att',{key:b.dataset.k,sid:b.dataset.s,v:b.dataset.v});if(b.dataset.v==='y'){await load();renderSt()}loadHist(sid)}catch(e){toast(e.message)}});
+ const today=ymd(nowT);
+ P.innerHTML=r.payments.map(p=>{const od=!p.paid&&p.due<today;return `<div class="pay ${od?'od':''} ${p.paid?'pd':''}"><span class="am" dir="ltr">₪${Number(p.amount).toLocaleString('he-IL')}</span><span class="x"><b style="font-size:14px">${p.paid?'✓ שולם '+dt(p.paidAt):od?'⚠️ באיחור · מועד '+dt(p.due):'מועד '+dt(p.due)}</b><small class="muted" style="display:block">${esc(p.note)}</small></span><button class="atb" data-pp="${p.id}" data-v="${p.paid?0:1}">${p.paid?'ביטול':'סמן ששולם'}</button><button class="del" data-pd="${p.id}">✕</button></div>`}).join('')||'<div class="muted">אין תשלומים פתוחים</div>';
+ P.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{await post('/api/admin/payment/'+b.dataset.pp,{paid:b.dataset.v==='1'},'PUT');await load();renderSt();loadHist(sid)});
+ P.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/payment/'+b.dataset.pd);await load();renderSt();loadHist(sid)})}
+function renderPayB(){const P=A.payments||[],today=ymd(Date.now()),soon=addD(today,7);const L=P.filter(p=>p.due<=soon);
+ if(!L.length){$('payb').innerHTML='';return}const od=L.filter(p=>p.due<today);
+ $('payb').innerHTML=`<div class="card" style="border-color:${od.length?'#E10600':'#ffb020'}"><div style="display:flex;justify-content:space-between"><b>💰 תשלומים ${od.length?'באיחור ובקרוב':'השבוע'}</b><small class="muted">סה״כ פתוח: ₪${P.reduce((a,p)=>a+p.amount,0).toLocaleString('he-IL')}</small></div>
+  ${L.slice(0,6).map(p=>`<button class="pay ${p.due<today?'od':''}" style="width:100%;text-align:right" data-s="${p.sid}"><span class="am" dir="ltr" style="font-size:22px">₪${Number(p.amount).toLocaleString('he-IL')}</span><span class="x"><b style="font-size:14px">${esc(p.name)}</b><small class="muted" style="display:block">${p.due<today?'⚠️ באיחור מ־'+dt(p.due):p.due===today?'היום':'עד '+dt(p.due)}${p.note?' · '+esc(p.note):''}</small></span></button>`).join('')}</div>`;
+ $('payb').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openSt(b.dataset.s))}
+
+/* ----- טפסים חתומים ----- */
+let agF='הכול';
+function renderAgAll(){if(!$('agall'))return;const G=(A.agreements||[]).slice().sort((a,b)=>(b.signedAt||b.sentAt||'').localeCompare(a.signedAt||a.sentAt||''));const sg=G.filter(a=>a.status==='signed'),pn=G.filter(a=>a.status!=='signed');
+ $('agk').innerHTML=`<div><b>${sg.length}</b><small>חתמו</small></div><div><b>${pn.length}</b><small>ממתינים לחתימה</small></div><div><b dir="ltr">₪${sg.reduce((a,x)=>a+Number(x.price||0),0).toLocaleString('he-IL')}</b><small>סה״כ בהסכמים חתומים</small></div>`;
+ $('agfl').innerHTML=['הכול','חתומים','ממתינים'].map(k=>`<button class="${k===agF?'on':''}">${k}</button>`).join('');
+ $('agfl').querySelectorAll('button').forEach(b=>b.onclick=()=>{agF=b.textContent;renderAgAll()});
+ const q=$('agq').value.trim();
+ const L=G.filter(a=>(agF==='הכול'||(agF==='חתומים')===(a.status==='signed'))&&(!q||stName(a.sid).includes(q)||String(a.num).includes(q)));
+ $('agall').innerHTML=L.map(a=>`<div class="agr"><span style="font-size:26px">${a.status==='signed'?'✅':'⏳'}</span><span class="x"><b>${esc(stName(a.sid)||'תלמיד שנמחק')}</b><small class="muted" style="display:block;font-size:13px">#${a.num} · ${esc(a.trackName)} · <span dir="ltr">₪${Number(a.price).toLocaleString('he-IL')}</span>${a.payments?' · '+esc(a.payments):''}</small><small style="display:block;font-size:12px;color:${a.status==='signed'?'#7dffb0':'#ffd27a'}">${a.status==='signed'?'נחתם '+dt(a.signedAt):'נשלח '+dt(a.sentAt)+' · ממתין לחתימה'}</small></span><a class="btn sm ghost" style="flex:none" href="/agreement?id=${a.id}" target="_blank" rel="noopener">צפייה</a><button class="chip" data-s="${a.sid}">כרטיס</button></div>`).join('')||'<div class="muted card" style="text-align:center">אין טפסים</div>';
+ $('agall').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openSt(b.dataset.s))}
+$('agq').oninput=renderAgAll;
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^(cal|st)-/.test(h))go(h)});
 }
 </script>
 </body>

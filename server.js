@@ -162,6 +162,83 @@ setInterval(async () => {
 }, 5 * 60e3);
 
 
+/* ---------- יומן מלא, נוכחות ותשלומים ---------- */
+db.att = db.att || {};          // key -> { kind, group, start, end, title, marks: { sid: 'y'|'n' }, lesson: { sid: n }, at }
+db.lessonNotif = db.lessonNotif || {}; // key -> { h1, st }
+db.payments = db.payments || []; // { id, sid, amount, due, note, paid, paidAt, at, rem: {} }
+const SCHED0 = '2026-12-06T00:00:00.000Z';
+for (const list of Object.values(db.groupSched)) list.forEach(x => { if (!x.since) x.since = SCHED0; });
+function lessonLabel(st, n) { const syl = SYL[st.track] || []; if (!syl.length) return ''; const i = Math.min(Math.max(n, 1), syl.length) - 1; return `שיעור ${i + 1} · ${syl[i].t}`; }
+function lessonsBetween(from, to) {
+  const out = [], seen = new Set();
+  db.bookings.filter(b => b.status === 'approved' && Date.parse(b.end) > from && Date.parse(b.start) < to).forEach(b => {
+    const key = 'b:' + b.id, st = findSt(b.sid), A = db.att[key] || {};
+    out.push({ key, kind: 'private', start: b.start, end: b.end, title: st ? st.name : 'תלמיד שנמחק', tid: b.tid || '', teacher: tName(b.tid), note: b.note || '', byAdmin: !!b.byAdmin,
+      sub: st ? lessonLabel(st, (A.lesson && A.lesson[st.id]) || (st.done || 0) + 1) : '', students: st ? [{ sid: st.id, name: st.name, phone: st.phone, att: (A.marks || {})[st.id] || '' }] : [] });
+  });
+  for (const [g, list] of Object.entries(db.groupSched)) for (const x of list) {
+    const since = Date.parse(x.since || SCHED0);
+    for (let t = Math.max(from, since - 864e5); t < to + 864e5; t += 864e5) {
+      const L = GCAL.local(t); if (L.wd !== x.wd) continue;
+      const a = GCAL.zoned(L.date, x.start), e = GCAL.zoned(L.date, x.end), key = `g:${g}:${L.date}:${x.start}`;
+      if (e <= from || a >= to || e < since || seen.has(key)) continue; seen.add(key);
+      out.push(groupLesson(key, g, a, e, x.tid));
+    }
+  }
+  Object.entries(db.att).forEach(([key, A]) => { if (A.kind !== 'group' || seen.has(key)) return; const a = Date.parse(A.start), e = Date.parse(A.end); if (e > from && a < to) { seen.add(key); out.push(groupLesson(key, A.group, a, e, A.tid)); } });
+  return out.sort((a, b) => a.start.localeCompare(b.start));
+}
+function groupLesson(key, g, a, e, tid) {
+  const A = db.att[key] || {}, marks = A.marks || {};
+  const sts = db.students.filter(s => (s.group === g && s.active !== false && Date.parse(s.created || 0) < e) || marks[s.id]);
+  const lessonN = A.lessonN || (sts.length ? Math.min(...sts.map(s => s.done || 0)) + 1 : 1);
+  return { key, kind: 'group', group: g, start: new Date(a).toISOString(), end: new Date(e).toISOString(), title: g, tid: tid || '', teacher: tName(tid), sub: sts[0] ? lessonLabel(sts[0], lessonN) : '', lessonN,
+    students: sts.map(s => ({ sid: s.id, name: s.name, phone: s.phone, att: marks[s.id] || '' })) };
+}
+function markAtt(L, sid, v) {
+  const A = db.att[L.key] = db.att[L.key] || { kind: L.kind, group: L.group, start: L.start, end: L.end, tid: L.tid, marks: {}, lesson: {} };
+  A.marks = A.marks || {}; A.lesson = A.lesson || {};
+  const st = findSt(sid); if (!st) return;
+  if (!v) { delete A.marks[sid]; A.at = now(); return; }
+  A.marks[sid] = v; A.at = now();
+  if (v === 'y') {
+    if (!A.lesson[sid]) A.lesson[sid] = L.kind === 'group' ? (A.lessonN || L.lessonN) : (st.done || 0) + 1;
+    if (L.kind === 'group' && !A.lessonN) A.lessonN = L.lessonN;
+    const tot = (SYL[st.track] || []).length; if ((st.done || 0) < A.lesson[sid]) st.done = Math.min(tot, A.lesson[sid]);
+  }
+}
+function historyOf(st) {
+  const from = Math.min(Date.parse(st.created || SCHED0), Date.parse(SCHED0)) - 30 * 864e5;
+  return lessonsBetween(from, Date.now() + 60 * 864e5).filter(L => L.students.some(x => x.sid === st.id)).map(L => ({ key: L.key, kind: L.kind, start: L.start, end: L.end, title: L.kind === 'group' ? L.group : 'שיעור פרטי', teacher: L.teacher, sub: L.sub, att: L.students.find(x => x.sid === st.id).att })).reverse();
+}
+const nis = n => '₪' + Number(n || 0).toLocaleString('he-IL');
+function paymentView(p) { const st = findSt(p.sid); return { id: p.id, sid: p.sid, name: st ? st.name : '', amount: p.amount, due: p.due, note: p.note || '', paid: !!p.paid, paidAt: p.paidAt || '', at: p.at }; }
+// התראות למנהל (ולמורה): שעה לפני שיעור, בתחילת השיעור (לסמן נוכחות), ותשלומים
+setInterval(() => {
+  const t = Date.now(); let ch = false;
+  for (const L of lessonsBetween(t - 3 * 3600e3, t + 2 * 3600e3)) {
+    const a = Date.parse(L.start), N = db.lessonNotif[L.key] = db.lessonNotif[L.key] || {}, who = L.kind === 'group' ? L.group : L.title;
+    const date = GCAL.local(a).date, url = '/admin#cal-' + date;
+    if (!N.h1 && a - t <= 3600e3 && a - t > 5 * 60e3) { N.h1 = 1; ch = true; const d = { title: `⏰ בעוד שעה: ${L.kind === 'group' ? who : 'שיעור עם ' + who}`, body: `${GCAL.local(a).time}${L.teacher ? ' · מורה: ' + L.teacher : ''}${L.sub ? ' · ' + L.sub : ''}`, url, tag: 'h1' + L.key }; toAdmins(d); toTeacher(L.tid, Object.assign({}, d, { url: '/teacher' })); }
+    if (!N.st && t >= a && t - a < 3 * 3600e3) { N.st = 1; N.h1 = 1; ch = true; if (L.students.some(x => !x.att)) toAdmins({ title: L.kind === 'group' ? `✅ השיעור של ${who} התחיל: מי הגיע?` : `✅ השיעור עם ${who} התחיל: הגיע/ה?`, body: L.kind === 'group' ? `${L.students.length} תלמידים · לחיצה לסימון נוכחות` : 'לחיצה לסימון: הגיע או לא הגיע', url, tag: 'st' + L.key }); }
+  }
+  // ניקוי דגלים ישנים
+  for (const k in db.lessonNotif) { const p = k.split(':'); if (p[0] === 'g' && p[2] < GCAL.local(t - 10 * 864e5).date) { delete db.lessonNotif[k]; ch = true; } else if (p[0] === 'b') { const bk = db.bookings.find(x => 'b:' + x.id === k); if (!bk || Date.parse(bk.end) < t - 10 * 864e5) { delete db.lessonNotif[k]; ch = true; } } }
+  // תשלומים: יום לפני, ביום עצמו, ואז פעם בשבוע עד שמסומן ששולם (בסביבות 09:00)
+  const L0 = GCAL.local(t), hh = +L0.time.slice(0, 2);
+  if (hh >= 9 && hh < 21) for (const p of db.payments) {
+    if (p.paid) continue; const st = findSt(p.sid); if (!st) continue;
+    const dd = Math.round((Date.parse(p.due + 'T12:00:00Z') - Date.parse(L0.date + 'T12:00:00Z')) / 864e5); p.rem = p.rem || {};
+    let tag = null, title = '';
+    if (dd === 1 && !p.rem.d1) { tag = 'd1'; title = `💰 מחר: ${st.name} צריך/ה לשלם ${nis(p.amount)}`; }
+    else if (dd === 0 && !p.rem.d0) { tag = 'd0'; title = `💰 היום: ${st.name} צריך/ה לשלם ${nis(p.amount)}`; }
+    else if (dd < 0 && (!p.rem.od || t - p.rem.od >= 7 * 864e5 - 3600e3)) { tag = 'od'; title = `⚠️ באיחור של ${-dd} ימים: ${st.name} · ${nis(p.amount)}`; }
+    if (tag) { p.rem[tag] = tag === 'od' ? t : 1; if (tag === 'd0') p.rem.d1 = 1; ch = true; toAdmins({ title, body: `${p.note ? p.note + ' · ' : ''}${st.phone} · לחיצה לכרטיס התלמיד`, url: '/admin#st-' + st.id, tag: 'pay' + p.id }); }
+  }
+  if (ch) save();
+}, 60e3);
+
+
 /* ---------- חנות ---------- */
 if (!db.products) db.products = [
   { id: 'p1', name: 'Pioneer DDJ-FLX4', cat: 'קונטרולרים', price: 1500, desc: 'קונטרולר דו־ערוצי למתחילים ולמתקדמים. עובד עם rekordbox ו־Serato, מתחבר במחשב ובטלפון. בדיוק הציוד שעליו לומדים באקדמיה.', img: '/store-controller.png', active: true, stock: true },
@@ -367,7 +444,7 @@ function studentView(st) {
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
     mixes: mixes.map(m => ({ id: m.id, f: m.fid, name: m.name, at: m.at, comments: m.comments || [] })).sort((a, b) => b.at.localeCompare(a.at)),
-    invoices: db.invoices.filter(v => v.sid === st.id).map(v => ({ id: v.id, f: v.fid, name: v.name, at: v.at })).sort((a, b) => b.at.localeCompare(a.at)),
+    invoices: db.invoices.filter(v => v.sid === st.id).map(v => ({ id: v.id, f: v.fid, name: v.name, kind: v.kind || 'חשבונית', at: v.at })).sort((a, b) => b.at.localeCompare(a.at)),
     messages: db.messages.filter(m => !m.group || m.group === st.group || (m.group === '__track_' + st.track)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30),
     isPrivate: st.track === 'private',
     agreements: db.agreements.filter(a => a.sid === st.id && a.status !== 'void').map(a => agrView(a)),
@@ -388,7 +465,7 @@ function adminView() {
     students: db.students.map(s => ({ id: s.id, name: s.name, phone: s.phone, track: s.track, group: s.group, done: s.done || 0, active: s.active !== false, nextLesson: s.nextLesson || '', lastLogin: s.lastLogin || '', created: s.created })),
     notes: db.notes.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 300),
     mixes: db.mixes.slice().sort((a, b) => b.at.localeCompare(a.at)).map(m => ({ id: m.id, f: m.fid, sid: m.sid, name: m.name, at: m.at, comments: m.comments || [] })),
-    invoices: db.invoices.map(v => ({ id: v.id, f: v.fid, sid: v.sid, name: v.name, at: v.at })),
+    invoices: db.invoices.map(v => ({ id: v.id, f: v.fid, sid: v.sid, name: v.name, kind: v.kind || 'חשבונית', at: v.at })),
     remixes: db.remixes.slice().sort((a, b) => b.at.localeCompare(a.at)),
     messages: db.messages.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50),
     drop: db.drops.length,
@@ -403,12 +480,13 @@ function adminView() {
     refDiscount: db.refDiscount,
     refCodes: Object.fromEntries(db.students.map(x => [x.id, refCodeOf(x)])),
     lbNow: leaderboard(0), lbPrev: leaderboard(-1), prizeRotation: db.prizeRotation, prizeNow: prizeFor(0).name, winner: (() => { const w = closeMonth(); return w && w.sid ? Object.assign({}, w, { name: (findSt(w.sid) || {}).name || '' }) : null; })(),
+    payments: db.payments.filter(x => !x.paid && findSt(x.sid)).map(paymentView).sort((a, b) => a.due.localeCompare(b.due)),
     onlineNow: Object.entries(LIVE).filter(([sid, L]) => Date.now() - L.at < ONLINE_MS && findSt(sid)).length,
     avatars: Object.fromEntries(db.students.filter(x => x.avatar).map(x => [x.id, avatarUrl(x)])),
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
     events: db.events.filter(e => evAt(e) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(e => Object.assign(eventView(e), { requests: (e.requests || []).map(r => ({ sid: r.sid, name: (findSt(r.sid) || {}).name || '?', status: r.status, at: r.at })) })),
     teachers: db.teachers.map(t => ({ id: t.id, name: t.name, active: t.active, hours: t.hours, phone: t.phone || '', connected: !!t.codeHash, lastLogin: t.lastLogin || '' })),
-    bookings: db.bookings.filter(b => b.status !== 'cancelled' && Date.parse(b.end) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(bookingView),
+    bookings: db.bookings.filter(b => b.status !== 'cancelled' && Date.parse(b.end) > Date.now() - 2 * 864e5).sort((a, b) => a.start.localeCompare(b.start)).map(b => bookingView(b)),
     gcal: gcalStatus,
     vapid: db.vapid.pub,
     pushCount: db.pushSubs.filter(x => x.role === 'admin').length,
@@ -891,6 +969,59 @@ async function api(req, res, p, q) {
   }
 
   /* --- מנהל --- */
+  if (p === '/api/admin/cal' && M === 'GET') {
+    const f = q.get('from'), t = q.get('to');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f || '') || !/^\d{4}-\d{2}-\d{2}$/.test(t || '')) return send(res, 400, { error: 'תאריכים לא תקינים' });
+    const from = GCAL.zoned(f, '00:00'), to = GCAL.zoned(t, '23:59') + 60e3;
+    if (to - from > 62 * 864e5) return send(res, 400, { error: 'טווח ארוך מדי' });
+    const lessons = lessonsBetween(from, to);
+    const open = lessonsBetween(Date.now() - 14 * 864e5, Date.now()).filter(L => Date.parse(L.start) <= Date.now() && L.students.some(x => !x.att)).map(L => ({ key: L.key, start: L.start, title: L.title }));
+    return send(res, 200, { lessons, open });
+  }
+  if (p === '/api/admin/att' && M === 'POST') {
+    const b = await readJSON(req), key = String(b.key || ''), v = ['y', 'n', ''].includes(b.v) ? b.v : null;
+    if (v === null) return send(res, 400, { error: 'ערך לא תקין' });
+    let L = null;
+    if (key.startsWith('b:')) { const bk = db.bookings.find(x => 'b:' + x.id === key && x.status === 'approved'); if (bk) L = lessonsBetween(Date.parse(bk.start) - 1, Date.parse(bk.end) + 1).find(x => x.key === key); }
+    else if (key.startsWith('g:')) { const d = key.split(':')[2]; L = lessonsBetween(GCAL.zoned(d, '00:00'), GCAL.zoned(d, '23:59') + 60e3).find(x => x.key === key); }
+    if (!L) return send(res, 404, { error: 'השיעור לא נמצא' });
+    const ids = b.all ? L.students.map(x => x.sid) : [String(b.sid)];
+    if (!ids.every(x => L.students.some(y => y.sid === x))) return send(res, 400, { error: 'התלמיד לא שייך לשיעור' });
+    ids.forEach(sid => markAtt(L, sid, v)); save();
+    return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/book-direct' && M === 'POST') {
+    const b = await readJSON(req), st = findSt(b.sid);
+    if (!st) return send(res, 400, { error: 'צריך לבחור תלמיד' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '') || !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || '')) return send(res, 400, { error: 'צריך תאריך ושעה' });
+    const dur = Math.min(Math.max(+b.dur || LESSON_MIN, 30), 300), a = GCAL.zoned(b.date, b.time), e = a + dur * 60e3;
+    const tid = db.teachers.some(t => t.id === b.tid) ? b.tid : '';
+    const bk = { id: id(), sid: st.id, start: new Date(a).toISOString(), end: new Date(e).toISOString(), status: 'approved', tid, note: clean(b.note, 300), at: now(), decidedAt: now(), byAdmin: true };
+    if (GCAL.enabled()) { try { const ev = await GCAL.insert({ summary: `שיעור פרטי · ${st.name}${tid ? ' · ' + tName(tid) : ''}`, description: `תלמיד: ${st.name} ${st.phone}${tid ? '\nמורה: ' + tName(tid) : ''}${bk.note ? '\nהערה: ' + bk.note : ''}\nנקבע על ידי המנהל`, location: 'בן יהודה 34, מגדל העיר, ירושלים', start: { dateTime: bk.start, timeZone: GCAL.TZ }, end: { dateTime: bk.end, timeZone: GCAL.TZ } }); bk.gEventId = ev.id; } catch (er) { console.error('gcal', er.message); } }
+    db.bookings.push(bk); const when = whenText(a, e); st.nextLesson = when; save();
+    if (b.notify !== false) toStudent(st.id, { title: 'נקבע לך שיעור 🎧', body: `${when} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+    if (tid) toTeacher(tid, { title: 'שיעור חדש ביומן שלך', body: `${st.name} · ${when}`, url: '/teacher' });
+    return send(res, 200, { ok: true, id: bk.id });
+  }
+  if ((m = p.match(/^\/api\/admin\/student\/(\d+)\/history$/)) && M === 'GET') {
+    const st = findSt(m[1]); if (!st) return send(res, 404, { error: 'לא נמצא' });
+    const h = historyOf(st), past = h.filter(x => Date.parse(x.start) <= Date.now());
+    return send(res, 200, { history: h, came: past.filter(x => x.att === 'y').length, missed: past.filter(x => x.att === 'n').length, unmarked: past.filter(x => !x.att).length, payments: db.payments.filter(x => x.sid === st.id).map(paymentView).sort((a, b) => a.due.localeCompare(b.due)) });
+  }
+  if (p === '/api/admin/payment' && M === 'POST') {
+    const b = await readJSON(req), st = findSt(b.sid), amount = Math.round(+b.amount);
+    if (!st) return send(res, 400, { error: 'צריך לבחור תלמיד' });
+    if (!(amount > 0 && amount < 1e6)) return send(res, 400, { error: 'צריך סכום' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(b.due || '')) return send(res, 400, { error: 'צריך תאריך' });
+    db.payments.push({ id: id(), sid: st.id, amount, due: b.due, note: clean(b.note, 120), paid: false, at: now(), rem: {} }); save();
+    return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/admin\/payment\/(\d+)$/)) && (M === 'PUT' || M === 'DELETE')) {
+    const pm = db.payments.find(x => x.id === m[1]); if (!pm) return send(res, 404, { error: 'לא נמצא' });
+    if (M === 'DELETE') db.payments = db.payments.filter(x => x !== pm);
+    else { const b = await readJSON(req); pm.paid = !!b.paid; pm.paidAt = pm.paid ? now() : ''; }
+    save(); return send(res, 200, { ok: true });
+  }
   if (p === '/api/admin/live' && M === 'GET') {
     const sid = new URL(req.url, 'http://x').searchParams.get('sid');
     if (sid) return send(res, 200, { feed: db.activity.filter(a => a.sid === String(sid)).slice(-300).reverse(), online: !!(LIVE[sid] && Date.now() - LIVE[sid].at < ONLINE_MS) });
@@ -943,7 +1074,7 @@ async function api(req, res, p, q) {
     const take = (arr, key) => { const out = []; for (const x of (db[key] || [])) { if (x.sid === sid) { if (x.fid) files.push(x.fid); if (x.sigFid) files.push(x.sigFid); out.push(x); } } db[key] = (db[key] || []).filter(x => x.sid !== sid); return out; };
     const bks = take(0, 'bookings');
     for (const bk of bks) if (bk.gEventId) { try { await GCAL.remove(bk.gEventId); } catch (e) { console.error(e.message); } }
-    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs', 'activity'].forEach(k => take(0, k)); delete LIVE[sid];
+    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs', 'activity', 'payments'].forEach(k => take(0, k)); for (const k in db.att) { const A = db.att[k]; if (A.marks) delete A.marks[sid]; if (A.lesson) delete A.lesson[sid]; } delete LIVE[sid];
     if (st.avatar) files.push(st.avatar);
     for (const t in db.sessions) if (db.sessions[t].sid === sid && db.sessions[t].role === 'st') delete db.sessions[t];
     db.students.forEach(x => { if (x.referredBy === sid) delete x.referredBy; });
@@ -957,7 +1088,7 @@ async function api(req, res, p, q) {
     if (b.remove) { db.groups = db.groups.filter(x => x !== clean(b.remove, 60)); delete db.groupSched[clean(b.remove, 60)]; }
     if (b.sched && b.group && db.groups.includes(clean(b.group, 60))) {
       const okT = /^([01]\d|2[0-3]):[0-5]\d$/;
-      db.groupSched[clean(b.group, 60)] = (Array.isArray(b.sched) ? b.sched : []).filter(x => x.wd >= 0 && x.wd <= 6 && okT.test(x.start) && okT.test(x.end) && x.start < x.end).slice(0, 4).map(x => ({ wd: +x.wd, start: x.start, end: x.end, tid: db.teachers.some(t => t.id === x.tid) ? x.tid : '' }));
+      db.groupSched[clean(b.group, 60)] = (Array.isArray(b.sched) ? b.sched : []).filter(x => x.wd >= 0 && x.wd <= 6 && okT.test(x.start) && okT.test(x.end) && x.start < x.end).slice(0, 4).map(x => { const prev = (db.groupSched[clean(b.group, 60)] || []).find(y => y.wd === +x.wd && y.start === x.start); return { wd: +x.wd, start: x.start, end: x.end, tid: db.teachers.some(t => t.id === x.tid) ? x.tid : '', since: prev && prev.since || now() }; });
     }
     save(); return send(res, 200, adminView());
   }
@@ -986,10 +1117,12 @@ async function api(req, res, p, q) {
   }
   if (p === '/api/admin/invoice' && M === 'POST') {
     const st = findSt(q.get('sid')); if (!st) return send(res, 400, { error: 'חסר תלמיד' });
-    const name = clean(decodeURIComponent(req.headers['x-name'] || 'חשבונית'), 80).replace(/\.pdf$/i, '');
+    const raw = decodeURIComponent(req.headers['x-name'] || 'מסמך'), name = clean(raw, 80).replace(/\.(pdf|jpe?g|png)$/i, '');
+    const kind = ['קבלה', 'חשבונית', 'מסמך'].includes(decodeURIComponent(req.headers['x-kind'] || '')) ? decodeURIComponent(req.headers['x-kind']) : 'מסמך';
     try {
-      const { fid } = await saveUpload(req, 10, '.pdf');
-      db.invoices.push({ id: id(), sid: st.id, name, fid, at: now() }); save();
+      const { fid } = await saveUpload(req, 10, extOf(raw, ['.pdf', '.jpg', '.jpeg', '.png'], '.pdf'));
+      db.invoices.push({ id: id(), sid: st.id, name, kind, fid, at: now() }); save();
+      toStudent(st.id, { title: `📄 ${kind} חדש${kind === 'קבלה' ? 'ה' : ''} באזור האישי`, body: name, url: '/area#me' });
       return send(res, 200, { ok: true });
     } catch (e) { return send(res, 413, { error: 'הקובץ גדול מדי (עד 10MB)' }); }
   }

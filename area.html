@@ -525,7 +525,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div class="card"><div class="lab">שיתוף</div><p style="margin:6px 0 12px">כרטיס מעוצב לסטורי, עם ההתקדמות שלך.</p><canvas id="cv" width="1080" height="1920" style="width:100%;border-radius:14px;display:block"></canvas><button class="btn" style="margin-top:12px" id="dl">📲 שמירה / שיתוף</button></div>
     <div class="card"><div class="lab">הערות מהמורה</div><div id="nts"></div></div>
     <div class="card"><div class="lab">המסמכים שלי</div><div id="docs"></div></div>
-    <div class="card"><div class="lab">חשבוניות</div><div id="inv"></div></div>
+    <div class="card"><div class="lab">קבלות, חשבוניות ומסמכים</div><div id="inv"></div></div>
     <div class="card"><div class="lab">הודעות</div><div id="msgs"></div></div>
     <div style="height:10px"></div>
   </div></section>
@@ -598,7 +598,7 @@ function render(){
  const B=[["🎚️","מעבר ראשון",D.done>=1],["🔁","מלך הלופים",D.done>=3],["⚡","Sync מאסטר",D.done>=4],["🔥","רצף של 3 ימים",D.streak>=3],["🎧","מיקס ראשון",D.mixes.length>0],["🎛️","סט של 20 דקות",D.done>=6],["✨","אמן אפקטים",D.done>=8],["🎤","מוכן לבמה",D.done>=D.total-1],["🏆","DJ מוסמך",D.graduated]];
  $('bgs').innerHTML=B.map(b=>`<div class="bg ${b[2]?'':'off'}"><span class="e">${b[0]}</span>${b[1]}</div>`).join('');
  $('nts').innerHTML=D.notes.map(n=>`<div class="note"><b>${esc(n.text)}</b><div class="muted" style="font-size:13px;margin-top:4px">${n.lesson?'שיעור '+n.lesson+' · ':''}${dt(n.at)}</div></div>`).join('')||'<div class="emp">אין הערות עדיין</div>';
- $('inv').innerHTML=D.invoices.map(v=>`<div class="inv"><div><b>${esc(v.name)}</b><div class="muted" style="font-size:13px">${dt(v.at)}</div></div><a class="btn sm ghost" href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener">PDF ⬇</a></div>`).join('')||'<div class="emp">אין חשבוניות עדיין</div>';
+ $('inv').innerHTML=D.invoices.map(v=>`<div class="inv"><div><b>${esc(v.name)}</b><div class="muted" style="font-size:13px">${esc(v.kind||'חשבונית')} · ${dt(v.at)}</div></div><a class="btn sm ghost" href="/api/file/${encodeURIComponent(v.f)}" target="_blank" rel="noopener">פתיחה</a></div>`).join('')||'<div class="emp">אין חשבוניות עדיין</div>';
  $('msgs').innerHTML=D.messages.map(m=>`<div class="msg">${esc(m.text)}<br><small>${dt(m.at)}</small></div>`).join('')||'<div class="emp">אין הודעות</div>';
 }
 
