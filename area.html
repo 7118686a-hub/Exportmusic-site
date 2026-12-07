@@ -381,6 +381,10 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 .gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .gtile{background:rgba(0,0,0,.35);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .gtile .e{font-size:30px}.gtile b{font-size:14px}.gtile small{font-size:12px;opacity:.85}
+.dmb{position:relative}.dmb .nb{position:absolute;top:-6px;left:-6px}
+.bb.sys{align-self:center;background:#0f2a1a;border:1px solid #1d5c37;max-width:92%;text-align:center;white-space:pre-line}
+.bb.note{background:#2a2006;border:1px solid #6b5310}.bb.note .who{color:#ffd27a}
+.bb{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -400,7 +404,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
 </div>
 
 <div id="app" style="display:none">
-  <div class="top"><div class="wrap"><a class="logo en" href="/">EXPORT <b>MUSIC</b></a><button class="chip" id="out">יציאה</button></div></div>
+  <div class="top"><div class="wrap"><a class="logo en" href="/">EXPORT <b>MUSIC</b></a><span style="display:flex;gap:8px;align-items:center"><button class="chip dmb" id="dmb" onclick="go('dm')" aria-label="הודעות מההנהלה" style="font-size:18px;padding:6px 12px">✉️</button><button class="chip" id="out">יציאה</button></span></div></div>
 
   <section class="view on" id="v-home"><div class="wrap">
     <div class="hero hero2">
@@ -464,6 +468,12 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
     <div class="muted" id="chg"></div>
     <div class="mates" id="mates"></div>
     <div class="chat" id="chat"></div>
+  </div></section>
+
+  <section class="view" id="v-dm"><div class="wrap">
+    <h2 style="font-size:42px;margin-top:18px">הודעות מההנהלה</h2>
+    <div class="muted">צ׳אט אישי ביני לבין Export Music. כאן מופיעים אישורי שיעורים, הערות מהמורה, ואפשר לשאול כל דבר.</div>
+    <div class="chat" id="dmc"></div>
   </div></section>
 
   <section class="view" id="v-bk"><div class="wrap">
@@ -531,6 +541,7 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
   </div></section>
 
   <div class="cbar" id="cbar"><div class="wrap"><textarea id="ctx" placeholder="הודעה לכיתה…" maxlength="600"></textarea><button id="csend" aria-label="שליחה">➤</button></div></div>
+  <div class="cbar" id="dbar"><div class="wrap"><textarea id="dtx" placeholder="הודעה להנהלה…" maxlength="2000"></textarea><button id="dsend" aria-label="שליחה">➤</button></div></div>
   <nav class="nav"><div class="wrap" id="navw"></div></nav>
 </div>
 
@@ -566,7 +577,7 @@ async function boot(){D=await call('/api/me');setTimeout(()=>{const g=$('glos');
 function buildNav(){const it=[['home','🏠','בית'],['ls','📚','שיעורים'],D.isPrivate?['bk','📅','קביעה']:['ch','💬','כיתה'],['rx','🔥','רמיקסים'],['gm','🎯','משחק'],['mx','🎧','מיקסים'],['me','⭐','פרופיל']];
  $('navw').innerHTML=it.map(i=>`<button data-v="${i[0]}"><span class="i">${i[1]}</span>${i[2]}</button>`).join('');
  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function go(v){if(!$('v-'+v))v='home';if(v!=='gm')livePing(v);if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmHub,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
+function go(v){if(!$('v-'+v))v='home';$('dbar').classList.toggle('on',v==='dm');if(v==='dm'){dmLoad()}else if(D)dmBadge(D.dmUnread);if(v!=='gm')livePing(v);if(v!=='gm'&&window.gmStop)gmStop();if(v==='gm')setTimeout(gmHub,0);document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0);if(v==='me')drawCard();if(v==='ls')setTimeout(drawLine,60);$('cbar').classList.toggle('on',v==='ch'&&!!CH.group);if(v==='ch'){loadChat(true);seen()}if(v==='bk')renderBk();chatLoop()}
 function level(){let i=0;LV.forEach((l,k)=>{if(D.xp>=l[0])i=k});const nx=LV[i+1];return{name:LV[i][1],next:nx,pct:nx?(D.xp-LV[i][0])/(nx[0]-LV[i][0])*100:100}}
 
 function render(){
@@ -1149,6 +1160,18 @@ async function dlFile(url,nm){
   $('dlgo').onclick=async()=>{try{await navigator.share({files:[file],title:fn})}catch(e){if(e.name!=='AbortError'){save()}}};
   if($('dlgo2'))$('dlgo2').onclick=save;
  }else{save();$('dlt').textContent='✓ ההורדה התחילה. הקובץ נשמר בתיקיית ההורדות.'}}
+
+/* ----- צ׳אט אישי עם ההנהלה ----- */
+const DM={msgs:[],t:null};
+function dmBadge(n){const b=$('dmb');if(!b)return;let e=b.querySelector('.nb');if(n&&!$('v-dm').classList.contains('on')){if(!e){e=document.createElement('span');e.className='nb';b.appendChild(e)}e.textContent=n>9?'9+':n}else if(e)e.remove()}
+async function dmLoad(){try{const r=await call('/api/dm');const ch=r.msgs.length!==DM.msgs.length||r.msgs.some((m,i)=>DM.msgs[i]&&m.read!==DM.msgs[i].read);DM.msgs=r.msgs;if(D)D.dmUnread=0;if(ch)dmRender();dmBadge(0)}catch(e){}}
+function dmRender(){let day='';const atB=innerHeight+scrollY>=document.body.scrollHeight-200;
+ $('dmc').innerHTML=DM.msgs.map(m=>{const d=new Date(m.at).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit'});const sep=d!==day?`<div class="dday">${d}</div>`:'';day=d;
+  if(m.from==='sys')return sep+`<div class="bb sys">${esc(m.t)}<small>${tm(m.at)}</small></div>`;
+  return sep+`<div class="bb ${m.from==='st'?'me':'st'} ${m.kind==='note'?'note':''}">${m.from==='st'?'':`<span class="who">${m.kind==='note'?'📝 הערה מהמורה':'🎧 Export Music'}</span>`}${esc(m.t)}<small>${tm(m.at)}${m.from==='st'&&m.read?' · נקרא ✓':''}</small></div>`}).join('')||'<div class="emp">עוד אין הודעות. אפשר לכתוב לנו כל שאלה 👋</div>';
+ if($('v-dm').classList.contains('on')&&(atB||DM.msgs.length<30))setTimeout(()=>scrollTo(0,document.body.scrollHeight),30)}
+$('dsend').onclick=async()=>{const t=$('dtx').value.trim();if(!t)return;$('dsend').disabled=true;try{await post('/api/dm',{text:t});$('dtx').value='';await dmLoad();scrollTo(0,document.body.scrollHeight)}catch(e){toast(e.message)}$('dsend').disabled=false};
+setInterval(async()=>{if(document.hidden||!D)return;if($('v-dm').classList.contains('on'))dmLoad();else{try{dmBadge((await call('/api/dm/unread')).n)}catch(e){}}},20000);
 }
 </script>
 </body>

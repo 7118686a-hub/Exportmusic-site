@@ -27,6 +27,7 @@ try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } ca
 db.lessonFiles = db.lessonFiles || [];
 db.homework = db.homework || [];
 db.chat = db.chat || [];
+db.dm = db.dm || []; // צ׳אט אישי הנהלה↔תלמיד: { id, sid, from: 'admin'|'st'|'sys', kind: 'msg'|'note', t, at, readSt, readAdm }
 const lastChat = {};
 function chatView(group, meId, after) {
   const msgs = db.chat.filter(c => c.group === group && (!after || +c.id > after)).slice(-200);
@@ -439,7 +440,7 @@ function studentView(st) {
     done, total: syl.length, xp, pts,
     avatar: avatarUrl(st),
     refCode: refCodeOf(st), refDiscount: db.refDiscount, lbHide: !!st.lbHide,
-    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id, avatar: (r.hide && r.sid !== st.id) ? '' : avatarUrl(findSt(r.sid)) })), prize: prizeFor(0).name, winner: (() => { const w = winnerView(); return w ? Object.assign(w, { me: w.sid === st.id }) : null; })(), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today), game: Object.assign(gameState(st), { key: keyState(st), beat: beatState(st) }),
+    leaderboard: (() => { const lb = leaderboard(0); const me = lb.rows.findIndex(r => r.sid === st.id); return { label: lb.label, top: lb.rows.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.sid === st.id ? 'אני' : (r.hide ? 'תלמיד/ה' : shortName(r.name)), pts: r.pts, me: r.sid === st.id, avatar: (r.hide && r.sid !== st.id) ? '' : avatarUrl(findSt(r.sid)) })), prize: prizeFor(0).name, winner: (() => { const w = winnerView(); return w ? Object.assign(w, { me: w.sid === st.id }) : null; })(), myRank: me + 1, myPts: me >= 0 ? lb.rows[me].pts : 0 }; })(), ptsRules: PTS, rewards: REWARDS.map(r => Object.assign({}, r, { claim: (db.rewardClaims.find(c => c.sid === st.id && c.tier === r.tier) || {}).status || '' })), claims: db.claims.filter(c => c.sid === st.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30).map(c => ({ id: c.id, type: c.type, status: c.status, at: c.at, text: c.text || '' })), streak, week, practicedToday: prac.includes(today), dmUnread: db.dm.filter(x => x.sid === st.id && !x.readSt).length, game: Object.assign(gameState(st), { key: keyState(st), beat: beatState(st) }),
     graduated: done >= syl.length,
     lessons: syl.map((l, i) => ({ t: l.t, pts: l.pts, hw: i < done ? (h => h ? { f: h.fid, at: h.at, grade: h.grade, feedback: h.feedback || '' } : null)(hwLast(i)) : null, files: i < done ? db.lessonFiles.filter(f => f.syl === sylKey(st.track) && f.lesson === i).map(f => ({ f: f.fid, name: f.name, ext: path.extname(f.fid).slice(1), size: f.size })) : [], mission: i < done ? l.m : '', q: (i < done && l.q) ? [l.q[0], l.q[1]] : null, ans: quiz[i], correct: (quiz[i] !== undefined && l.q) ? l.q[2] : undefined })),
     notes: db.notes.filter(n => n.sid === st.id && !n.internal).sort((a, b) => b.at.localeCompare(a.at)),
@@ -481,6 +482,7 @@ function adminView() {
     refCodes: Object.fromEntries(db.students.map(x => [x.id, refCodeOf(x)])),
     lbNow: leaderboard(0), lbPrev: leaderboard(-1), prizeRotation: db.prizeRotation, prizeNow: prizeFor(0).name, winner: (() => { const w = closeMonth(); return w && w.sid ? Object.assign({}, w, { name: (findSt(w.sid) || {}).name || '' }) : null; })(),
     payments: db.payments.filter(x => !x.paid && findSt(x.sid)).map(paymentView).sort((a, b) => a.due.localeCompare(b.due)),
+    dmUnread: db.dm.filter(x => x.from === 'st' && !x.readAdm && findSt(x.sid)).length,
     onlineNow: Object.entries(LIVE).filter(([sid, L]) => Date.now() - L.at < ONLINE_MS && findSt(sid)).length,
     avatars: Object.fromEntries(db.students.filter(x => x.avatar).map(x => [x.id, avatarUrl(x)])),
     orders: db.orders.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200),
@@ -502,13 +504,16 @@ const ONLINE_MS = 75e3;
 db.activity = db.activity || [];
 function act(sid, txt, kind) { db.activity.push({ id: id(), sid, at: now(), t: clean(txt, 160), k: kind || 'a' }); if (db.activity.length > 4000) db.activity.splice(0, db.activity.length - 3500); save(); }
 function touch(sid, v) { const t = Date.now(), L = LIVE[sid]; if (!L || t - L.at > ONLINE_MS) LIVE[sid] = { since: t, at: t, v: v || (L && L.v) || '' }; else { L.at = t; if (v) L.v = v; } }
-const VIEWN = { home: 'מסך הבית', ls: 'שיעורים', ch: 'צ׳אט כיתה', bk: 'קביעת שיעור', rx: 'רמיקסים', mx: 'מיקסים', me: 'פרופיל', gm: 'משחקים', 'gm:bpm': 'משחק כמה BPM?', 'gm:beat': 'משחק הרכב ביט', 'gm:key': 'משחק סולמות', agr: 'הסכם לימודים' };
+const VIEWN = { home: 'מסך הבית', ls: 'שיעורים', ch: 'צ׳אט כיתה', bk: 'קביעת שיעור', rx: 'רמיקסים', mx: 'מיקסים', me: 'פרופיל', gm: 'משחקים', 'gm:bpm': 'משחק כמה BPM?', 'gm:beat': 'משחק הרכב ביט', 'gm:key': 'משחק סולמות', agr: 'הסכם לימודים', dm: 'הודעות מההנהלה' };
 function liveView() {
   const t = Date.now(), name = sid => (findSt(sid) || {}).name || '';
   const online = Object.entries(LIVE).filter(([sid, L]) => t - L.at < ONLINE_MS && findSt(sid)).map(([sid, L]) => { const st = findSt(sid), last = [...db.activity].reverse().find(a => a.sid === sid && a.k === 'a'); return { sid, name: st.name, avatar: avatarUrl(st), v: VIEWN[L.v] || L.v || '', since: new Date(L.since).toISOString(), last: last ? { t: last.t, at: last.at } : null }; }).sort((a, b) => a.since.localeCompare(b.since));
   const today = GCAL.local(t).date, todaySet = new Set(db.activity.filter(a => GCAL.local(Date.parse(a.at)).date === today).map(a => a.sid));
   return { online, todayCount: todaySet.size, feed: db.activity.slice(-200).reverse().map(a => Object.assign({}, a, { name: name(a.sid) })) };
 }
+function dmAdd(sid, from, t, kind) { const m = { id: id(), sid: String(sid), from, kind: kind || 'msg', t: String(t).slice(0, 2000), at: now(), readSt: from === 'st', readAdm: from !== 'st' }; db.dm.push(m); if (db.dm.length > 30000) db.dm = db.dm.slice(-25000); save(); return m; }
+function toStudentBk(sid, d) { toStudent(sid, d); dmAdd(sid, 'sys', d.title + (d.body ? '\n' + d.body : '')); }
+const dmView = m => ({ id: m.id, from: m.from, kind: m.kind, t: m.t, at: m.at, read: m.from === 'st' ? m.readAdm : m.readSt });
 function findSt(sid) { return db.students.find(s => s.id === String(sid)); }
 const clean = (v, n = 500) => String(v == null ? '' : v).trim().slice(0, n);
 
@@ -783,6 +788,19 @@ async function api(req, res, p, q) {
         st.avatar = fid; save(); return send(res, 200, studentView(st));
       } catch (e) { return send(res, 413, { error: 'התמונה גדולה מדי' }); }
     }
+    if (p === '/api/dm/unread' && M === 'GET') return send(res, 200, { n: db.dm.filter(x => x.sid === st.id && !x.readSt).length });
+    if (p === '/api/dm' && M === 'GET') {
+      const L = db.dm.filter(x => x.sid === st.id); let ch = false;
+      L.forEach(x => { if (!x.readSt) { x.readSt = true; ch = true; } }); if (ch) save();
+      return send(res, 200, { msgs: L.slice(-300).map(dmView) });
+    }
+    if (p === '/api/dm' && M === 'POST') {
+      const b = await readJSON(req), t = clean(b.text, 2000); if (!t) return send(res, 400, { error: 'הודעה ריקה' });
+      const recent = db.dm.filter(x => x.sid === st.id && x.from === 'st' && Date.now() - Date.parse(x.at) < 60e3).length; if (recent >= 8) return send(res, 429, { error: 'רגע, יותר מדי הודעות בדקה' });
+      dmAdd(st.id, 'st', t); act(st.id, '✉️ הודעה להנהלה');
+      toAdmins({ title: `✉️ ${st.name}`, body: t.slice(0, 140), url: '/admin#dm-' + st.id, tag: 'dm' + st.id });
+      return send(res, 200, { ok: true });
+    }
     if (p === '/api/game' && M === 'GET') {
       const gs = gameState(st), q = new URL(req.url, 'http://x').searchParams;
       if (q.get('practice')) { const tr = GAME.TRACKS[crypto.randomInt(GAME.TRACKS.length)]; return send(res, 200, { state: gs, track: gameTrack(tr, st), practice: true }); }
@@ -999,7 +1017,7 @@ async function api(req, res, p, q) {
     const bk = { id: id(), sid: st.id, start: new Date(a).toISOString(), end: new Date(e).toISOString(), status: 'approved', tid, note: clean(b.note, 300), at: now(), decidedAt: now(), byAdmin: true };
     if (GCAL.enabled()) { try { const ev = await GCAL.insert({ summary: `שיעור פרטי · ${st.name}${tid ? ' · ' + tName(tid) : ''}`, description: `תלמיד: ${st.name} ${st.phone}${tid ? '\nמורה: ' + tName(tid) : ''}${bk.note ? '\nהערה: ' + bk.note : ''}\nנקבע על ידי המנהל`, location: 'בן יהודה 34, מגדל העיר, ירושלים', start: { dateTime: bk.start, timeZone: GCAL.TZ }, end: { dateTime: bk.end, timeZone: GCAL.TZ } }); bk.gEventId = ev.id; } catch (er) { console.error('gcal', er.message); } }
     db.bookings.push(bk); const when = whenText(a, e); st.nextLesson = when; save();
-    if (b.notify !== false) toStudent(st.id, { title: 'נקבע לך שיעור 🎧', body: `${when} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+    if (b.notify !== false) toStudentBk(st.id, { title: 'נקבע לך שיעור 🎧', body: `${when} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
     if (tid) toTeacher(tid, { title: 'שיעור חדש ביומן שלך', body: `${st.name} · ${when}`, url: '/teacher' });
     return send(res, 200, { ok: true, id: bk.id });
   }
@@ -1022,6 +1040,21 @@ async function api(req, res, p, q) {
     else { const b = await readJSON(req); pm.paid = !!b.paid; pm.paidAt = pm.paid ? now() : ''; }
     save(); return send(res, 200, { ok: true });
   }
+  if (p === '/api/admin/dm' && M === 'GET') {
+    const by = {}; for (const x of db.dm) { const T = by[x.sid] = by[x.sid] || { sid: x.sid, unread: 0, last: null }; if (x.from === 'st' && !x.readAdm) T.unread++; T.last = x; }
+    return send(res, 200, { threads: Object.values(by).filter(T => findSt(T.sid)).map(T => ({ sid: T.sid, name: findSt(T.sid).name, unread: T.unread, last: dmView(T.last) })).sort((a, b) => b.last.at.localeCompare(a.last.at)) });
+  }
+  if ((m = p.match(/^\/api\/admin\/dm\/(\d+)$/))) {
+    const st = findSt(m[1]); if (!st) return send(res, 404, { error: 'לא נמצא' });
+    if (M === 'GET') { const L = db.dm.filter(x => x.sid === st.id); let ch = false; L.forEach(x => { if (!x.readAdm) { x.readAdm = true; ch = true; } }); if (ch) save(); return send(res, 200, { msgs: L.slice(-300).map(dmView) }); }
+    if (M === 'POST') {
+      const b = await readJSON(req), t = clean(b.text, 2000); if (!t) return send(res, 400, { error: 'הודעה ריקה' });
+      const kind = b.kind === 'note' ? 'note' : 'msg'; dmAdd(st.id, 'admin', t, kind);
+      toStudent(st.id, { title: kind === 'note' ? '📝 הערה חדשה מהמורה' : '✉️ הודעה מ־Export Music', body: t.slice(0, 140), url: '/area#dm' });
+      return send(res, 200, { ok: true });
+    }
+  }
+  if ((m = p.match(/^\/api\/admin\/dm-msg\/(\d+)$/)) && M === 'DELETE') { db.dm = db.dm.filter(x => !(x.id === m[1] && x.from !== 'st')); save(); return send(res, 200, { ok: true }); }
   if (p === '/api/admin/live' && M === 'GET') {
     const sid = new URL(req.url, 'http://x').searchParams.get('sid');
     if (sid) return send(res, 200, { feed: db.activity.filter(a => a.sid === String(sid)).slice(-300).reverse(), online: !!(LIVE[sid] && Date.now() - LIVE[sid].at < ONLINE_MS) });
@@ -1074,7 +1107,7 @@ async function api(req, res, p, q) {
     const take = (arr, key) => { const out = []; for (const x of (db[key] || [])) { if (x.sid === sid) { if (x.fid) files.push(x.fid); if (x.sigFid) files.push(x.sigFid); out.push(x); } } db[key] = (db[key] || []).filter(x => x.sid !== sid); return out; };
     const bks = take(0, 'bookings');
     for (const bk of bks) if (bk.gEventId) { try { await GCAL.remove(bk.gEventId); } catch (e) { console.error(e.message); } }
-    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs', 'activity', 'payments'].forEach(k => take(0, k)); for (const k in db.att) { const A = db.att[k]; if (A.marks) delete A.marks[sid]; if (A.lesson) delete A.lesson[sid]; } delete LIVE[sid];
+    ['homework', 'mixes', 'claims', 'rewardClaims', 'notes', 'invoices', 'agreements', 'chat', 'pushSubs', 'activity', 'payments', 'dm'].forEach(k => take(0, k)); for (const k in db.att) { const A = db.att[k]; if (A.marks) delete A.marks[sid]; if (A.lesson) delete A.lesson[sid]; } delete LIVE[sid];
     if (st.avatar) files.push(st.avatar);
     for (const t in db.sessions) if (db.sessions[t].sid === sid && db.sessions[t].role === 'st') delete db.sessions[t];
     db.students.forEach(x => { if (x.referredBy === sid) delete x.referredBy; });
@@ -1154,7 +1187,7 @@ async function api(req, res, p, q) {
     const bk = db.bookings.find(x => x.id === m[1]); if (!bk) return send(res, 404, { error: 'לא נמצא' });
     const b = await readJSON(req); const t = clean(b.text, 500); if (!t) return send(res, 400, { error: 'הודעה ריקה' });
     bk.replies = bk.replies || []; bk.replies.push({ by: 'admin', text: t, at: now() }); save();
-    toStudent(bk.sid, { title: '💬 תגובה על בקשת השיעור שלך', body: t.slice(0, 140), url: '/area#bk' });
+    toStudent(bk.sid, { title: '💬 תגובה על בקשת השיעור שלך', body: t.slice(0, 140), url: '/area#dm' }); dmAdd(bk.sid, 'admin', t);
     return send(res, 200, { ok: true });
   }
   if ((m = p.match(/^\/api\/admin\/book\/(\d+)\/free$/)) && M === 'GET') {
@@ -1184,7 +1217,7 @@ async function api(req, res, p, q) {
       const note0 = clean(b.note, 500); if (note0) { bk.replies = bk.replies || []; bk.replies.push({ by: 'admin', text: note0, at: now() }); }
       if (st) st.nextLesson = when;
       save();
-      toStudent(bk.sid, { title: 'השיעור אושר! ✅', body: `${when}${note0 ? ' · ' + note0.slice(0, 100) : ' · בן יהודה 34, מגדל העיר'}`, url: '/area#bk' });
+      toStudentBk(bk.sid, { title: 'השיעור אושר! ✅', body: `${when}${note0 ? ' · ' + note0.slice(0, 100) : ' · בן יהודה 34, מגדל העיר'}`, url: '/area#bk' });
       toTeacher(bk.tid, { title: 'שיעור חדש ביומן שלך 🎧', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
       return send(res, 200, { ok: true });
     }
@@ -1209,7 +1242,7 @@ async function api(req, res, p, q) {
       const ns = Date.parse(bk.change.start), ne = Date.parse(bk.change.end), nwhen = whenText(ns, ne);
       if (b.action === 'decline-change') {
         bk.change = null; save();
-        toStudent(bk.sid, { title: 'שינוי המועד לא אושר', body: `השיעור נשאר ב${when}${b.reason ? ' · ' + clean(b.reason, 200) : ''}`, url: '/area#bk' });
+        toStudentBk(bk.sid, { title: 'שינוי המועד לא אושר', body: `השיעור נשאר ב${when}${b.reason ? ' · ' + clean(b.reason, 200) : ''}`, url: '/area#bk' });
         return send(res, 200, { ok: true });
       }
       if (!db.teachers.some(t => t.id === b.tid)) return send(res, 400, { error: 'צריך לבחור מורה' });
@@ -1224,7 +1257,7 @@ async function api(req, res, p, q) {
       bk.start = bk.change.start; bk.end = bk.change.end; bk.tid = b.tid; bk.change = null; bk.rem24 = false; bk.rem2 = false; bk.decidedAt = now();
       if (st) st.nextLesson = nwhen;
       save();
-      toStudent(bk.sid, { title: 'המועד החדש אושר! 🔁', body: `${nwhen} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
+      toStudentBk(bk.sid, { title: 'המועד החדש אושר! 🔁', body: `${nwhen} · בן יהודה 34, מגדל העיר`, url: '/area#bk' });
       if (oldT && oldT !== b.tid) toTeacher(oldT, { title: 'שיעור הוסר מהיומן שלך', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
       toTeacher(b.tid, { title: oldT === b.tid ? 'שיעור הועבר למועד חדש 🔁' : 'שיעור חדש ביומן שלך 🎧', body: `${nwhen} · ${st ? st.name : ''}`, url: '/teacher' });
       return send(res, 200, { ok: true });
@@ -1237,7 +1270,7 @@ async function api(req, res, p, q) {
       if (was === 'approved' && st && st.nextLesson === when) st.nextLesson = '';
       if (was === 'approved') toTeacher(bk.tid, { title: 'שיעור בוטל', body: `${when} · ${st ? st.name : ''}`, url: '/teacher' });
       save();
-      toStudent(bk.sid, was === 'pending'
+      toStudentBk(bk.sid, was === 'pending'
         ? { title: 'הבקשה לשיעור לא אושרה', body: `${when}${bk.reason ? ' · ' + bk.reason : ''}. אפשר לבחור מועד אחר`, url: '/area#bk' }
         : { title: 'השיעור בוטל', body: `${when}${bk.reason ? ' · ' + bk.reason : ''}`, url: '/area#bk' });
       return send(res, 200, { ok: true });
