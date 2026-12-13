@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://exportmusic-site.onrender.com/sitemap.xml
