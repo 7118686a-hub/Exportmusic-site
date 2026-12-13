@@ -27,9 +27,7 @@ try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } ca
 db.lessonFiles = db.lessonFiles || [];
 db.homework = db.homework || [];
 db.chat = db.chat || [];
-db.dm = db.dm || [];
-db.gigReqs = db.gigReqs || []; // בקשות להזמנת די־ג׳יי מהאתר
-const GIGRL = {}; // צ׳אט אישי הנהלה↔תלמיד: { id, sid, from: 'admin'|'st'|'sys', kind: 'msg'|'note', t, at, readSt, readAdm }
+db.dm = db.dm || []; // צ׳אט אישי הנהלה↔תלמיד: { id, sid, from: 'admin'|'st'|'sys', kind: 'msg'|'note', t, at, readSt, readAdm }
 const lastChat = {};
 function chatView(group, meId, after) {
   const msgs = db.chat.filter(c => c.group === group && (!after || +c.id > after)).slice(-200);
@@ -484,7 +482,6 @@ function adminView() {
     refCodes: Object.fromEntries(db.students.map(x => [x.id, refCodeOf(x)])),
     lbNow: leaderboard(0), lbPrev: leaderboard(-1), prizeRotation: db.prizeRotation, prizeNow: prizeFor(0).name, winner: (() => { const w = closeMonth(); return w && w.sid ? Object.assign({}, w, { name: (findSt(w.sid) || {}).name || '' }) : null; })(),
     payments: db.payments.filter(x => !x.paid && findSt(x.sid)).map(paymentView).sort((a, b) => a.due.localeCompare(b.due)),
-    gigReqs: db.gigReqs.slice(-100).reverse(),
     dmUnread: db.dm.filter(x => x.from === 'st' && !x.readAdm && findSt(x.sid)).length,
     onlineNow: Object.entries(LIVE).filter(([sid, L]) => Date.now() - L.at < ONLINE_MS && findSt(sid)).length,
     avatars: Object.fromEntries(db.students.filter(x => x.avatar).map(x => [x.id, avatarUrl(x)])),
@@ -614,21 +611,6 @@ async function api(req, res, p, q) {
     return send(res, 200, { ok: true });
   }
 
-  if (p === '/api/gig-request' && (M === 'POST' || M === 'OPTIONS')) {
-    const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
-    if (M === 'OPTIONS') { res.writeHead(204, H); return res.end(); }
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
-    GIGRL[ip] = (GIGRL[ip] || []).filter(x => t - x < 3600e3); if (GIGRL[ip].length >= 5) return send(res, 429, { error: 'נשלחו יותר מדי בקשות. נסו שוב מאוחר יותר או כתבו לנו בוואטסאפ' }, H);
-    let b; try { b = await readJSON(req, 20000); } catch (e) { return send(res, 400, { error: 'בקשה לא תקינה' }, H); }
-    if (b.website) return send(res, 200, { ok: true }, H); // מלכודת לבוטים
-    const name = clean(b.name, 60), phone = String(b.phone || '').replace(/\D/g, '');
-    if (!name || !/^0\d{8,9}$/.test(phone)) return send(res, 400, { error: 'צריך שם וטלפון תקין' }, H);
-    GIGRL[ip].push(t);
-    const r = { id: id(), name, phone, type: clean(b.type, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '', time: /^\d{2}:\d{2}$/.test(b.time || '') ? b.time : '', place: clean(b.place, 80), guests: clean(b.guests, 20), notes: clean(b.notes, 600), at: now(), status: 'new' };
-    db.gigReqs.push(r); if (db.gigReqs.length > 2000) db.gigReqs = db.gigReqs.slice(-1500); save();
-    toAdmins({ title: `🎧 הזמנת די־ג׳יי מהאתר: ${r.type || 'אירוע'}`, body: `${name} · ${phone}${r.date ? ' · ' + r.date.split('-').reverse().join('.') : ''}${r.place ? ' · ' + r.place : ''}`, url: '/admin#ms', tag: 'gig' + r.id });
-    return send(res, 200, { ok: true }, H);
-  }
   if ((m0 = p.match(/^\/api\/ref\/(\w+)$/)) && M === 'GET') {
     const st = db.students.find(x => x.refCode && x.refCode === m0[1].toUpperCase() && x.active !== false);
     return send(res, 200, st ? { valid: true, code: st.refCode, discount: db.refDiscount } : { valid: false }, { 'Access-Control-Allow-Origin': '*' });
@@ -1073,12 +1055,6 @@ async function api(req, res, p, q) {
     }
   }
   if ((m = p.match(/^\/api\/admin\/dm-msg\/(\d+)$/)) && M === 'DELETE') { db.dm = db.dm.filter(x => !(x.id === m[1] && x.from !== 'st')); save(); return send(res, 200, { ok: true }); }
-  if ((m = p.match(/^\/api\/admin\/gig-req\/(\d+)$/)) && (M === 'PUT' || M === 'DELETE')) {
-    const r = db.gigReqs.find(x => x.id === m[1]); if (!r) return send(res, 404, { error: 'לא נמצא' });
-    if (M === 'DELETE') db.gigReqs = db.gigReqs.filter(x => x !== r);
-    else { const b = await readJSON(req); if (['new', 'handled'].includes(b.status)) r.status = b.status; if (b.eventId) r.eventId = String(b.eventId); }
-    save(); return send(res, 200, { ok: true });
-  }
   if (p === '/api/admin/live' && M === 'GET') {
     const sid = new URL(req.url, 'http://x').searchParams.get('sid');
     if (sid) return send(res, 200, { feed: db.activity.filter(a => a.sid === String(sid)).slice(-300).reverse(), online: !!(LIVE[sid] && Date.now() - LIVE[sid].at < ONLINE_MS) });
