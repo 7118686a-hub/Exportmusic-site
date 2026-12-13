@@ -351,6 +351,9 @@ input,select,textarea{min-width:0}body{overflow-x:hidden}
       <button class="btn" style="margin-top:10px" id="msb">📣 שליחה לאזור האישי</button>
     </div>
     <div class="card"><div class="lab en">SENT</div><div id="msl"></div></div>
+    <h2 style="font-size:38px;margin-top:28px">הזמנות די־ג׳יי מהאתר</h2>
+    <div class="muted">לקוחות שמילאו באתר את הטופס "הזמינו די־ג׳יי מהבוגרים שלנו". אפשר לפרסם כל הזמנה כאירוע של הצוות, והבוגרים יבקשו להצטרף.</div>
+    <div id="gigr"></div>
     <h2 style="font-size:38px;margin-top:28px">אירועים</h2>
     <div class="muted">כל התלמידים רואים את האירועים במסך הבית. לאירוע של הצוות רק בוגרים שסיימו בהצלחה יכולים לבקש להצטרף.</div>
     <div class="card">
@@ -561,7 +564,7 @@ function renderHw(){const H=A.homework;const pend=H.filter(h=>h.grade==null).len
 
 /* ----- events ----- */
 function renderEv(){const E=A.events||[];const pendN=E.reduce((a,e)=>a+e.requests.filter(r=>r.status==='pending').length,0);
- const nb=document.querySelector('.nav button[data-v=ms]');const msN=pendN+(A.dmUnread||0);if(nb){let x=nb.querySelector('.nb');if(msN){if(!x){x=document.createElement('span');x.className='nb';nb.appendChild(x)}x.textContent=msN}else if(x)x.remove()}
+ const nb=document.querySelector('.nav button[data-v=ms]');const msN=pendN+(A.dmUnread||0)+(A.gigReqs||[]).filter(r=>r.status==='new').length;renderGigR();if(nb){let x=nb.querySelector('.nb');if(msN){if(!x){x=document.createElement('span');x.className='nb';nb.appendChild(x)}x.textContent=msN}else if(x)x.remove()}
  $('evl2').innerHTML=E.map(e=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="lab">${e.kind==='gig'?'🎧 אירוע של הצוות':'📣 אירוע לתלמידים'}</div><b style="font-size:19px">${esc(e.title)}</b></div><button class="del" data-ed="${e.id}">מחיקה</button></div>
   <div class="muted">${new Date(e.start).toLocaleDateString('he-IL',{weekday:'long',day:'2-digit',month:'2-digit',timeZone:'Asia/Jerusalem'})} · ${new Date(e.start).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})}${e.place?' · '+esc(e.place):''}</div>
   ${e.kind==='gig'?`<div style="margin-top:6px">🎧 צריך ${e.need} · אושרו ${e.taken}</div>`+(e.requests.map(r=>`<div class="inv"><span><b>${esc(r.name)}</b> <small class="muted">${r.status==='pending'?'⏳ מבקש להצטרף':r.status==='approved'?'✓ אושר':'✗ לא אושר'}</small></span>${r.status==='pending'?`<span style="display:flex;gap:6px"><button class="btn sm" data-ea="${e.id}|${r.sid}">אישור</button><button class="btn sm ghost" data-er="${e.id}|${r.sid}">דחייה</button></span>`:''}</div>`).join('')||'<div class="muted" style="font-size:14px;margin-top:6px">עוד אין בקשות</div>'):''}</div>`).join('')||'<div class="emp">אין אירועים קרובים</div>';
@@ -572,7 +575,7 @@ $('esv2').onclick=async()=>{const d=$('ed2').value;if(!$('et2').value.trim()||!d
  const iso=(t)=>{const [y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);const guess=Date.UTC(y,m-1,dd,h,mi);const off=(()=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(guess));const o={};p.forEach(x=>o[x.type]=x.value);return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute)-guess})();return new Date(guess-off).toISOString()};
  let st=iso($('es2').value||'20:00'),en=iso($('ee2').value||'23:59');if(en<=st)en=new Date(Date.parse(en)+864e5).toISOString();
  try{await post('/api/admin/event',{kind:$('ek').value,title:$('et2').value,start:st,end:en,place:$('ep2').value,desc:$('ex2').value,need:+$('en2').value,notify:$('eno').checked});
-  ['et2','ep2','ex2','ed2'].forEach(i=>$(i).value='');await load();renderEv();toast('🎉 האירוע פורסם')}catch(e){toast(e.message)}};
+  ['et2','ep2','ex2','ed2'].forEach(i=>$(i).value='');if(GIGFROM){try{await post('/api/admin/gig-req/'+GIGFROM,{status:'handled',eventId:'1'},'PUT')}catch(e){}GIGFROM=null}await load();renderEv();toast('🎉 האירוע פורסם')}catch(e){toast(e.message)}};
 
 
 /* ----- store ----- */
@@ -895,6 +898,19 @@ async function dmPull(){const w=$('dmw');if(!w||!DMA.sid)return;let r;try{r=awai
   return sep+`<div class="bb ${m.from==='admin'?'me':''} ${m.from==='sys'?'sys':''} ${m.kind==='note'?'note':''}">${m.kind==='note'?'<b>📝 הערה</b>\n':''}${esc(m.t)}<small>${hmT(m.at)}${m.from==='admin'&&m.read?' · נקרא ✓':''}</small></div>`}).join('')||'<div class="muted">עוד אין הודעות</div>';
  w.scrollTop=w.scrollHeight;if(A.dmUnread){await load();render()}}
 setInterval(()=>{if(document.hidden||!A)return;if($('dmw'))dmPull();else if($('v-ms').classList.contains('on'))dmThreads()},8000);
+
+/* ----- הזמנות די־ג׳יי מהאתר ----- */
+function renderGigR(){const el=$('gigr');if(!el)return;const R=A.gigReqs||[];
+ el.innerHTML=R.map(r=>`<div class="card" style="${r.status==='new'?'border-color:#E10600':'opacity:.6'}"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="lab">${r.status==='new'?'🆕 חדש':'✓ טופל'} · ${dShort(r.at)}</div><b style="font-size:19px">${esc(r.type||'אירוע')}${r.place?' · '+esc(r.place):''}</b></div><button class="del" data-gd="${r.id}">מחיקה</button></div>
+  <div style="margin-top:6px;line-height:1.7">👤 ${esc(r.name)} · <a href="tel:${esc(r.phone)}" style="color:#fff">${esc(r.phone)}</a><br>${r.date?'📅 '+new Date(r.date+'T12:00:00Z').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'})+(r.time?' · '+esc(r.time):''):'📅 תאריך לא צוין'}${r.guests?' · 👥 '+esc(r.guests)+' אורחים':''}${r.notes?'<br>💬 '+esc(r.notes):''}</div>
+  <div class="row" style="margin-top:10px"><a class="btn sm" href="https://wa.me/972${esc(r.phone.slice(1))}?text=${encodeURIComponent('היי '+r.name.split(' ')[0]+', כאן Export Music 🎧 קיבלנו את הבקשה שלך להזמנת די־ג׳יי'+(r.type?' ל'+r.type:'')+'. ')}" target="_blank" rel="noopener">💬 וואטסאפ</a>${r.eventId?'<span class="chip" style="text-align:center">🎧 פורסם לבוגרים</span>':`<button class="btn sm ghost" data-gp="${r.id}">🎧 פרסום לבוגרים</button>`}</div>
+  <button class="btn sm ghost" style="margin-top:8px" data-gs="${r.id}" data-v="${r.status==='new'?'handled':'new'}">${r.status==='new'?'✓ סמן שטופל':'החזר לחדש'}</button></div>`).join('')||'<div class="card muted" style="text-align:center">עוד אין הזמנות מהאתר</div>';
+ el.querySelectorAll('[data-gd]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;await del('/api/admin/gig-req/'+b.dataset.gd);await load();renderEv()});
+ el.querySelectorAll('[data-gs]').forEach(b=>b.onclick=async()=>{await post('/api/admin/gig-req/'+b.dataset.gs,{status:b.dataset.v},'PUT');await load();renderEv()});
+ el.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{const r=R.find(x=>x.id===b.dataset.gp);if(!r)return;
+  $('ek').value='gig';$('ek').onchange();$('et2').value=(r.type||'אירוע')+(r.place?' · '+r.place:'');$('ed2').value=r.date||'';if(r.time)$('es2').value=r.time;$('ep2').value=r.place||'';
+  $('ex2').value=[r.guests?r.guests+' אורחים':'',r.notes||''].filter(Boolean).join('\n');$('en2').value=1;GIGFROM=r.id;$('et2').scrollIntoView({behavior:'smooth',block:'center'});toast('✏️ הפרטים מולאו. בדוק ולחץ פרסום')})}
+let GIGFROM=null;
 }
 </script>
 </body>
